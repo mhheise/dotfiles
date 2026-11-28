@@ -1,0 +1,4 @@
+# Repo metadata — keep these out of $HOME.
+# Patterns match target paths (relative to ~), not source paths.
+README.md
+LICENSE

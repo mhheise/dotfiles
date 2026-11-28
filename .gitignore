@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Editor swap/backup files
+*.swp
+*~
+
+# Claude Code local (per-machine) state
+.claude/settings.local.json
+.claude/.cc-writes/
