@@ -1,0 +1,21 @@
+# Files chezmoi downloads into the home directory instead of storing here.
+#
+# The Norde color themes are generated in github.com/mhheise/norde (under
+# extras/), so this repo points at them rather than keeping copies.
+# chezmoi re-downloads each one weekly; to fetch them now, run
+#   chezmoi apply --refresh-externals
+# To change a color, edit norde.toml in that repo, regenerate, and push.
+
+{{- $norde := "https://raw.githubusercontent.com/mhheise/norde/main/extras" }}
+{{- $week := "168h" }}
+
+## bat (cache rebuilt by run_after_bat-cache.sh)
+
+[".config/bat/themes/Norde.tmTheme"]
+    type = "file"
+    url = "{{ $norde }}/bat/Norde.tmTheme"
+    refreshPeriod = "{{ $week }}"
+[".config/bat/themes/Norde Light.tmTheme"]
+    type = "file"
+    url = "{{ $norde }}/bat/Norde%20Light.tmTheme"
+    refreshPeriod = "{{ $week }}"

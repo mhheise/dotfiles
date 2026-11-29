@@ -1,0 +1,14 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/bin/bash
+# Rebuilds bat's theme cache when a theme file is newer than the cache.
+#
+# bat only sees custom themes after `bat cache --build`. chezmoi runs this
+# after every apply; it does nothing unless a theme changed.
+command -v bat >/dev/null || exit 0
+cache="$(bat --cache-dir)/themes.bin"
+for theme in "$(bat --config-dir)"/themes/*.tmTheme; do
+    if [ -f "$theme" ] && [ ! "$cache" -nt "$theme" ]; then
+        exec bat cache --build >/dev/null
+    fi
+done
+{{- end }}

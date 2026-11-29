@@ -1,0 +1,9 @@
+# bat options, read on every run as if passed on the command line.
+#
+# Follows the OS light/dark setting (needs bat 0.25 or newer). Custom
+# themes live in themes/ next to this file and need `bat cache --build`
+# before bat can use them.
+--theme=auto:system
+--theme-dark="Norde"
+--theme-light="Norde Light"
+--italic-text=always
