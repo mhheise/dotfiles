@@ -1,0 +1,48 @@
+# Ghostty terminal settings.
+#
+# Reload with cmd+shift+, after editing. To list every option with its
+# default and docs, run `ghostty +show-config --default --docs`.
+#
+# On macOS, a config in ~/Library/Application Support/com.mitchellh.ghostty/
+# loads after this one and overrides it, so keep settings here instead.
+
+## Appearance
+
+# Follows the OS light/dark setting.
+theme = dark:Norde,light:Norde Light
+
+# Uses Ghostty's built-in JetBrains Mono, which includes Nerd Font
+# symbols. To use another font instead:
+# font-family = Lilex Nerd Font Mono
+
+window-padding-x = 8
+window-padding-y = 6
+macos-titlebar-style = tabs
+
+## Windows
+
+# Reopen windows, tabs, and splits from the last session.
+window-save-state = always
+confirm-close-surface = false
+
+## Keyboard and mouse
+
+# Left Option works as Alt in the shell (alt+arrows to jump words, alt+.
+# in fish). Right Option still types special characters like é.
+macos-option-as-alt = left
+
+# Selecting text copies it.
+copy-on-select = clipboard
+
+## Shell integration
+
+# A bar cursor at the prompt, terminfo kept under sudo, and the window
+# title set by the shell. For ssh, Ghostty installs its terminfo on the
+# remote host, falling back to a TERM the host already knows.
+shell-integration-features = cursor,sudo,title,ssh-env,ssh-terminfo
+
+## Quick terminal
+
+# A drop-down terminal from anywhere. Needs Accessibility permission for
+# Ghostty (System Settings > Privacy & Security > Accessibility).
+# keybind = global:cmd+backquote=toggle_quick_terminal

@@ -47,3 +47,16 @@
     type = "file"
     url = "{{ $norde }}/starship/starship.toml"
     refreshPeriod = "{{ $week }}"
+{{- if eq .chezmoi.os "darwin" }}
+
+## Ghostty (macOS only; chosen in config.ghostty)
+
+[".config/ghostty/themes/Norde"]
+    type = "file"
+    url = "{{ $norde }}/ghostty/Norde"
+    refreshPeriod = "{{ $week }}"
+[".config/ghostty/themes/Norde Light"]
+    type = "file"
+    url = "{{ $norde }}/ghostty/Norde%20Light"
+    refreshPeriod = "{{ $week }}"
+{{- end }}
