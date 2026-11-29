@@ -1,0 +1,43 @@
+# Git ignore patterns applied to every repository.
+#
+# Git reads ~/.config/git/ignore automatically, at the lowest priority: a
+# repo's own .gitignore wins, so a project can override anything here with
+# a `!pattern`.
+#
+# Keep this to OS and editor clutter plus a safety net for secrets; build
+# output belongs in each project's .gitignore, where teammates get it too.
+
+## macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+## Windows
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+## Editors
+*.swp
+*~
+*.orig
+
+## Secrets
+# Templates stay visible. A project that really commits an env
+# file can un-ignore it in its own .gitignore (e.g. `!.env.production`).
+.env
+.env.*
+!.env.example
+
+## Claude Code's personal, per-machine files
+**/.claude/settings.local.json
+**/.claude/.cc-writes/
+CLAUDE.local.md
+
+## Per-machine tool overrides
+mise.local.toml
+.mise.local.toml
+.direnv/
+.envrc.local

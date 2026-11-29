@@ -1,0 +1,138 @@
+# Git settings shared across machines.
+#
+# Git reads this file first, then ~/.gitconfig, so ~/.gitconfig wins on any
+# overlap. Keep machine-specific settings there: name and email, credential
+# helpers, commit signing, and tool IDs.
+#
+# Sections are grouped by topic, alphabetical within each group.
+
+## General
+
+[column]
+	ui = auto
+[core]
+	fsmonitor = true
+	untrackedCache = true
+[help]
+	autocorrect = prompt
+[init]
+	defaultBranch = main
+[status]
+	# List each untracked file, not just its folder.
+	showUntrackedFiles = all
+[transfer]
+	# Check fetched and pushed objects for corruption. If an old repo
+	# won't clone, clone it with -c transfer.fsckObjects=false.
+	fsckObjects = true
+
+## Branches, commits, and diffs
+
+[branch]
+	sort = -committerdate
+[commit]
+	verbose = true
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	mnemonicPrefix = true
+[merge]
+	conflictStyle = zdiff3
+[rerere]
+	# "Reuse recorded resolution": git remembers how you resolved a
+	# conflict and reapplies that fix when the same conflict comes back
+	# (common when rebasing a branch more than once). The fixed file is
+	# left unstaged so you can check it before `git add`.
+	enabled = true
+[tag]
+	sort = version:refname
+
+## Fetching, pulling, and pushing
+
+[fetch]
+	all = true
+	prune = true
+[pull]
+	# Rebase local commits onto what you pulled instead of merging.
+	rebase = true
+[push]
+	autoSetupRemote = true
+	followTags = true
+[rebase]
+	autoSquash = true
+	autoStash = true
+	updateRefs = true
+
+## Output
+
+# Colors are terminal palette names, so they follow the terminal's theme.
+# A diff pager such as delta draws diffs with its own colors instead.
+[color "branch"]
+	current = yellow reverse
+	local   = yellow
+	remote  = green
+[color "diff"]
+	frag = magenta bold
+	meta = yellow bold
+	new  = green bold
+	old  = red bold
+# Named log format, used by `lt`; also works as `git log --pretty=tree`.
+[pretty]
+	tree = tformat:%C(yellow)%h%C(auto)%d%Creset %s %C(green)(%ar) %C(bold blue)%an%Creset
+
+## Aliases (grouped by task; `git aliases` lists them all)
+
+[alias]
+	# Staging and committing
+	a        = add
+	cm       = commit -m
+	cam      = commit -am
+	amend    = commit --amend --no-edit
+	edit     = commit --amend --only
+	fixup    = commit --fixup
+	unstage  = restore --staged
+	undo     = reset --mixed HEAD~1
+	s        = status -sb
+	d        = diff
+	ds       = diff --staged
+	# Stash new (untracked) files too, which plain `git stash` skips.
+	save     = stash push --include-untracked
+
+	# Branches
+	sw       = switch
+	swc      = switch -c
+	# Pick a local branch with fzf, most recently used first.
+	swf      = "!git branch --sort=-committerdate --format='%(refname:short)' | fzf --height=40% --reverse | xargs -r git switch"
+	# Local branches whose remote branch was deleted (e.g. a merged PR).
+	gone     = "!git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | awk '$2 == \"[gone]\" {print $1}'"
+	# Delete those if fully merged. Squash-merged branches are refused;
+	# check them, then delete with `git branch -D <name>`.
+	tidy     = "!git fetch --prune && git gone | xargs -r git branch -d"
+
+	# Syncing
+	# Force-push after rewriting history (amend, rebase). Refuses if the
+	# remote has commits you haven't built on, even ones a background fetch
+	# already pulled into your view of the remote, so nobody's work is lost.
+	pf       = push --force-with-lease --force-if-includes
+	# Rebase the current branch onto the latest default branch.
+	sync     = "!git fetch && git rebase origin/HEAD"
+	# Local commits you haven't pushed yet.
+	out      = log --oneline @{upstream}..
+	# Remote commits you haven't pulled yet (fetches first).
+	in       = "!git fetch && git log --oneline ..@{upstream}"
+
+	# History
+	l        = log --oneline --graph
+	la       = log --oneline --graph --all
+	ls       = log --oneline --graph --stat
+	lt       = log --graph --pretty=tree
+	# Every place HEAD has been, and when. Finds commits lost to a bad
+	# reset or rebase; recover one with `git switch -c <name> <hash>`.
+	rl       = reflog --date=relative --pretty=tformat:'%C(yellow)%h%Creset %C(green)%gd%Creset %gs'
+	# Stashes, with when each was made and its message cut to 60 chars.
+	sl       = stash list --pretty=tformat:'%C(yellow)%h%Creset %C(magenta)%gd%Creset %<(60,trunc)%s %C(green)(%cr)%Creset'
+	# Authors ranked by number of commits, not counting merges.
+	rank     = shortlog --summary --numbered --no-merges
+
+	# Other
+	root     = rev-parse --show-toplevel
+	aliases  = config --get-regexp ^alias\\.
