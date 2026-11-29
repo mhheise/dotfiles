@@ -1,0 +1,26 @@
+# Helix editor settings.
+#
+# Reference: https://docs.helix-editor.com/configuration.html
+# Run `hx --health` to check language servers and the runtime.
+
+# Dark theme everywhere; switch for one session with `:theme norde_light`.
+# Released Helix (25.07) takes a single theme name. Once a release supports
+# following the terminal's light/dark mode, replace this line with:
+#   [theme]
+#   dark = "norde"
+#   light = "norde_light"
+theme = "norde"
+
+[editor]
+line-number = "relative"
+cursorline = true
+# Color the mode indicator (normal, insert, select) differently.
+color-modes = true
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.indent-guides]
+render = true

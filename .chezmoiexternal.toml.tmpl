@@ -59,4 +59,15 @@
     type = "file"
     url = "{{ $norde }}/ghostty/Norde%20Light"
     refreshPeriod = "{{ $week }}"
+
+## Helix (macOS only; chosen in config.toml)
+
+[".config/helix/themes/norde.toml"]
+    type = "file"
+    url = "{{ $norde }}/helix/norde.toml"
+    refreshPeriod = "{{ $week }}"
+[".config/helix/themes/norde_light.toml"]
+    type = "file"
+    url = "{{ $norde }}/helix/norde_light.toml"
+    refreshPeriod = "{{ $week }}"
 {{- end }}
