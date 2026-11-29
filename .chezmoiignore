@@ -13,4 +13,5 @@ LICENSE
 .config/fish/conf.d/macos.fish
 .config/ghostty/
 .config/helix/
+.config/zed/
 {{- end }}

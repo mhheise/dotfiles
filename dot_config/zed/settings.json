@@ -1,0 +1,207 @@
+// Zed editor settings.
+//
+// Every option and its default: run `zed: open default settings` from the
+// command palette, or see https://zed.dev/docs/reference/all-settings.
+//
+// Zed edits this file itself when you change a setting in its UI, keeping
+// comments. Lists with "..." keep Zed's own defaults at that spot, so new
+// defaults in future versions still apply.
+{
+    // ## Appearance
+
+    "buffer_font_family": "Lilex",
+    "buffer_font_size": 16.0,
+    // Flow Icons and Norde aren't in Zed's extension registry, so install
+    // them with `zed: install dev extension`.
+    "icon_theme": {
+        "mode": "system",
+        "light": "Flow Dawn",
+        "dark": "Flow Dim",
+    },
+    "theme": {
+        "mode": "system",
+        "light": "Norde Light",
+        "dark": "Norde",
+    },
+    "ui_font_family": "Lilex",
+    "ui_font_size": 16.0,
+
+    // ## Editor
+
+    // Styles on top of the theme, from language server semantic tokens
+    // (see "semantic_tokens"): mutable bindings underlined, deprecated
+    // code struck through, unsafe code underlined in red, statics in
+    // italics, and standard-library names colored as built-ins.
+    "global_lsp_settings": {
+        "semantic_token_rules": [
+            {
+                "token_type": "variable",
+                "token_modifiers": ["mutable"],
+                "underline": true,
+            },
+            {
+                "token_type": "parameter",
+                "token_modifiers": ["mutable"],
+                "underline": true,
+            },
+            { "token_modifiers": ["deprecated"], "strikethrough": true },
+            { "token_modifiers": ["unsafe"], "underline": "#BF616AFF" },
+            { "token_modifiers": ["static"], "font_style": "italic" },
+            {
+                "token_modifiers": ["defaultLibrary"],
+                "style": ["constant.builtin", "type"],
+            },
+        ],
+    },
+    // Parameter names only. TypeScript shows them only beside literals, as
+    // in retry(/*attempts:*/ 3). `editor: toggle inlay hints` hides them.
+    "inlay_hints": {
+        "enabled": true,
+        "show_type_hints": false,
+        "show_parameter_hints": true,
+        "show_other_hints": false,
+    },
+    "line_indicator_format": "short",
+    // Language server highlighting layered on top of tree-sitter's.
+    "semantic_tokens": "combined",
+    "soft_wrap": "editor_width",
+
+    // ## Panels
+
+    "collaboration_panel": {
+        "dock": "right",
+    },
+    "debugger": {
+        "dock": "bottom",
+    },
+    "git_panel": {
+        "dock": "right",
+        "tree_view": true,
+    },
+    "outline_panel": {
+        "dock": "right",
+    },
+    "project_panel": {
+        "auto_fold_dirs": false,
+        "dock": "right",
+        "hide_root": true,
+    },
+    "terminal": {
+        "dock": "bottom",
+        "font_family": "Lilex Nerd Font Mono",
+        "font_size": 14.0,
+        "line_height": "standard",
+    },
+
+    // ## AI
+
+    // The agent panel hosts Claude Code (see "agent_servers") rather than
+    // Zed's own agent.
+    "agent": {
+        "dock": "left",
+    },
+    "agent_buffer_font_size": 12.0,
+    "agent_servers": {
+        "claude-acp": {
+            "type": "registry",
+            // Start new threads without permission prompts. Zed writes the
+            // mode in both places when you pick one in the panel.
+            "default_mode": "bypassPermissions",
+            "default_config_options": {
+                "mode": "bypassPermissions",
+            },
+        },
+    },
+    "edit_predictions": {
+        // Never send these for predictions. "..." keeps Zed's defaults,
+        // which cover .env files, keys, certificates, and secrets files.
+        "disabled_globs": [
+            "**/build/**",
+            "**/coverage/**",
+            "**/dist/**",
+            "**/node_modules/**",
+            "...",
+        ],
+        "mode": "eager",
+        "provider": "zed",
+    },
+
+    // ## Files
+
+    // Hidden from the project panel, file finder, and search. "..." keeps
+    // Zed's defaults (.git, .DS_Store, and similar).
+    "file_scan_exclusions": [
+        "**/build",
+        "**/coverage",
+        "**/dist",
+        "**/node_modules",
+        "**/package-lock.json",
+        "**/pnpm-lock.yaml",
+        "**/yarn.lock",
+        "...",
+    ],
+
+    // ## Languages
+
+    "languages": {
+        "Markdown": {
+            "show_edit_predictions": true,
+        },
+        "Terraform": {
+            "formatter": {
+                "external": {
+                    "command": "terraform",
+                    "arguments": ["fmt", "-"],
+                },
+            },
+            "show_edit_predictions": false,
+        },
+    },
+    "lsp": {
+        // Run clippy instead of `cargo check` for Rust diagnostics.
+        "rust-analyzer": {
+            "initialization_options": {
+                "check": {
+                    "command": "clippy",
+                },
+            },
+        },
+        // Tailwind class completion inside cva() and cx() calls.
+        "tailwindcss-language-server": {
+            "settings": {
+                "classFunctions": ["cva", "cx"],
+            },
+        },
+        "vtsls": {
+            "settings": {
+                "javascript": {
+                    "inlayHints": {
+                        "enumMemberValues": { "enabled": true },
+                        "parameterNames": { "enabled": "literals", "suppressWhenArgumentMatchesName": true },
+                    },
+                },
+                "typescript": {
+                    "inlayHints": {
+                        "enumMemberValues": { "enabled": true },
+                        "parameterNames": { "enabled": "literals", "suppressWhenArgumentMatchesName": true },
+                    },
+                },
+            },
+        },
+    },
+
+    // ## Markdown preview
+
+    "markdown_preview": {
+        "code_font_family": "Lilex",
+        "font_family": "Inter",
+        "open_markdown_files_in_preview": true,
+    },
+
+    // ## Privacy
+
+    "telemetry": {
+        "diagnostics": false,
+        "metrics": false,
+    },
+}
