@@ -1,0 +1,78 @@
+# fish shell setup shared by every machine.
+#
+# fish runs conf.d/*.fish before this file, so machine-specific PATH and
+# environment settings there are already in place. Each tool is checked
+# for first, so a fresh machine has a working shell before its tools are
+# installed.
+
+## Environment (scripts too)
+
+# Commands installed by uv, pipx, and many install scripts.
+fish_add_path -g ~/.local/bin
+
+# File-name colors for eza, fd, ls, and others. There's no automatic
+# light/dark switch for these, so they stay on the dark palette.
+test -f ~/.config/norde/ls-colors.sh; and source ~/.config/norde/ls-colors.sh
+
+if not status is-interactive
+    # Scripts and editors that start fish non-interactively still see the
+    # tools mise manages. Nothing below applies to them.
+    command -q mise; and mise activate fish --shims | source
+    return
+end
+
+## Shell
+
+# No "Welcome to fish" banner.
+set -g fish_greeting
+
+## Abbreviations
+
+# These expand as you type, so history shows the full command, and scripts
+# and pasted commands still get the real `ls` and `cat`.
+abbr -a g git
+command -q lazygit; and abbr -a lg lazygit
+command -q docker; and abbr -a dc 'docker compose'
+if command -q eza
+    abbr -a ls eza
+    abbr -a ll 'eza -l --git'
+    abbr -a la 'eza -la --git'
+    abbr -a lt 'eza --tree --level 2'
+end
+if command -q bat
+    abbr -a cat bat
+    # `cmd --help` becomes colored, paged help.
+    abbr -a --position anywhere -- --help '--help | bat -plhelp'
+end
+
+## Colors
+
+# fish 4.3+ switches between the theme's dark and light colors to match
+# the terminal.
+if test -f $__fish_config_dir/themes/norde.theme
+    fish_config theme choose norde
+end
+
+## fzf.fish
+
+# Key bindings (from the plugin): ctrl+alt+f files, ctrl+alt+l git log,
+# ctrl+alt+s git status. ctrl+r goes to Atuin instead when it's installed.
+# Find hidden files too (but not inside .git), and preview folders with
+# eza.
+set -g fzf_fd_opts --hidden --exclude .git
+command -q eza; and set -g fzf_preview_dir_cmd eza --all --color=always
+
+## Tools
+
+command -q mise; and mise activate fish | source
+command -q direnv; and direnv hook fish | source
+# Atuin: searchable, synced shell history on ctrl+r. The up arrow keeps
+# fish's own prefix search, and `?` stays a plain character instead of
+# opening Atuin AI.
+if command -q atuin
+    functions -q fzf_configure_bindings; and fzf_configure_bindings --history=
+    atuin init fish --disable-up-arrow --disable-ai | source
+end
+command -q starship; and starship init fish | source
+# zoxide asks to be initialized last.
+command -q zoxide; and zoxide init fish | source

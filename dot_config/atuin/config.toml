@@ -1,0 +1,16 @@
+# Atuin settings: shell history in a searchable database, synced across
+# machines with end-to-end encryption.
+#
+# Only settings that differ from the defaults are listed; the defaults
+# (fuzzy search, compact layout, history from every machine, and filtering
+# to the current git repo) already fit. Reference:
+# https://docs.atuin.sh/latest/configuration/config
+#
+# The sync encryption key lives in ~/.local/share/atuin/key, never here.
+# Keep a copy in a password manager: a new machine needs it to log in with
+# `atuin login -u <username>`.
+
+## Network
+
+# Updates come from the package manager, so skip Atuin's own check.
+update_check = false

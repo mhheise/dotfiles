@@ -19,3 +19,31 @@
     type = "file"
     url = "{{ $norde }}/bat/Norde%20Light.tmTheme"
     refreshPeriod = "{{ $week }}"
+
+## eza
+
+[".config/eza/theme.yml"]
+    type = "file"
+    url = "{{ $norde }}/eza/norde/theme.yml"
+    refreshPeriod = "{{ $week }}"
+
+## fish (chosen in config.fish)
+
+[".config/fish/themes/norde.theme"]
+    type = "file"
+    url = "{{ $norde }}/fish/norde.theme"
+    refreshPeriod = "{{ $week }}"
+
+## File-name colors (LS_COLORS, sourced by config.fish)
+
+[".config/norde/ls-colors.sh"]
+    type = "file"
+    url = "{{ $norde }}/ls-colors/norde.sh"
+    refreshPeriod = "{{ $week }}"
+
+## Starship (the complete prompt config, not just colors)
+
+[".config/starship.toml"]
+    type = "file"
+    url = "{{ $norde }}/starship/starship.toml"
+    refreshPeriod = "{{ $week }}"

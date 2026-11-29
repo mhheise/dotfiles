@@ -1,4 +1,14 @@
-# Repo metadata — keep these out of $HOME.
-# Patterns match target paths (relative to ~), not source paths.
+# Paths chezmoi leaves out of the home directory.
+#
+# Patterns match target paths (relative to ~), not source paths. This file
+# is a template, so a section can apply to some operating systems only.
+
+## Repo metadata
+
 README.md
 LICENSE
+
+## macOS only
+{{- if ne .chezmoi.os "darwin" }}
+.config/fish/conf.d/macos.fish
+{{- end }}
