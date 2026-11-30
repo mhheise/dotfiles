@@ -70,4 +70,19 @@
     type = "file"
     url = "{{ $norde }}/helix/norde_light.toml"
     refreshPeriod = "{{ $week }}"
+
+## Sublime Text (macOS only; pick them in Preferences, see below)
+
+# Set in Preferences.sublime-settings by hand:
+#   "color_scheme": "auto",
+#   "dark_color_scheme": "Norde.sublime-color-scheme",
+#   "light_color_scheme": "Norde Light.sublime-color-scheme",
+["Library/Application Support/Sublime Text/Packages/User/Norde.sublime-color-scheme"]
+    type = "file"
+    url = "{{ $norde }}/sublime/Norde.sublime-color-scheme"
+    refreshPeriod = "{{ $week }}"
+["Library/Application Support/Sublime Text/Packages/User/Norde Light.sublime-color-scheme"]
+    type = "file"
+    url = "{{ $norde }}/sublime/Norde%20Light.sublime-color-scheme"
+    refreshPeriod = "{{ $week }}"
 {{- end }}
