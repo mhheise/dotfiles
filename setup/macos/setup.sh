@@ -1,0 +1,149 @@
+#!/bin/bash
+#  setup.sh - first-time setup and upkeep for a Mac. Safe to rerun: every
+#  step checks what's already done and skips it.
+#
+#  USAGE
+#    setup.sh                    run every step in setup.conf
+#    setup.sh --only git,xcode   run just these steps
+#    setup.sh --skip dock        run everything except these
+#    setup.sh --dry-run          preview, and flag packages that are gone
+#    setup.sh --diff             installed vs. listed
+#    setup.sh --update           update everything: Homebrew, App Store,
+#                                mise, gh extensions; lists macOS updates
+#    setup.sh --list             list the steps
+#
+#  Written for the bash 3.2 that ships with macOS (no associative arrays,
+#  no mapfile, no ${var,,}). Steps live in steps/, helpers in lib/.
+
+set -o pipefail
+
+SETUP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BREWFILE="$SETUP_DIR/Brewfile"
+LOCAL_DIR="$HOME/.config/mac-setup"
+STATE_DIR="$HOME/.local/state/mac-setup"
+LOG_DIR="$HOME/Library/Logs/mac-setup"
+OP_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+OP_SIGN="/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+
+## Arguments
+
+MODE="install"; ONLY=""; SKIP=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --dry-run) MODE="dry-run" ;;
+        --diff)    MODE="diff" ;;
+        --update)  MODE="update" ;;
+        --list)    MODE="list" ;;
+        --only)    ONLY=",$2,"; shift ;;
+        --skip)    SKIP=",$2,"; shift ;;
+        # Prints the usage above: the comment lines after the #! line.
+        -h|--help) awk 'NR > 1 && !/^#/ {exit} NR > 1' "$0" \
+                       | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) echo "Unknown option: $1 (try --help)" >&2; exit 2 ;;
+    esac
+    shift
+done
+
+## Config
+
+# shellcheck source=setup.conf
+. "$SETUP_DIR/setup.conf"
+# shellcheck disable=SC1091
+[ -f "$LOCAL_DIR/setup.local.conf" ] && . "$LOCAL_DIR/setup.local.conf"
+
+## Libraries and steps
+
+# A new steps/ file needs a line here too. A step runs only if setup.conf
+# lists it and a step_<name> function exists for it.
+# shellcheck source=lib/common.sh
+. "$SETUP_DIR/lib/common.sh"
+# shellcheck source=lib/modes.sh
+. "$SETUP_DIR/lib/modes.sh"
+# shellcheck source=steps/system.sh
+. "$SETUP_DIR/steps/system.sh"
+# shellcheck source=steps/packages.sh
+. "$SETUP_DIR/steps/packages.sh"
+# shellcheck source=steps/shell.sh
+. "$SETUP_DIR/steps/shell.sh"
+# shellcheck source=steps/editors.sh
+. "$SETUP_DIR/steps/editors.sh"
+# shellcheck source=steps/macos.sh
+. "$SETUP_DIR/steps/macos.sh"
+# shellcheck source=steps/dev.sh
+. "$SETUP_DIR/steps/dev.sh"
+# shellcheck source=steps/claude.sh
+. "$SETUP_DIR/steps/claude.sh"
+trap cleanup EXIT
+
+# A misspelled --only or --skip name would otherwise run nothing, quietly.
+for s in $(printf '%s' "$ONLY,$SKIP" | tr ',' ' '); do
+    list_items "$STEPS" | grep -qxF "$s" && continue
+    echo "Unknown step: $s (see setup.sh --list)" >&2; exit 2
+done
+
+## Environment
+
+load_brew
+# Homebrew 6 asks before installing; this script has already decided.
+export HOMEBREW_NO_ASK=1
+export HOMEBREW_NO_ENV_HINTS=1
+export HOMEBREW_BUNDLE_FILE="$BREWFILE"
+[ "$HOMEBREW_ANALYTICS" = "off" ] && export HOMEBREW_NO_ANALYTICS=1
+have mise && eval "$(mise env -s bash 2>/dev/null)"
+
+## Main
+
+# selected <step>: whether --only and --skip let this step run.
+selected() {
+    case "$ONLY" in "") ;; *",$1,"*) ;; *) return 1 ;; esac
+    case "$SKIP" in *",$1,"*) return 1 ;; esac
+    return 0
+}
+
+# Prints each step's result, then the reminders. Returns the failure count.
+summary() {
+    local i n=${#R_NAME[@]} failed=0 color
+    step "Summary"
+    for ((i = 0; i < n; i++)); do
+        case "${R_STATUS[$i]}" in
+            FAILED)  color="$C_ERR"; failed=$((failed + 1)) ;;
+            Skipped) color="$C_WARN" ;;
+            *)       color="$C_OK" ;;
+        esac
+        printf '    %-16s %s%-8s%s %s\n' "${R_NAME[$i]}" \
+            "$color" "${R_STATUS[$i]}" "$C_OFF" "${R_DETAIL[$i]}"
+    done
+    if [ ${#REMINDERS[@]} -gt 0 ]; then
+        step "Still to do"
+        for ((i = 0; i < ${#REMINDERS[@]}; i++)); do
+            printf '    - %s\n' "${REMINDERS[$i]}"
+        done
+    fi
+    printf '\n    Log: %s\n' "$LOG"
+    return $failed
+}
+
+mkdir -p "$LOG_DIR" "$STATE_DIR" "$LOCAL_DIR"
+LOG="$LOG_DIR/setup-$(date +%Y%m%d-%H%M%S).log"
+exec > >(tee -a "$LOG") 2>&1
+
+case "$MODE" in
+    list)    mode_list; exit 0 ;;
+    dry-run) mode_dry_run; exit 0 ;;
+    diff)    mode_diff; exit 0 ;;
+    update)  mode_update; summary; exit $? ;;
+esac
+
+for s in $(list_items "$STEPS"); do
+    selected "$s" || continue
+    fn="step_$(printf '%s' "$s" | tr '-' '_')"
+    if ! declare -F "$fn" >/dev/null; then
+        warn "Unknown step in setup.conf: $s"; continue
+    fi
+    step "$s"
+    if ! "$fn"; then
+        # Later steps depend on these; stop rather than pile up errors.
+        case "$s" in preflight|homebrew) summary; exit 1 ;; esac
+    fi
+done
+summary

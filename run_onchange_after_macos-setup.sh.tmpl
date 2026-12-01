@@ -1,0 +1,21 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Reruns setup.sh whenever a file in setup/macos changes (chezmoi compares
+# this script's rendered text, and the hashes below change with the files).
+# Hidden files such as .DS_Store don't count.
+{{- $dir := joinPath .chezmoi.sourceDir "setup" "macos" }}
+{{- range (glob (joinPath $dir "**")) }}
+{{- if and (not (stat .).isDir) (not (hasPrefix "." (base .))) }}
+# {{ trimPrefix (print $dir "/") . }}: {{ include . | sha256sum }}
+{{- end }}
+{{- end }}
+# Proton Drive folders the zed-extensions step copies (Developer/<group>/
+# <item>). Once they sync, the next apply runs setup again to copy them.
+{{- $pd := joinPath .chezmoi.homeDir "Library/CloudStorage/ProtonDrive-*" }}
+{{- range (glob (joinPath $pd "Developer" "*" "*")) }}
+{{- if (stat .).isDir }}
+# Proton Drive: {{ base (dir .) }}/{{ base . }}
+{{- end }}
+{{- end }}
+exec /bin/bash {{ joinPath $dir "setup.sh" | quote }}
+{{- end }}
