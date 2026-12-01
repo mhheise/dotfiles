@@ -150,7 +150,7 @@
         "Terraform": {
             "formatter": {
                 "external": {
-                    "command": "terraform",
+                    "command": "tofu",
                     "arguments": ["fmt", "-"],
                 },
             },
