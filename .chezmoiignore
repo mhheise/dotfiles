@@ -8,6 +8,10 @@
 README.md
 LICENSE
 
+## Setup scripts (run from the repo, never copied to ~)
+
+setup/
+
 ## macOS only
 {{- if ne .chezmoi.os "darwin" }}
 .config/fish/conf.d/macos.fish

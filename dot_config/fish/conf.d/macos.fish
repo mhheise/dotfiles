@@ -11,6 +11,9 @@ if test -x /opt/homebrew/bin/brew
 end
 set -gx HOMEBREW_NO_ANALYTICS 1
 set -gx HOMEBREW_NO_ENV_HINTS 1
+# libpq (psql, pg_dump) is keg-only: Homebrew leaves it off PATH so it
+# can't clash with a full PostgreSQL install.
+fish_add_path -g /opt/homebrew/opt/libpq/bin
 
 ## SSH
 

@@ -1,0 +1,484 @@
+# rubocop:disable all  (aligned comments and quoting are on purpose)
+# Homebrew packages for a Mac, installed by setup/macos/setup.sh.
+#
+#  WHAT GOES WHERE
+#    Homebrew (this file)  CLI tools, apps (casks), fonts, Mac App Store apps
+#    mise (setup.conf)     language runtimes: node, python, go, rust, java,
+#                          flutter, pnpm, bun, uv ... (per-project versions)
+#    MANUAL (setup.conf)   apps with no cask: setup opens their pages
+#
+#  LINES
+#    brew "name"           a formula (CLI tool)
+#    cask "name"           an app, font, or driver
+#    mas  "Name", id: N    a Mac App Store app (you must be signed in to the
+#                          App Store; mas can't buy apps you've never owned)
+#    # comment             everything after # is ignored, so "# " in front of
+#                          a line turns just that line off
+#
+#  Entries are alphabetical within each subgroup, turned-off ones included.
+#  Comments start at the same column; when a line is too long for one, its
+#  comment goes on the line above.
+#
+#  GROUPS
+#    Each "if group ..." block below can be turned on or off in @groups. To
+#    change a group on one Mac only, create ~/.config/mac-setup/groups.local
+#    with lines like "+Later" or "-Android". That file isn't in the repo.
+#
+#  THIRD-PARTY TAPS
+#    Homebrew 6 only loads non-official taps you've trusted. Trust single
+#    items, not whole taps:  brew "owner/tap/name", trusted: true
+#
+#  NEVER run 'brew bundle dump' over this file: it would drop the groups and
+#  notes. To see what's installed but not listed:  setup.sh --diff
+
+@groups = {
+  "Android"    => true,    # Android Studio, emulator tools
+  "Build"      => false,   # compilers, linkers, release tooling
+  "Cloud"      => true,    # AWS, Fly.io, Cloudflare
+  "Containers" => true,    # OrbStack, Docker tools
+  "Core"       => true,    # what every Mac needs
+  "Creative"   => true,    # Final Cut, Logic...
+  "Dev"        => true,    # dev tools, API clients, docs
+  "Fonts"      => true,    # editor, UI, and terminal fonts
+  "iOS"        => true,    # Xcode and iOS tooling
+  "Kubernetes" => false,   # cluster CLIs (OrbStack runs one)
+  "Later"      => false,   # apps to try or install when needed
+  "Network"    => true,    # diagnostics, remote access, media
+  "Notes"      => true,    # notes, tasks, bookmarks
+  "Office"     => true,    # Slack, Discord, Zoom, iWork
+  "Utilities"  => true,    # launcher, menu bar, windows, mouse...
+}
+
+local_groups = File.expand_path("~/.config/mac-setup/groups.local")
+if File.exist?(local_groups)
+  File.readlines(local_groups, chomp: true).each do |line|
+    line = line.sub(/#.*/, "").strip
+    next if line.empty?
+    name = line[1..].strip
+    raise "groups.local: unknown group '#{name}'" unless @groups.key?(name)
+    @groups[name] = line.start_with?("+")
+  end
+end
+
+def group(name)
+  @groups.fetch(name) { raise "Brewfile: unknown group '#{name}'" }
+end
+
+# Refuse casks that skip checksum verification. Exceptions say so on their
+# own line.
+cask_args "require-sha": true
+
+
+## Android
+
+if group "Android"
+  cask "android-platform-tools" # adb and fastboot on PATH
+  cask "android-studio"         # Android IDE; installs the SDK
+  brew "ktlint"                 # Kotlin linter
+  brew "scrcpy"                 # mirror and control an Android phone
+end
+
+
+## Build
+
+if group "Build"
+  brew "cargo-binstall"         # install Rust tools as binaries
+  brew "cmake"                  # C/C++ build generator
+  brew "dagger"                 # CI pipelines as code, run locally
+  brew "goreleaser"             # release automation for Go projects
+  brew "graphviz"               # renders DOT graph diagrams
+  brew "mdbook"                 # books and docs sites from Markdown
+  brew "mold"                   # fast linker (Linux targets)
+  brew "ninja"                  # fast build runner (cmake uses it)
+  brew "pkgconf"                # finds C library flags for builds
+  brew "sccache"                # compiler cache for Rust/C++ rebuilds
+  brew "silicon"                # images of code snippets
+  brew "trunk"                  # build and serve Rust WASM apps
+end
+
+
+## Cloud
+
+if group "Cloud"
+  # Cloud and deploy
+  # tflint comes from mise (setup.conf).
+  brew "awscli"                 # AWS CLI
+  brew "cloudflared"            # Cloudflare Tunnel: expose local services
+  brew "firebase-cli"           # Firebase CLI
+  brew "flyctl"                 # Fly.io deploy CLI
+  brew "granted"                # switch AWS roles quickly (assume)
+  brew "opentofu"               # tofu: open source Terraform
+  brew "railway"                # Railway deploy CLI
+
+  # Cost and security
+  brew "infracost"              # cloud cost estimates from IaC
+  brew "sops"                   # encrypted secrets files in git
+  brew "trivy"                  # scan images, IaC, and repos for vulns
+end
+
+
+## Containers
+
+if group "Containers"
+  brew "dive"                   # inspect image layers to find bloat
+  brew "lazydocker"             # terminal UI for containers
+  cask "orbstack"               # Docker engine + Linux VMs (orb)
+  cask "utm"                    # free VMs, if you ever need one
+end
+
+
+## Core
+
+if group "Core"
+  # Shell and terminal
+  brew "atuin"                  # synced shell history (ctrl+r)
+  brew "fish"                   # your shell (setup makes it the login shell)
+  brew "fisher"                 # fish plugins (see fish_plugins)
+  brew "fzf"                    # fuzzy finder (file and git pickers)
+  cask "ghostty"                # terminal emulator
+  # brew "nushell"              # second shell
+  brew "starship"               # prompt: git status, runtimes, timing
+  # brew "zellij"               # tmux-style multiplexer, if splits fall short
+  brew "zoxide"                 # z: jump to frequent folders
+
+  # Files and search
+  brew "bat"                    # cat with syntax highlighting
+  brew "eza"                    # ls with icons, git status, tree view
+  brew "fd"                     # faster, friendlier find
+  brew "glow"                   # render Markdown in the terminal
+  brew "ripgrep"                # rg: fast recursive search
+  brew "sd"                     # find and replace, simpler than sed
+  brew "yazi"                   # terminal file manager
+
+  # Everyday CLI
+  brew "btop"                   # top replacement (CPU, memory, disks)
+  brew "croc"                   # send files between machines
+  brew "fastfetch"              # system info summary
+  brew "miniserve"              # serve a folder over HTTP
+  brew "pv"                     # progress bar for pipes
+  brew "tealdeer"               # tldr: example-first man pages
+  brew "watch"                  # rerun a command every few seconds
+  brew "xh"                     # friendlier curl for HTTP APIs
+
+  # GNU and system tools (macOS ships BSD or old versions)
+  brew "coreutils"              # GNU ls/cp/date as gls/gcp/gdate
+  brew "gawk"                   # GNU awk (macOS ships BSD awk)
+  brew "gnu-sed"                # gsed, for scripts that expect GNU sed
+  brew "gnu-tar"                # gtar: GNU tar, for scripts that need it
+  brew "make"                   # gmake 4.x (macOS ships make 3.81)
+  brew "moreutils"              # sponge, ts (timestamps), vipe
+  brew "rsync"                  # rsync 3.x (macOS ships openrsync)
+  brew "xz"                     # .xz/.lzma compression
+  brew "zstd"                   # .zst compression
+
+  # Setup tools
+  brew "chezmoi"                # dotfiles manager (this repo)
+  brew "dockutil"               # setup uses it to arrange the Dock
+  brew "duti"                   # set which app opens a file type
+  brew "mas"                    # Mac App Store from the terminal
+  brew "mise"                   # runtime versions (see setup.conf)
+
+  # Git
+  brew "gh"                     # GitHub CLI
+  brew "git"                    # newer than Apple's
+  brew "git-absorb"             # fixup commits for staged changes
+  brew "git-delta"              # syntax-highlighted diffs
+  brew "git-lfs"                # large files stored outside git
+  brew "lazygit"                # terminal UI for git
+  cask "sublime-merge"          # git GUI with 3-way merge
+
+  # Editors and AI
+  cask "claude"                 # Claude desktop app
+  # Brew doesn't auto-update Claude Code; the fish config lets it run
+  # `brew upgrade` itself (CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE).
+  cask "claude-code"            # Claude coding agent
+  brew "helix"                  # hx: modal terminal editor
+  cask "sublime-text"           # fast GUI text editor
+  cask "zed"                    # your editor
+
+  # Security and secrets
+  cask "1password"              # passwords + the SSH agent that signs
+  cask "1password-cli"          # op: secrets in scripts and .env files
+  brew "age"                    # simple modern file encryption
+  cask "little-snitch"          # outbound firewall. alt: lulu (free)
+  cask "micro-snitch"           # alerts when the camera or mic turns on
+  brew "ykman"                  # configure YubiKeys
+
+  # Backup (Time Machine; see the time-machine step)
+  brew "asimov"                 # skips node_modules etc. in Time Machine
+
+  # Browsers
+  # 1Password filling in Safari
+  mas "1Password for Safari", id: 1569813296
+  # Dev testing and Claude in Chrome. Google ships no fixed checksum.
+  cask "google-chrome", args: { "require-sha": false }
+  # cask "google-chrome@canary" # only while Claude shares your Chrome
+  # Crest, the main browser, has no cask: MANUAL in setup.conf.
+
+  # Proton
+  cask "proton-drive"           # encrypted cloud storage
+  cask "proton-mail"            # encrypted email
+  cask "proton-mail-bridge"     # Proton Mail over IMAP/SMTP for mail apps
+  cask "proton-pass"            # passwords (overlaps 1Password for now)
+  cask "protonvpn"              # VPN
+
+  # Apps
+  cask "iina"                   # video player
+  cask "keka"                   # archives: 7z, rar, zip with passwords
+  cask "localsend"              # AirDrop-style transfers to Android, PC
+  cask "qlmarkdown"             # Quick Look previews of Markdown
+  cask "syntax-highlight"       # Quick Look previews of source code
+  brew "yt-dlp"                 # video downloader
+
+  # Just for fun
+  brew "cowsay"                 # a cow says your text: cowsay hello
+  brew "fortune"                # a random quote or joke
+  brew "sl"                     # a steam train for when you mistype ls
+end
+
+
+## Creative
+
+if group "Creative"
+  mas "Compressor", id: 424390742
+  mas "Final Cut Pro", id: 424389933
+  mas "Logic Pro", id: 634148309
+  mas "MainStage", id: 634159523
+  mas "Motion", id: 434290957
+end
+
+
+## Dev
+
+if group "Dev"
+  # Cloudflare Wrangler and sentry-cli come from mise (setup.conf).
+  # PostHog has no CLI to install: add its SDK per project.
+
+  # Project tools
+  brew "act"                    # run GitHub Actions workflows locally
+  brew "git-filter-repo"        # rewrite history (remove a leaked file)
+  brew "just"                   # project command runner (justfile)
+  brew "mkcert"                 # locally trusted HTTPS certs for dev
+  brew "prek"                   # git hook manager (pre-commit drop-in)
+
+  # Linters and checks
+  brew "actionlint"             # lint GitHub Actions workflows
+  brew "ast-grep"               # sg: search and rewrite code by syntax
+  brew "gitleaks"               # catch secrets before they're committed
+  brew "shellcheck"             # lint shell scripts
+  brew "shfmt"                  # format shell scripts
+
+  # Data and text
+  brew "gnuplot"                # charts and plots from data
+  brew "grex"                   # builds a regex from examples
+  brew "jq"                     # query/transform JSON
+  brew "pastel"                 # colour conversion and palettes
+  brew "tailspin"               # tspin: log file highlighter
+  brew "yq"                     # jq for YAML
+
+  # Code, builds, and benchmarks
+  brew "hyperfine"              # benchmark commands
+  brew "k6"                     # load testing with JavaScript
+  brew "protobuf"               # protoc
+  brew "tokei"                  # lines of code by language
+  brew "watchexec"              # rerun a command when files change
+
+  # Databases
+  brew "libpq"                  # psql and pg_dump, no local server
+  brew "neonctl"                # Neon serverless Postgres CLI
+  brew "rainfrog"               # terminal database client
+  cask "tableplus"              # GUI database client
+
+  # Documents and media
+  brew "ffmpeg"                 # audio/video conversion
+  brew "imagemagick"            # command-line image edits
+  brew "pandoc"                 # convert documents (md, docx, pdf)
+  brew "typst"                  # modern LaTeX-style typesetting
+
+  # Apps and APIs
+  cask "dash"                   # offline docs
+  cask "linear"                 # issue tracking for code projects
+  mas "PCalc", id: 403504866    # scientific and programmer calculator
+  cask "proxyman"               # inspect HTTPS traffic from apps
+  # brew "stripe-cli"           # Stripe API and webhook testing
+  cask "yaak"                   # API client. alt: bruno
+end
+
+
+## Fonts
+
+if group "Fonts"
+  cask "font-ibm-plex-sans"     # UI font option for Zed
+  cask "font-inter"             # Zed's Markdown preview
+  cask "font-lilex"             # Zed's buffer and UI font
+  cask "font-lilex-nerd-font"   # terminals (icons for starship, eza)
+end
+
+
+## iOS
+
+if group "iOS"
+  # Xcode itself comes from the App Store (mas) so it updates there.
+  # For several Xcode versions side by side, use xcodes below instead.
+  cask "butterkit"              # App Store screenshots (macOS 26+)
+  brew "cocoapods"              # still needed by many Flutter/RN plugins
+  brew "fastlane"               # build, sign, upload to the stores
+  # Device MCP (from Proxyman): AI agents see and drive an iPhone or the
+  # simulator. setup registers it with Claude Code (MCP_SERVERS).
+  cask "proxymanapp/tap/device-mcp", trusted: true
+  # Browse Apple's icon set. Apple ships no fixed checksum.
+  cask "sf-symbols", args: { "require-sha": false }
+  brew "swiftformat"            # format Swift code
+  brew "swiftlint"              # lint Swift code
+  brew "xcbeautify"             # readable xcodebuild output
+  mas "Xcode", id: 497799835    # Apple IDE, SDKs, simulators
+  # brew "xcode-build-server"   # Swift completion in Zed (sourcekit-lsp)
+  # brew "xcodes"               # install/switch Xcode versions
+end
+
+
+## Kubernetes
+
+if group "Kubernetes"
+  # OrbStack includes a one-node Kubernetes cluster (Settings > Kubernetes).
+  brew "argocd"                 # GitOps deployments CLI
+  brew "helm"                   # Kubernetes package manager
+  brew "k9s"                    # terminal UI for Kubernetes
+  brew "kubeconform"            # validate Kubernetes YAML
+  brew "kubeseal"               # encrypt Secrets so they can live in git
+  brew "skaffold"               # rebuild/redeploy loop while developing
+  brew "velero"                 # cluster backup and restore
+end
+
+
+## Later
+
+if group "Later"
+  # Off by default. Turn on with "+Later" in ~/.config/mac-setup/groups.local,
+  # or just 'brew install --cask <name>' the one you need.
+  # (Nothing here right now.)
+end
+
+
+## Network
+
+if group "Network"
+  # Diagnostics
+  brew "cloudflare-speed-cli"   # internet speed test via Cloudflare
+  brew "doggo"                  # DNS lookups, including DoH/DoT
+  brew "gping"                  # ping with a live graph
+  brew "ipcalc"                 # subnet calculator
+  brew "iperf3"                 # measure LAN throughput
+  brew "nmap"                   # network and port scanner
+  # cask "wireshark-app"        # packet capture (installs a helper)
+
+  # Remote access
+  brew "lazyssh"                # terminal SSH host manager
+  cask "tailscale-app"          # private network across your devices
+
+  # Media and one-time tools
+  cask "plex"                   # Plex media client
+  # cask "raspberry-pi-imager"  # one-time tool
+  # cask "unraid-usb-creator"   # one-time tool: install when needed
+  # VIA: its cask is disabled; use the web app at usevia.app
+end
+
+
+## Notes
+
+if group "Notes"
+  # Writing
+  mas "Bear", id: 1091189122    # Markdown notes, synced with iCloud
+  # Lettera: Markdown editor from Bear's makers, in beta (MANUAL)
+  # reMarkable tablet notebooks, synced to the Mac
+  mas "reMarkable desktop", id: 1276493162
+  cask "sidenotes"              # quick notes in a side panel
+
+  # Planning
+  # Calendar and tasks in one view
+  mas "Classycal", id: 6821351089
+  mas "Things 3", id: 904280696 # tasks and projects
+
+  # Collections and travel
+  mas "Anybox", id: 1593408455  # bookmarks and read-later
+  mas "Flighty", id: 1358823008 # flight tracking
+  mas "Mela", id: 1568924476    # recipes
+end
+
+
+## Office
+
+if group "Office"
+  # PDFs: Preview. Mail: Proton Mail.
+
+  # Chat and meetings
+  cask "discord"                # community chat and voice
+  cask "slack"                  # team chat
+  cask "zoom"                   # video meetings
+
+  # iWork
+  mas "Keynote", id: 409183694  # presentations
+  mas "Numbers", id: 409203825  # spreadsheets
+  mas "Pages", id: 409201541    # documents
+end
+
+
+## Utilities
+
+if group "Utilities"
+  # Launcher and windows
+  cask "alt-tab"                # cmd+tab with window previews
+  cask "raycast"                # launcher, clipboard, snippets, windows
+  cask "rectangle-pro"          # window snapping and layouts
+
+  # Links (Shortcutie, under System tweaks, sets the default browser)
+  mas "Mailway", id: 6766044904 # pick the app for mailto links
+
+  # Menu bar and notch
+  # Notch shelf, HUDs, now playing, droplets. Turn on: Stay Awake, Thaw.
+  # Leave off: Cleaner and System Stats (Mole), Clipboard (Raycast),
+  # Window Snap (Rectangle Pro), Audio Control (FineTune).
+  cask "droppy"
+  # Files, folders, apps, links, and shortcuts in one menu (macOS 27+)
+  mas "Super Menu", id: 6806784705
+  cask "thaw"                   # menu bar manager
+
+  # Display, sound, and input
+  cask "finetune"               # per-app volume, routing, EQ
+  mas "Klack", id: 6446206067   # mechanical keyboard sounds
+  cask "lunar"                  # external display brightness (DDC)
+  cask "openlogi"               # Logitech mouse buttons, local-first
+  # Paperman: screen as paper (MANUAL; also on the App Store)
+  cask "wallspace"              # live wallpapers
+
+  # Files, disks, and screenshots
+  cask "clop"                   # shrinks images, video, PDFs on copy
+  cask "hazel"                  # rules that tidy folders automatically
+  cask "jettison"               # ejects external drives on sleep
+  brew "mole"                   # mo: Mole's cleanup tools in a terminal
+  # Mole: cleans caches, uninstalls apps, shows disk use as a treemap.
+  # No fixed checksum.
+  cask "mole-app", args: { "require-sha": false }
+  cask "shottr"                 # screenshots with annotation and OCR
+
+  # System tweaks (both MANUAL: sold directly, not in the App Store)
+  # Shortcutie: 70+ Shortcuts actions, e.g. set the default browser
+  # Supercharge: Finder, window, Dock, and keyboard tweaks
+
+  # Text and clipboard
+  cask "popclip"                # actions when you select text
+  # Strip formatting, so paste is always plain text
+  mas "Pure Paste", id: 1611378436
+  # OCR: copy text from anywhere on screen
+  mas "Text Lens", id: 6743369285
+
+  # Privacy and focus
+  cask "adguard"                # system-wide ad and tracker blocking
+  cask "lookaway"               # break, blink, and posture reminders
+
+  # Writing, dictation, and meetings
+  # Alter: AI assistant that sees the app you're in (MANUAL)
+  cask "antinote"               # scratchpad with math and timers
+  cask "biscotti"               # on-device meeting recorder
+  cask "voiceink"               # on-device dictation (open source)
+end
