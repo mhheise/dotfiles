@@ -1,0 +1,15 @@
+#!/bin/sh
+# Prints the auth header for GitHub's MCP server, as JSON.
+#
+# Claude Code runs this each time it connects (the server's headersHelper),
+# so the token comes from the GitHub CLI's login and is never stored in
+# ~/.claude.json. Sign in once with `gh auth login`.
+
+# Claude Code may start without Homebrew on PATH.
+PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+token="$(gh auth token 2>/dev/null)" || {
+    echo "github-mcp-headers: not signed in; run gh auth login" >&2
+    exit 1
+}
+printf '{"Authorization":"Bearer %s"}\n' "$token"
