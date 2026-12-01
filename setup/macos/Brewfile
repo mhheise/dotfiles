@@ -154,6 +154,7 @@ if group "Core"
   brew "btop"                   # top replacement (CPU, memory, disks)
   brew "croc"                   # send files between machines
   brew "fastfetch"              # system info summary
+  brew "fend"                   # unit-aware calculator ("5 GiB to MB")
   brew "miniserve"              # serve a folder over HTTP
   brew "pv"                     # progress bar for pipes
   brew "tealdeer"               # tldr: example-first man pages
@@ -256,6 +257,7 @@ if group "Dev"
 
   # Project tools
   brew "act"                    # run GitHub Actions workflows locally
+  brew "git-cliff"              # changelog from conventional commits
   brew "git-filter-repo"        # rewrite history (remove a leaked file)
   brew "just"                   # project command runner (justfile)
   brew "mkcert"                 # locally trusted HTTPS certs for dev
@@ -269,6 +271,7 @@ if group "Dev"
   brew "shfmt"                  # format shell scripts
 
   # Data and text
+  brew "boxes"                  # ASCII boxes around text
   brew "gnuplot"                # charts and plots from data
   brew "grex"                   # builds a regex from examples
   brew "jq"                     # query/transform JSON
@@ -298,6 +301,7 @@ if group "Dev"
   # Apps and APIs
   cask "dash"                   # offline docs
   cask "linear"                 # issue tracking for code projects
+  cask "masscode"               # code snippet manager
   mas "PCalc", id: 403504866    # scientific and programmer calculator
   cask "proxyman"               # inspect HTTPS traffic from apps
   # brew "stripe-cli"           # Stripe API and webhook testing
@@ -388,6 +392,7 @@ end
 
 if group "Notes"
   # Writing
+  cask "affine"                 # docs, whiteboards, databases
   mas "Bear", id: 1091189122    # Markdown notes, synced with iCloud
   # Lettera: Markdown editor from Bear's makers, in beta (MANUAL)
   # reMarkable tablet notebooks, synced to the Mac
