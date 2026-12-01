@@ -39,5 +39,3 @@ CLAUDE.local.md
 ## Per-machine tool overrides
 mise.local.toml
 .mise.local.toml
-.direnv/
-.envrc.local

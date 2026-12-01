@@ -65,7 +65,6 @@ command -q eza; and set -g fzf_preview_dir_cmd eza --all --color=always
 ## Tools
 
 command -q mise; and mise activate fish | source
-command -q direnv; and direnv hook fish | source
 # Atuin: searchable, synced shell history on ctrl+r. The up arrow keeps
 # fish's own prefix search, and `?` stays a plain character instead of
 # opening Atuin AI.
