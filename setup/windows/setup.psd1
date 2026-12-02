@@ -30,7 +30,8 @@
         'editor'             # EDITOR and VISUAL (git uses them too)
         'android'            # ANDROID_HOME, SDK licenses (after its wizard)
         'flutter'            # analytics off, then flutter doctor
-        'zed-extensions'     # Proton Drive copies, Norde clone, reminders
+        'dev-folders'        # Proton Drive copies, Norde clone, reminders
+        'fonts'              # installs the fonts in FontsDir (Proton Drive)
         'mcp-servers'        # registers McpServers below with Claude Code
         'claude-plugins'     # installs ClaudePlugins below in Claude Code
         # 'package-caches'   # package caches on a Dev Drive (PackageCaches)
@@ -115,6 +116,9 @@
     NordeRepo   = 'https://github.com/mhheise/norde.git'
     ProtonDev   = 'Developer'
     ProtonDrive = ''
+    # Font files here (.otf, .ttf, and collections) are installed for your
+    # user. Put them in Proton Drive under Developer\fonts\<name>.
+    FontsDir    = '~\Developer\fonts'
 
     ## MCP servers for Claude Code, added at user scope (every project).
     #    name|http|URL          a hosted server; most sign in with /mcp

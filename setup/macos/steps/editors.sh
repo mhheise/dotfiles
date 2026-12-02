@@ -1,12 +1,14 @@
 # shellcheck shell=bash
-# Step: zed-extensions.
+# Steps: dev-folders, fonts.
 #
 # Zed installs dev extensions only by hand (Install Dev Extension), so this
-# puts their folders in place and reminds you to finish in Zed.
+# puts their folders in place and reminds you to finish in Zed. It also
+# copies private folders from Proton Drive, such as licensed fonts, which
+# the fonts step then installs.
 
-## zed-extensions
+## dev-folders
 
-step_zed_extensions() {
+step_dev_folders() {
     local dir="${NORDE_DIR:-$HOME/Developer/themes/norde}"
     local repo="${NORDE_REPO:-https://github.com/mhheise/norde.git}"
     local ext="$HOME/Library/Application Support/Zed/extensions/installed"
@@ -62,13 +64,42 @@ step_zed_extensions() {
     [ -n "$todo" ] \
         && remind "Zed: 'zed: extensions' > Install Dev Extension > $todo"
     if [ -n "$missing" ]; then
-        result zed-extensions FAILED \
+        result dev-folders FAILED \
             "${got#, }${got:+; }missing: $missing"
         return 1
     fi
     if [ -n "$skipped" ]; then
-        result zed-extensions Skipped "${got#, }${got:+; }$skipped"
+        result dev-folders Skipped "${got#, }${got:+; }$skipped"
         return 0
     fi
-    result zed-extensions Done "${got#, } ready"
+    result dev-folders Done "${got#, } ready"
+}
+
+## fonts
+
+# Installs the font files under FONTS_DIR (any folder depth) for this
+# user, copying each one to ~/Library/Fonts if it's missing or different.
+step_fonts() {
+    local dir="${FONTS_DIR:-$HOME/Developer/fonts}" lib="$HOME/Library/Fonts"
+    local f dest added=0 total=0
+    if [ ! -d "$dir" ]; then
+        result fonts Skipped "no $(tilde "$dir") folder"; return 0
+    fi
+    mkdir -p "$lib"
+    while IFS= read -r f; do
+        total=$((total + 1))
+        dest="$lib/$(basename "$f")"
+        cmp -s "$f" "$dest" && continue
+        cp "$f" "$dest" && added=$((added + 1))
+    done < <(find "$dir" -type f \( -iname '*.otf' -o -iname '*.otc' \
+        -o -iname '*.ttc' -o -iname '*.ttf' \))
+
+    if [ "$total" -eq 0 ]; then
+        result fonts Skipped "no font files in $(tilde "$dir")"
+    elif [ "$added" -eq 0 ]; then
+        result fonts Already "$total fonts installed"
+    else
+        result fonts Done "installed $added of $total fonts"
+        remind "Fonts: restart apps that were open to see the new fonts"
+    fi
 }

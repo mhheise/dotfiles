@@ -1,8 +1,9 @@
-# Step: zed-extensions.
+# Steps: dev-folders, fonts.
 #
 # Zed installs dev extensions only by hand (Install Dev Extension), so this
-# puts their folders in place and reminds you to finish in Zed. The same
-# as the Mac's zed-extensions step.
+# puts their folders in place and reminds you to finish in Zed. It also
+# copies private folders from Proton Drive, such as licensed fonts, which
+# the fonts step then installs. The same as the Mac's steps.
 
 ## Proton Drive
 
@@ -41,9 +42,9 @@ function Find-ProtonDev([string]$Configured, [string]$Dev) {
     return $null
 }
 
-## zed-extensions
+## dev-folders
 
-function Install-ZedExtensions([string]$Value) {
+function Copy-DevFolders([string]$Value) {
     $config = $script:SetupConfig
     $code = $config.CodeDir -replace '^~', $env:USERPROFILE
     if (-not $code) { $code = Join-Path $env:USERPROFILE 'Developer' }
@@ -115,13 +116,69 @@ function Install-ZedExtensions([string]$Value) {
     }
     $detail = $got -join ', '
     if ($missing) {
-        Add-Result 'setting' 'zed-extensions' 'FAILED' `
+        Add-Result 'setting' 'dev-folders' 'FAILED' `
             (($detail, "missing: $($missing -join ', ')" |
                 Where-Object { $_ }) -join '; ')
     } elseif ($skipped) {
-        Add-Result 'setting' 'zed-extensions' 'Skipped' `
+        Add-Result 'setting' 'dev-folders' 'Skipped' `
             (($detail, $skipped | Where-Object { $_ }) -join '; ')
     } else {
-        Add-Result 'setting' 'zed-extensions' 'Installed' "$detail ready"
+        Add-Result 'setting' 'dev-folders' 'Installed' "$detail ready"
+    }
+}
+
+## fonts
+
+# Installs the font files under FontsDir (any folder depth) for this user,
+# without admin: each is copied to the per-user font folder if it's
+# missing or different, and registered in HKCU so apps can find it.
+function Install-UserFonts([string]$Value) {
+    $config = $script:SetupConfig
+    $dir = $config.FontsDir -replace '^~', $env:USERPROFILE
+    if (-not $dir) {
+        $dir = Join-Path $env:USERPROFILE 'Developer\fonts'
+    }
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
+        Add-Result 'setting' 'fonts' 'Skipped' "no $dir folder"
+        return
+    }
+    $lib = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+    $reg = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+    New-Item -ItemType Directory -Path $lib -Force | Out-Null
+    if (-not (Test-Path -LiteralPath $reg)) {
+        New-Item -Path $reg -Force | Out-Null
+    }
+
+    $fonts = @(Get-ChildItem -LiteralPath $dir -Recurse -File |
+        Where-Object { $_.Extension -match '^\.(otf|otc|ttc|ttf)$' })
+    $added = 0
+    foreach ($font in $fonts) {
+        $dest = Join-Path $lib $font.Name
+        $same = (Test-Path -LiteralPath $dest) -and
+            ((Get-FileHash -LiteralPath $dest).Hash -eq
+                (Get-FileHash -LiteralPath $font.FullName).Hash)
+        # Windows lists the font under this name; apps use the name inside
+        # the file.
+        $kind = if ($font.Extension -match 'otf') { 'OpenType' } else {
+            'TrueType' }
+        $name = "$($font.BaseName) ($kind)"
+        $registered = (Get-ItemProperty -LiteralPath $reg -Name $name `
+            -ErrorAction SilentlyContinue).$name -eq $dest
+        if ($same -and $registered) { continue }
+        Copy-Item -LiteralPath $font.FullName -Destination $dest -Force
+        Set-ItemProperty -LiteralPath $reg -Name $name -Value $dest
+        $added++
+    }
+
+    if (-not $fonts) {
+        Add-Result 'setting' 'fonts' 'Skipped' "no font files in $dir"
+    } elseif ($added -eq 0) {
+        Add-Result 'setting' 'fonts' 'Skipped' `
+            "$($fonts.Count) fonts already installed"
+    } else {
+        Add-Result 'setting' 'fonts' 'Installed' `
+            "installed $added of $($fonts.Count) fonts"
+        $script:Reminders.Add('Fonts: restart apps that were open to see ' +
+            'the new fonts.')
     }
 }

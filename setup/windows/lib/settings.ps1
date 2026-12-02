@@ -19,7 +19,8 @@ $PostInstallSteps = @{
     'editor'            = 'Set-DefaultEditor'
     'android'           = 'Set-AndroidSdk'
     'flutter'           = 'Set-FlutterConfig'
-    'zed-extensions'    = 'Install-ZedExtensions'
+    'dev-folders'       = 'Copy-DevFolders'
+    'fonts'             = 'Install-UserFonts'
     'mcp-servers'       = 'Register-McpServers'
     'claude-plugins'    = 'Install-ClaudePlugins'
     'package-caches'    = 'Set-PackageCaches'
@@ -43,9 +44,9 @@ $script:ExplorerChanged = $false
 $script:ExplorerRestarted = $false
 
 # Reads setup.psd1 into $List: Settings (step name -> value, in run
-# order), Mise, and Manual (name -> URL, sorted by name). Steps with more
-# than one setting (zed-extensions, mcp-servers, claude-plugins) read
-# theirs from $script:SetupConfig, the whole file.
+# order), Mise, and Manual (name -> URL, sorted by name). Steps with
+# settings of their own (dev-folders, fonts, mcp-servers, claude-plugins)
+# read them from $script:SetupConfig, the whole file.
 function Read-SetupConfig([string]$Path, $List) {
     if (-not (Test-Path -LiteralPath $Path)) {
         throw "Setup config not found: $Path"

@@ -9,7 +9,7 @@
 # {{ trimPrefix (print $dir "/") . }}: {{ include . | sha256sum }}
 {{- end }}
 {{- end }}
-# Proton Drive folders the zed-extensions step copies (Developer/<group>/
+# Proton Drive folders the dev-folders step copies (Developer/<group>/
 # <item>). Once they sync, the next apply runs setup again to copy them.
 {{- $pd := joinPath .chezmoi.homeDir "Library/CloudStorage/ProtonDrive-*" }}
 {{- range (glob (joinPath $pd "Developer" "*" "*")) }}
