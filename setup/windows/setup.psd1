@@ -132,13 +132,15 @@
     #    name|http|URL|helper   helper prints the auth headers as JSON, so
     #                           no token is stored in ~\.claude.json
     #    name|stdio|command     a local program ("quote" paths with spaces)
-    #  Servers already registered are left alone. The Mac's list, minus
+    #  Servers already registered are left alone, except that an npx
+    #  server is registered again when its pinned version changes
+    #  (Renovate bumps the package@version pins). The Mac's list, minus
     #  its Mac-only apps (Device MCP, Proxyman, Xcode).
     McpServers = @(
         # Inspect and drive your running Chrome (144+). Turn on remote
         # debugging at chrome://inspect/#remote-debugging; Chrome asks
         # before connecting.
-        'chrome-devtools|stdio|npx chrome-devtools-mcp@latest --autoConnect'
+        'chrome-devtools|stdio|npx chrome-devtools-mcp@1.14.0 --autoConnect'
         # Cloudflare API, docs, and Workers in one server.
         'cloudflare|http|https://mcp.cloudflare.com/mcp'
         # Current library docs.
@@ -149,7 +151,7 @@
         # Issues, projects, and cycles in Linear.
         'linear|http|https://mcp.linear.app/mcp'
         # A real browser for testing web apps (npx comes from node in mise).
-        'playwright|stdio|npx @playwright/mcp@latest'
+        'playwright|stdio|npx @playwright/mcp@0.0.86'
         # Errors, issues, and traces from Sentry.
         'sentry|http|https://mcp.sentry.dev/mcp'
     )

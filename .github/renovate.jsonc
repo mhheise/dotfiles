@@ -72,6 +72,15 @@
     },
     {
       "customType": "regex",
+      "description": "npx package@version in MCP server commands",
+      "managerFilePatterns": ["/(^|/)setup\\.(conf|psd1)$/"],
+      "matchStrings": [
+        "npx (?:-y |--yes )?(?<depName>(?:@[\\w.-]+/)?[\\w.-]+)@(?<currentValue>\\d[^\\s'\"|]*)"
+      ],
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
       "description": "A release file's SHA-256 under '# renovate:'",
       "managerFilePatterns": ["/(^|/)setup\\.(conf|psd1)$/"],
       "matchStrings": [

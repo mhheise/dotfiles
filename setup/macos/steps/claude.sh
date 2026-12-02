@@ -35,9 +35,30 @@ mcp_add() {
     esac
 }
 
+# The package@version a stdio command runs through npx, or nothing.
+npm_pin() {
+    local w
+    for w in $1; do
+        case "$w" in ?*@[0-9]*) printf '%s' "$w"; return 0 ;; esac
+    done
+    return 1
+}
+
+# The arguments a registered server runs with, one per line. (plutil's
+# json output escapes slashes, so each is read raw.)
+mcp_args() {
+    local f="$HOME/.claude.json" n i=0
+    n="$(plutil -extract "mcpServers.$1.args" raw -o - "$f" 2>/dev/null)" \
+        || return 0
+    while [ "$i" -lt "$n" ]; do
+        plutil -extract "mcpServers.$1.args.$i" raw -o - "$f"; echo
+        i=$((i + 1))
+    done
+}
+
 step_mcp_servers() {
-    local line name kind target helper rc
-    local added="" failed="" waiting="" signin=""
+    local line name kind target helper rc pin args detail
+    local added="" updated="" failed="" waiting="" signin=""
     if ! have claude; then
         result mcp-servers Skipped "Claude Code isn't installed"; return 0
     fi
@@ -47,9 +68,24 @@ step_mcp_servers() {
         kind="${line%%|*}"; line="${line#*|}"
         target="${line%%|*}"; helper=""
         [ "$target" != "$line" ] && helper="${line#*|}"
-        # Already registered: leave it (and any changes you made) alone.
-        plutil -extract "mcpServers.$name" raw -o /dev/null \
-            "$HOME/.claude.json" >/dev/null 2>&1 && continue
+        # Already registered: leave it (and any changes you made) alone,
+        # unless it runs an older pin of the same package; then it's
+        # registered again with the version setup.conf pins now.
+        if plutil -extract "mcpServers.$name" raw -o /dev/null \
+            "$HOME/.claude.json" >/dev/null 2>&1; then
+            pin="$(npm_pin "$target")" || continue
+            args="$(mcp_args "$name")"
+            grep -qxF -- "$pin" <<<"$args" && continue
+            grep -qF -- "${pin%@*}@" <<<"$args" || continue
+            claude mcp remove --scope user "$name" >/dev/null 2>&1 \
+                || { failed="$failed $name"; continue; }
+            if mcp_add "$name" "$kind" "$target" "$helper"; then
+                updated="$updated $name"
+            else
+                failed="$failed $name"
+            fi
+            continue
+        fi
         mcp_add "$name" "$kind" "$target" "$helper"; rc=$?
         case "$rc" in
             0) added="$added $name"
@@ -78,11 +114,14 @@ EOF
     if [ -n "$failed" ]; then
         result mcp-servers FAILED "couldn't add:$failed"; return 1
     fi
-    if [ -z "$added" ]; then
-        result mcp-servers Already \
-            "all registered${waiting:+ (waiting:$waiting)}"
+    if [ -n "$added$updated" ]; then
+        detail="${added:+; added:$added}${updated:+; updated:$updated}"
+        detail="$detail${waiting:+; waiting:$waiting}"
+        result mcp-servers Done "${detail#; }"
+    elif [ -n "$waiting" ]; then
+        result mcp-servers Skipped "all registered; waiting:$waiting"
     else
-        result mcp-servers Done "added:$added${waiting:+; waiting:$waiting}"
+        result mcp-servers Already "all registered"
     fi
 }
 

@@ -74,14 +74,44 @@ function Register-McpServers([string]$Value) {
             "Claude Code isn't installed"
         return
     }
-    $added = @(); $failed = @(); $waiting = @(); $signin = @()
+    $added = @(); $updated = @(); $failed = @(); $waiting = @()
+    $signin = @()
+    # What's registered, to spot npx servers on an older pinned version.
+    $registered = $null
+    $json = Join-Path $env:USERPROFILE '.claude.json'
+    if (Test-Path -LiteralPath $json) {
+        $registered = (Get-Content -LiteralPath $json -Raw |
+            ConvertFrom-Json).mcpServers
+    }
     foreach ($line in @($script:SetupConfig.McpServers)) {
         $parts = "$line" -split '\|', 4
         if ($parts.Count -lt 3) { continue }
         $name, $kind, $target = $parts[0..2]
         $helper = if ($parts.Count -gt 3) { $parts[3] } else { '' }
-        # Already registered: leave it (and any changes you made) alone.
-        if ((Invoke-Claude @('mcp', 'get', $name)) -eq 0) { continue }
+        # Already registered: leave it (and any changes you made) alone,
+        # unless it runs an older pin of the same package; then it's
+        # registered again with the version setup.psd1 pins now.
+        if ((Invoke-Claude @('mcp', 'get', $name)) -eq 0) {
+            $pin = @(Split-CommandLine $target |
+                Where-Object { $_ -match '^.+@\d' }) | Select-Object -First 1
+            if (-not $pin -or -not $registered) { continue }
+            $regArgs = @($registered.$name.args)
+            $base = $pin -replace '@[^@]*$', ''
+            if (($regArgs -contains $pin) -or
+                -not ($regArgs | Where-Object { $_ -like "$base@*" })) {
+                continue
+            }
+            if ((Invoke-Claude @('mcp', 'remove', '--scope', 'user',
+                    $name)) -ne 0) {
+                $failed += $name; continue
+            }
+            if ((Add-McpServer $name $kind $target $helper) -eq 0) {
+                $updated += $name
+            } else {
+                $failed += $name
+            }
+            continue
+        }
         switch (Add-McpServer $name $kind $target $helper) {
             0 {
                 $added += $name
@@ -111,9 +141,12 @@ function Register-McpServers([string]$Value) {
     if ($failed) {
         Add-Result 'setting' 'mcp-servers' 'FAILED' `
             "couldn't add: $($failed -join ' ')"
-    } elseif ($added) {
+    } elseif ($added -or $updated) {
+        $parts = @()
+        if ($added) { $parts += "added: $($added -join ' ')" }
+        if ($updated) { $parts += "updated: $($updated -join ' ')" }
         Add-Result 'setting' 'mcp-servers' 'Installed' `
-            "added: $($added -join ' ')$wait"
+            "$($parts -join '; ')$wait"
     } elseif ($waiting) {
         Add-Result 'setting' 'mcp-servers' 'Skipped' "all registered$wait"
     } else {
