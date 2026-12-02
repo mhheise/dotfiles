@@ -25,5 +25,6 @@ Library/
 ## Windows only
 {{- if ne .chezmoi.os "windows" }}
 .config/fish/conf.d/windows.fish
+AppData/
 Documents/
 {{- end }}

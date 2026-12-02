@@ -184,6 +184,7 @@ main/msys2
 main/pscompletions            # tab completion for scoop, git, winget...
 main/pwsh                     # PowerShell 7 (Windows ships 5.1)
 main/starship                 # prompt: git status, runtimes, timing
+nerd-fonts/IBMPlexSans        # Zed's UI font and Markdown preview
 nerd-fonts/Lilex-NF           # icons for starship and Terminal-Icons
 
 [Databases]

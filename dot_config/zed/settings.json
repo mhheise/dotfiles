@@ -243,4 +243,23 @@
         "diagnostics": false,
         "metrics": false,
     },
+
+    // ## Windows
+
+    // Settings here replace the ones above on Windows only. Lilex and Inter
+    // have no Windows package, so the buffer uses Lilex's Nerd Font build
+    // and the UI uses IBM Plex Sans.
+    "windows": {
+        "buffer_font_family": "Lilex Nerd Font",
+        "ui_font_family": "IBM Plex Sans",
+        "markdown_preview": {
+            "code_font_family": "Lilex Nerd Font",
+            "font_family": "IBM Plex Sans",
+        },
+        // Scoop updates Zed; Zed's own updater would bypass it.
+        "auto_update": false,
+        "terminal": {
+            "shell": { "program": "pwsh" },
+        },
+    },
 }
