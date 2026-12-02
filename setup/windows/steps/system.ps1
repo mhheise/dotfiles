@@ -1,0 +1,237 @@
+# Steps: context-menus, long-paths, show-extensions, show-hidden,
+# developer-mode, clipboard-history, python-stubs, telemetry-optout,
+# editor, package-caches, wsl, win11debloat.
+#
+# Explorer, registry, and environment settings, plus WSL and Win11Debloat.
+
+## Explorer
+
+# The context-menus setting: each app's right-click entries, from the
+# install-context.reg file its Scoop package ships.
+function Register-ContextMenus([string]$Value) {
+    $apps = @($Value -split '[\s,]+' | Where-Object { $_ })
+    if (-not $apps) { $apps = @('7zip', 'sublime-text', 'everything') }
+
+    foreach ($app in $apps) {
+        $label = "context-menu:$app"
+        if (-not (Test-ScoopApp $app)) {
+            Add-Result 'setting' $label 'Skipped' 'app not installed'
+            continue
+        }
+        $reg = Join-Path (Get-AppDir $app) 'install-context.reg'
+        if (-not (Test-Path -LiteralPath $reg)) {
+            Add-Result 'setting' $label 'FAILED' `
+                'app has no install-context.reg'
+            continue
+        }
+        # Scoop writes these for HKCU on per-user installs, so no admin is
+        # needed. reg.exe prints its success message on stderr, so rely on
+        # the exit code.
+        $code = Invoke-Quiet "reg.exe import `"$reg`""
+        if ($code -eq 0) {
+            Add-Result 'setting' $label 'Installed'
+        } else {
+            Add-Result 'setting' $label 'FAILED' "reg import exited $code"
+        }
+    }
+}
+
+# Sets one of Explorer's Advanced options for <step>.
+function Set-ExplorerOption([string]$Step, [string]$Name, [int]$Value) {
+    $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+    if (Set-UserRegValue $key $Name $Value) {
+        $script:ExplorerChanged = $true
+        Add-Result 'setting' $Step 'Installed'
+    } else {
+        Add-Result 'setting' $Step 'Skipped' 'already shown'
+    }
+}
+
+function Show-FileExtensions([string]$Value) {
+    Set-ExplorerOption 'show-extensions' 'HideFileExt' 0
+}
+
+function Show-HiddenFiles([string]$Value) {
+    Set-ExplorerOption 'show-hidden' 'Hidden' 1
+}
+
+## System
+
+function Enable-LongPaths([string]$Value) {
+    Set-MachineRegValue 'long-paths' `
+        'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' `
+        'LongPathsEnabled' 1 | Out-Null
+}
+
+function Enable-DeveloperMode([string]$Value) {
+    Set-MachineRegValue 'developer-mode' `
+        'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' `
+        'AllowDevelopmentWithoutDevLicense' 1 | Out-Null
+}
+
+function Enable-ClipboardHistory([string]$Value) {
+    $key = 'HKCU:\Software\Microsoft\Clipboard'
+    if (Set-UserRegValue $key 'EnableClipboardHistory' 1) {
+        Add-Result 'setting' 'clipboard-history' 'Installed' 'Win+V'
+    } else {
+        Add-Result 'setting' 'clipboard-history' 'Skipped' 'already on'
+    }
+}
+
+# The Microsoft Store's "app execution aliases" for python.exe and
+# python3.exe open the Store instead of running mise's Python when they
+# come first on PATH.
+function Remove-PythonStubs([string]$Value) {
+    $dir = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps'
+    $removed = @()
+    foreach ($name in 'python.exe', 'python3.exe') {
+        $path = Join-Path $dir $name
+        if (-not (Test-Path -LiteralPath $path)) { continue }
+        $item = Get-Item -LiteralPath $path -Force
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            Remove-Item -LiteralPath $path -Force
+            $removed += $name
+        }
+    }
+    if ($removed) {
+        Add-Result 'setting' 'python-stubs' 'Installed' `
+            "removed $($removed -join ', ')"
+    } else {
+        Add-Result 'setting' 'python-stubs' 'Skipped' 'no Store stubs present'
+    }
+}
+
+## Environment
+
+# Opt-outs the tools read themselves. DO_NOT_TRACK is a convention many
+# tools share.
+function Set-TelemetryOptOut([string]$Value) {
+    $vars = 'POWERSHELL_TELEMETRY_OPTOUT', 'DOTNET_CLI_TELEMETRY_OPTOUT',
+        'NEXT_TELEMETRY_DISABLED', 'VCPKG_DISABLE_METRICS', 'DO_NOT_TRACK'
+    $changed = @()
+    foreach ($k in $vars) { if (Set-UserEnv $k '1') { $changed += $k } }
+    if ($changed) {
+        Add-Result 'setting' 'telemetry-optout' 'Installed' `
+            ($changed -join ', ')
+    } else {
+        Add-Result 'setting' 'telemetry-optout' 'Skipped' 'already set'
+    }
+}
+
+# EDITOR and VISUAL for every shell. git uses them too, unless
+# core.editor is set.
+function Set-DefaultEditor([string]$Value) {
+    if (-not $Value) { $Value = 'hx' }
+    $changed = @()
+    if (Set-UserEnv 'EDITOR' $Value) { $changed += 'EDITOR' }
+    if (Set-UserEnv 'VISUAL' $Value) { $changed += 'VISUAL' }
+    if ($changed) {
+        Add-Result 'setting' 'editor' 'Installed' `
+            "$Value ($($changed -join ', '))"
+    } else {
+        Add-Result 'setting' 'editor' 'Skipped' 'already set'
+    }
+}
+
+# Points the package managers' caches at one folder, ideally on a Dev
+# Drive (Settings > System > Storage > Disks & volumes > Create Dev
+# Drive). Dev Drives get Defender's performance mode, a safer choice than
+# the defender-exclusion setting.
+function Set-PackageCaches([string]$Value) {
+    if (-not $Value) {
+        Add-Result 'setting' 'package-caches' 'FAILED' `
+            'needs a folder, e.g. package-caches = D:\caches'
+        return
+    }
+    $drive = Split-Path -Qualifier $Value -ErrorAction SilentlyContinue
+    if ($drive -and -not (Test-Path "$drive\")) {
+        Add-Result 'setting' 'package-caches' 'FAILED' `
+            "drive $drive does not exist (create the Dev Drive first)"
+        return
+    }
+    New-Item -ItemType Directory -Force -Path $Value | Out-Null
+
+    # Rust is left alone: rustup (from mise) manages CARGO_HOME and
+    # RUSTUP_HOME.
+    $vars = [ordered]@{
+        'npm_config_cache' = Join-Path $Value 'npm'
+        'PIP_CACHE_DIR'    = Join-Path $Value 'pip'
+        'UV_CACHE_DIR'     = Join-Path $Value 'uv'
+        'GOMODCACHE'       = Join-Path $Value 'go-mod'
+        'NUGET_PACKAGES'   = Join-Path $Value 'nuget'
+    }
+    $changed = @()
+    foreach ($k in $vars.Keys) {
+        if (Set-UserEnv $k $vars[$k]) { $changed += $k }
+    }
+
+    if (Get-Command scoop -ErrorAction SilentlyContinue) {
+        $scoopCache = Join-Path $Value 'scoop'
+        if ((scoop config cache_path) -ne $scoopCache) {
+            scoop config cache_path $scoopCache | Out-Null
+            $changed += 'scoop cache_path'
+        }
+    }
+
+    if ($changed) {
+        Add-Result 'setting' 'package-caches' 'Installed' ($changed -join ', ')
+    } else {
+        Add-Result 'setting' 'package-caches' 'Skipped' 'already pointed there'
+    }
+}
+
+## WSL and Win11Debloat
+
+# WSL with no distro: Rancher Desktop and Docker Desktop bring their own.
+# Add one later with: wsl --install -d Ubuntu
+function Install-Wsl([string]$Value) {
+    if ((Invoke-Quiet 'wsl.exe --status') -eq 0) {
+        Add-Result 'setting' 'wsl' 'Skipped' 'already installed'
+        return
+    }
+    $cmd = 'wsl.exe --install --no-distribution; ' +
+        'if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }'
+    if (Invoke-Elevated $cmd) {
+        Add-Result 'setting' 'wsl' 'Installed'
+        $script:RebootReasons.Add('WSL')
+    } else {
+        Add-Result 'setting' 'wsl' 'FAILED' 'wsl --install failed'
+    }
+}
+
+# Runs once per set of options: change the options (or delete the marker
+# file) to run it again, e.g. after a Windows feature update. It uses the
+# official quick-start command, which downloads the latest release each
+# time. Options: https://github.com/Raphire/Win11Debloat/wiki
+function Invoke-Win11Debloat([string]$Value) {
+    $marker = Join-Path $StateDir 'win11debloat.done'
+    $stamp  = "options: $Value"
+    if ((Test-Path -LiteralPath $marker) -and
+        ((Get-Content -LiteralPath $marker -TotalCount 1) -eq $stamp)) {
+        Add-Result 'setting' 'win11debloat' 'Skipped' `
+            "already ran with these options (delete $marker to run it again)"
+        return
+    }
+
+    $cmd = "& ([scriptblock]::Create((Invoke-RestMethod " +
+        "'https://debloat.raphi.re/'))) $Value"
+    if (-not $Value) {
+        Write-Host '    Opening Win11Debloat; finish there to continue setup.'
+    }
+
+    if (Invoke-Elevated $cmd -Lenient) {
+        New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
+        $lines = @($stamp, (Get-Date -Format s))
+        Set-Content -LiteralPath $marker -Value $lines -Encoding ASCII
+        $detail = 'interactive'
+        if ($Value) { $detail = $Value }
+        Add-Result 'setting' 'win11debloat' 'Installed' $detail
+        if ($Value -notmatch '-NoRestartExplorer') {
+            $script:ExplorerRestarted = $true
+        }
+        $script:RebootReasons.Add('Win11Debloat')
+    } else {
+        Add-Result 'setting' 'win11debloat' 'FAILED' `
+            'Win11Debloat did not complete'
+    }
+}
