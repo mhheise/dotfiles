@@ -1,0 +1,5 @@
+# Check files out with LF line endings on every OS.
+#
+# Git for Windows converts to CRLF by default, and chezmoi copies files
+# as checked out. fish rejects CRLF scripts; PowerShell accepts LF.
+* text=auto eol=lf
