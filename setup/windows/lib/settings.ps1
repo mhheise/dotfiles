@@ -17,6 +17,7 @@ $PostInstallSteps = @{
     'python-stubs'      = 'Remove-PythonStubs'
     'telemetry-optout'  = 'Set-TelemetryOptOut'
     'editor'            = 'Set-DefaultEditor'
+    'config-dirs'       = 'Set-ConfigDirs'
     'android'           = 'Set-AndroidSdk'
     'flutter'           = 'Set-FlutterConfig'
     'dev-folders'       = 'Copy-DevFolders'

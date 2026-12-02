@@ -1,6 +1,6 @@
 # Steps: context-menus, long-paths, show-extensions, show-hidden,
 # developer-mode, clipboard-history, python-stubs, telemetry-optout,
-# editor, package-caches, wsl, win11debloat.
+# editor, config-dirs, package-caches, wsl, win11debloat.
 #
 # Explorer, registry, and environment settings, plus WSL and Win11Debloat.
 
@@ -130,6 +130,31 @@ function Set-DefaultEditor([string]$Value) {
             "$Value ($($changed -join ', '))"
     } else {
         Add-Result 'setting' 'editor' 'Skipped' 'already set'
+    }
+}
+
+# bat and eza read their config from ~/.config, where chezmoi puts it, as
+# on the Mac; on Windows they'd look in AppData. bat (and delta, through
+# bat's cache) only sees the Norde themes after a cache build.
+function Set-ConfigDirs([string]$Value) {
+    $changed = @()
+    foreach ($tool in 'bat', 'eza') {
+        $name = $tool.ToUpper() + '_CONFIG_DIR'
+        $dir = Join-Path $env:USERPROFILE ".config\$tool"
+        if (Set-UserEnv $name $dir) { $changed += $name }
+    }
+    if (Get-Command bat -ErrorAction SilentlyContinue) {
+        $code = Invoke-Quiet 'bat cache --build'
+        if ($code -ne 0) {
+            Add-Result 'setting' 'config-dirs' 'FAILED' `
+                "bat cache --build exited $code"
+            return
+        }
+    }
+    if ($changed) {
+        Add-Result 'setting' 'config-dirs' 'Installed' ($changed -join ', ')
+    } else {
+        Add-Result 'setting' 'config-dirs' 'Skipped' 'already set'
     }
 }
 

@@ -28,6 +28,7 @@
         'python-stubs'       # remove the Store's python.exe aliases
         'telemetry-optout'   # opt-out variables, plus DO_NOT_TRACK
         'editor'             # EDITOR and VISUAL (git uses them too)
+        'config-dirs'        # bat and eza read ~/.config, as on the Mac
         'android'            # ANDROID_HOME, SDK licenses (after its wizard)
         'flutter'            # analytics off, then flutter doctor
         'dev-folders'        # Proton Drive copies, Norde clone, reminders

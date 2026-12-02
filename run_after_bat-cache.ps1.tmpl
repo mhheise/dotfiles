@@ -1,0 +1,21 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Rebuilds bat's theme cache when a theme file is newer than the cache.
+#
+# The Windows twin of run_after_bat-cache.sh: bat (and delta) only see
+# custom themes after 'bat cache --build', and chezmoi refreshes the theme
+# files weekly. Reads themes from ~/.config/bat even before setup points
+# BAT_CONFIG_DIR there.
+if (-not (Get-Command bat -ErrorAction SilentlyContinue)) { exit 0 }
+$source = Join-Path $HOME '.config\bat'
+$cache = Join-Path (bat --cache-dir) 'themes.bin'
+$built = if (Test-Path -LiteralPath $cache) {
+    (Get-Item -LiteralPath $cache).LastWriteTime
+} else { [datetime]::MinValue }
+$newer = Get-ChildItem -Path (Join-Path $source 'themes') `
+    -Filter *.tmTheme -ErrorAction SilentlyContinue |
+    Where-Object { $_.LastWriteTime -gt $built }
+if ($newer) {
+    bat cache --build --source $source | Out-Null
+    exit $LASTEXITCODE
+}
+{{- end }}
