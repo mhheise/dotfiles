@@ -7,7 +7,7 @@
 ## xcode
 
 step_xcode() {
-    local xc=/Applications/Xcode.app notes
+    local xc=/Applications/Xcode.app notes failed="" out
     if [ ! -d "$xc" ]; then
         result xcode Skipped "Xcode isn't installed yet"
         remind "Install Xcode (App Store, or turn on xcodes in the" \
@@ -17,23 +17,35 @@ step_xcode() {
     # Each check runs without sudo; sudo is asked for only when one fails.
     if [ "$(xcode-select -p 2>/dev/null)" != "$xc/Contents/Developer" ]; then
         need_sudo || { result xcode FAILED "sudo refused"; return 1; }
-        sudo xcode-select -s "$xc/Contents/Developer"
+        sudo xcode-select -s "$xc/Contents/Developer" \
+            || failed="$failed, xcode-select"
     fi
     if ! xcodebuild -license check >/dev/null 2>&1; then
         need_sudo || { result xcode FAILED "sudo refused"; return 1; }
-        sudo xcodebuild -license accept 2>/dev/null
+        sudo xcodebuild -license accept 2>/dev/null \
+            || failed="$failed, license"
     fi
     if ! xcodebuild -checkFirstLaunchStatus 2>/dev/null; then
         need_sudo || { result xcode FAILED "sudo refused"; return 1; }
-        sudo xcodebuild -runFirstLaunch
+        sudo xcodebuild -runFirstLaunch || failed="$failed, first launch"
     fi
-    if ! DevToolsSecurity -status 2>/dev/null | grep -q enabled; then
-        need_sudo || { result xcode FAILED "sudo refused"; return 1; }
-        sudo DevToolsSecurity -enable >/dev/null
+    # "disabled" contains "enabled", so match the whole phrase.
+    case "$(DevToolsSecurity -status 2>/dev/null)" in
+        *"currently enabled"*) ;;
+        *)
+            need_sudo || { result xcode FAILED "sudo refused"; return 1; }
+            sudo DevToolsSecurity -enable >/dev/null \
+                || failed="$failed, DevToolsSecurity"
+            ;;
+    esac
+    if [ -n "$failed" ]; then
+        result xcode FAILED "couldn't finish: ${failed#, }"
+        return 1
     fi
 
     notes="license accepted, first-launch done"
-    if ! xcrun simctl list runtimes 2>/dev/null | grep -q '^iOS'; then
+    out="$(xcrun simctl list runtimes 2>/dev/null)"
+    if ! printf '%s\n' "$out" | grep -q '^iOS'; then
         if [ "$XCODE_IOS_PLATFORM" != "yes" ]; then
             remind "No iOS simulator runtime: Xcode > Settings >" \
                 "Components, or xcodebuild -downloadPlatform iOS"

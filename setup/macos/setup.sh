@@ -34,8 +34,12 @@ while [ $# -gt 0 ]; do
         --diff)    MODE="diff" ;;
         --update)  MODE="update" ;;
         --list)    MODE="list" ;;
-        --only)    ONLY=",$2,"; shift ;;
-        --skip)    SKIP=",$2,"; shift ;;
+        --only|--skip)
+            if [ $# -lt 2 ] || [ -z "$2" ] || [ "${2#-}" != "$2" ]; then
+                echo "$1 needs a step list, like $1 git,fish" >&2; exit 2
+            fi
+            if [ "$1" = --only ]; then ONLY=",$2,"; else SKIP=",$2,"; fi
+            shift ;;
         # Prints the usage above: the comment lines after the #! line.
         -h|--help) awk 'NR > 1 && !/^#/ {exit} NR > 1' "$0" \
                        | sed 's/^# \{0,1\}//'; exit 0 ;;

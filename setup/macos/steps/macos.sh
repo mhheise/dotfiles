@@ -33,10 +33,14 @@ step_hostname() {
         return 0
     fi
     need_sudo || { result hostname FAILED "sudo refused"; return 1; }
-    sudo scutil --set ComputerName "$COMPUTER_NAME" \
+    if sudo scutil --set ComputerName "$COMPUTER_NAME" \
         && sudo scutil --set HostName "$local_name" \
-        && sudo scutil --set LocalHostName "$local_name" \
-        && result hostname Done "$COMPUTER_NAME ($local_name.local)"
+        && sudo scutil --set LocalHostName "$local_name"; then
+        result hostname Done "$COMPUTER_NAME ($local_name.local)"
+    else
+        result hostname FAILED "scutil couldn't set the name"
+        return 1
+    fi
 }
 
 ## dock
