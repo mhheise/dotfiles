@@ -1,0 +1,389 @@
+# Windows packages, installed by setup/windows/setup.ps1. Its steps,
+# mise tools, and manual downloads are in setup.psd1.
+#
+#  SECTIONS
+#    [groups]            the Scoop groups to install. "# " in front turns
+#                        a group off; try one once with:
+#                        .\setup.ps1 -Group 'Group name'
+#    [buckets]           Scoop buckets to add. 'main' is always there, and a
+#                        bucket named in an app's prefix is added for you
+#    [Group name]        a group's Scoop apps. Groups install in file order
+#    [winget]            one winget package per line: the ID, then any extra
+#                        'winget install' options. "msstore:<id>" for Store
+#                        apps
+#
+#  LINES
+#    bucket/app          a Scoop app; always include the bucket. Apps in
+#                        nonportable/ need admin, so setup runs them
+#                        through gsudo (one UAC prompt per run)
+#    # comment           everything after # is ignored, so "# " in front of
+#                        a line turns just that line off
+#
+#  Entries are alphabetical within each subgroup, turned-off ones included.
+#  Comments start at the same column; when a line is too long for one, its
+#  comment goes on the line above.
+#
+#  MAINTENANCE
+#    .\setup.ps1 -DryRun   preview, and flag apps or IDs that no longer exist
+#    .\setup.ps1 -Diff     installed vs. listed
+#    .\setup.ps1 -Update   update everything: Scoop, winget, mise, MSYS2, WSL
+
+[groups]
+# Android     # Android Studio (the JDK comes from mise)
+Apps          # browsers, chat, documents
+# Build       # LLVM, Perl, Rust, and Go build tools
+CLI           # everyday command-line tools
+Cloud         # AWS, Fly.io, Railway, OpenTofu, Trivy
+# Containers  # Rancher Desktop and image tools
+Core          # shell, prompt, and bootstrap tools
+# Databases   # psql, redis-cli, Grafana
+Dev           # git, editors, AI tools, dev tools
+# Dev extras  # Graphviz, mdBook, Stripe CLI
+Games         # emulators and launchers (Steam: winget)
+# Kubernetes  # kubectl, helm, k9s; Rancher runs the cluster
+Media         # video, audio, images
+Network       # diagnostics, remote access, identity
+System        # utilities, sensors, drivers
+
+[buckets]
+extras
+games
+nerd-fonts
+nonportable
+
+[Android]
+# The JDK (Temurin 21) comes from mise; see Mise in setup.psd1.
+extras/android-studio         # Android IDE (installs the SDK)
+
+[Apps]
+# Browsers and communication
+extras/discord                # community chat and voice
+extras/firefox                # browser for testing
+extras/googlechrome           # dev testing and Claude in Chrome
+extras/localsend              # AirDrop-style transfers to phones, Macs
+extras/proton-mail            # encrypted email
+extras/signal                 # encrypted messaging
+extras/slack                  # team chat
+extras/zoom                   # video meetings
+nonportable/protonvpn-np      # VPN
+
+# Productivity and documents
+extras/affine                 # docs, whiteboards, databases
+extras/anki                   # spaced-repetition flashcards
+extras/calibre                # e-book library and converter
+extras/imageglass             # fast image viewer
+extras/libreoffice            # office documents
+extras/masscode               # code snippet manager
+# Fast PDF and ePub viewer; the default PDF app. Firefox's PDF viewer
+# fills forms, annotates, and signs.
+extras/sumatrapdf
+extras/zeal                   # offline developer docs
+main/pandoc                   # convert documents (md, docx, pdf)
+main/typst                    # modern LaTeX-style typesetting
+
+[Build]
+# Runtimes come from mise (see Mise in setup.psd1); llvm, perl, and
+# kotlin-native are here because mise can't install them on Windows.
+main/cargo-binstall           # install Rust tools as binaries
+main/dagger                   # CI pipelines as code, run locally
+main/dioxus                   # Rust app framework (web, desktop, mobile)
+main/goreleaser               # release automation for Go projects
+main/jsonschema               # lint, test, and bundle JSON Schemas
+main/kotlin-native            # Kotlin/Native; JVM Kotlin comes from mise
+main/llvm                     # clang and clangd (on PATH)
+main/maestro                  # mobile UI testing
+main/perl                     # Strawberry Perl, mostly a build dependency
+main/sccache                  # compiler cache for Rust/C++ rebuilds
+main/silicon                  # images of code snippets
+main/trunk                    # build and serve Rust WASM apps
+
+[CLI]
+# GNU and core utilities
+main/curl                     # newer than Windows' own curl.exe
+main/gawk                     # GNU awk, for scripts that expect it
+main/grep                     # GNU grep, for scripts that expect it
+main/less                     # pager (git and bat use it)
+main/sed                      # GNU sed
+# head, tail, wc, cut, and more. PowerShell's own aliases (ls, cat, cp...)
+# still win.
+main/uutils-coreutils
+main/wget                     # downloads, for scripts that expect it
+
+# Files and search
+main/bat                      # cat with syntax highlighting
+main/duf                      # df replacement
+main/eza                      # ls with icons, git status, tree view
+main/fd                       # faster, friendlier find
+main/fzf                      # fuzzy finder (history, file pickers)
+main/glow                     # render Markdown in the terminal
+main/ripgrep                  # rg: fast recursive search
+main/rnr                      # batch rename with regex
+main/sd                       # find and replace, simpler than sed
+main/yazi                     # terminal file manager
+main/zoxide                   # z: jump to frequent folders
+
+# Data and text
+main/boxes                    # ASCII boxes around text
+main/gnuplot                  # charts and plots from data
+main/grex                     # builds a regex from examples
+main/jq                       # query/transform JSON
+main/pastel                   # colour conversion and palettes
+main/tailspin                 # tspin: log file highlighter
+main/xq                       # format/query XML and HTML
+main/yq                       # jq for YAML
+
+# Everyday CLI
+main/bottom                   # top replacement
+main/chezmoi                  # dotfiles manager (this repo)
+main/croc                     # send files between machines
+main/fend                     # unit-aware calculator ("5 GiB to MB")
+main/just                     # project command runner (justfile)
+main/miniserve                # serve a folder over HTTP
+main/tealdeer                 # tldr: example-first man pages
+main/xh                       # friendlier curl for HTTP APIs
+
+# Code and benchmarks
+main/hyperfine                # benchmark commands
+main/k6                       # load testing with JavaScript
+main/kondo                    # deletes build output in old projects
+main/tokei                    # lines of code by language
+main/watchexec                # rerun a command when files change
+
+[Cloud]
+# tflint and neonctl come from mise; see Mise in setup.psd1.
+main/aws                      # AWS CLI
+main/firebase                 # Firebase CLI
+main/flyctl                   # Fly.io deploy CLI
+main/granted                  # switch AWS roles quickly (assume)
+main/infracost                # cloud cost estimates from IaC
+main/opentofu                 # tofu: open source Terraform
+main/railway                  # Railway deploy CLI
+main/sops                     # encrypted secrets files in git
+main/trivy                    # scan images, IaC, and repos for vulns
+
+[Containers]
+# Rancher Desktop ships the docker CLI, nerdctl, kubectl, helm, and a k3s
+# cluster, so it replaces docker, docker-compose, docker-buildx, buildkit,
+# cni-plugins, minikube, kind, and k3d. Docker Desktop (winget) is the alt.
+extras/rancher-desktop        # containers + local Kubernetes; needs WSL
+main/pack                     # build images without a Dockerfile
+
+[Core]
+# Bootstrap (setup.ps1 installs 7zip and git first, before any buckets)
+main/7zip                     # archives; setup installs it first
+main/git                      # Git for Windows, with Git Bash
+main/gsudo                    # sudo for Windows; elevates nonportable apps
+
+# Shell and prompt
+extras/git-aliases            # Oh My Zsh-style git shortcuts (gst, gco...)
+extras/psfzf                  # fzf on Ctrl+R (history) and Ctrl+T (files)
+extras/terminal-icons         # file icons in ls output (needs a Nerd Font)
+main/fastfetch                # system info summary
+# fish runs on MSYS2 (there's no native build); see 'fish' in setup.psd1.
+main/msys2
+main/pscompletions            # tab completion for scoop, git, winget...
+main/pwsh                     # PowerShell 7 (Windows ships 5.1)
+main/starship                 # prompt: git status, runtimes, timing
+nerd-fonts/Lilex-NF           # icons for starship and Terminal-Icons
+
+[Databases]
+# Servers you'd usually run in containers. redis is here mostly for
+# redis-cli; psql and rainfrog are in Dev.
+extras/grafana                # dashboards
+extras/zedis                  # Redis GUI
+main/prometheus               # metrics and alerting
+main/redis                    # mostly for redis-cli
+main/traefik                  # reverse proxy
+
+[Dev]
+# Git
+extras/lazygit                # terminal UI for git
+extras/sublime-merge          # git GUI. alts: extras/fork, extras/github
+main/delta                    # syntax-highlighted diffs for git, lazygit
+main/gh                       # GitHub CLI
+main/git-absorb               # fixup commits for staged changes
+main/git-cliff                # changelog generator
+main/git-filter-repo          # rewrite history (remove a leaked file)
+
+# Editors
+extras/notepadplusplus        # lightweight text editor
+extras/sublime-text           # fast GUI text editor
+extras/zed                    # GUI code editor
+main/helix                    # hx: modal terminal editor
+
+# AI tools
+extras/claude                 # Claude desktop app
+main/claude-code              # Claude coding agent
+
+# Linters and checks
+main/actionlint               # lint GitHub Actions workflows
+main/ast-grep                 # sg: search and rewrite code by syntax
+main/gitleaks                 # catch secrets before they're committed
+main/prek                     # git hook manager (pre-commit drop-in)
+main/shellcheck               # lint shell scripts
+main/shfmt                    # format shell scripts
+
+# Runtimes and dev tools
+# Runtimes and package managers (node, pnpm, python, uv, go, rust...) come
+# from mise, not Scoop: see Mise in setup.psd1. Pin versions per project
+# in a mise.toml.
+extras/mkcert                 # locally trusted HTTPS certs for dev
+main/act                      # run GitHub Actions workflows locally
+main/dotnet-sdk               # .NET SDK for C# (Zed's C# extension too)
+main/mise                     # runtime versions; see Mise in setup.psd1
+main/openssl                  # TLS and certificate toolkit
+main/sqlite                   # SQLite CLI
+
+# Databases
+extras/tableplus              # GUI database client
+main/postgresql               # for psql; the server part can stay unused
+main/rainfrog                 # terminal database client
+
+# Containers (the Docker engine comes from Rancher Desktop, in Containers)
+main/dive                     # inspect image layers to find bloat
+main/lazydocker               # terminal UI for containers
+
+# Apps and APIs
+extras/yaak                   # API client. alt: extras/bruno
+
+[Dev extras]
+main/graphviz                 # renders DOT graph diagrams
+main/mdbook                   # books and docs sites from Markdown
+main/stripe-cli               # Stripe API and webhook testing
+
+[Games]
+extras/retroarch              # multi-system emulator frontend
+games/dolphin-dev             # GameCube/Wii emulator (dev build)
+games/funkin                  # Friday Night Funkin' (rhythm game)
+games/goggalaxy               # GOG Galaxy launcher
+games/gopher64                # N64 emulator
+games/pcsx2-dev               # PS2 emulator (dev build)
+games/ppsspp-dev              # PSP emulator (dev build)
+games/rpcs3                   # PS3 emulator
+# PS4 emulator. Off until the games bucket fixes its download link (404
+# since upstream retagged its releases).
+# games/shadps4
+
+[Kubernetes]
+# Rancher Desktop (in Containers) runs a k3s cluster and ships kubectl
+# and helm too.
+extras/skaffold               # rebuild/redeploy loop while developing
+main/argocd                   # GitOps deployments CLI
+main/helm                     # Kubernetes package manager
+main/k9s                      # terminal UI for Kubernetes
+main/kubeconform              # validate Kubernetes YAML
+main/kubectl                  # Rancher Desktop also provides one
+main/kubeseal                 # encrypt Secrets so they can live in git
+main/kustomize                # kubectl -k covers basic use
+main/velero                   # cluster backup and restore
+
+[Media]
+extras/gimp                   # image editor
+extras/plex-desktop           # Plex media client
+extras/streamlabs-obs         # streaming and recording (OBS-based)
+extras/vlc                    # video and audio player
+main/ffmpeg                   # audio/video conversion
+main/imagemagick              # command-line image edits
+main/yt-dlp                   # video downloader
+
+[Network]
+# Network and remote
+extras/cloudflare-speed-cli   # internet speed test via Cloudflare
+extras/ipscan                 # Angry IP Scanner: find devices on the LAN
+extras/putty                  # SSH and serial consoles
+extras/winscp                 # GUI SFTP/SCP client
+# Packet capture. Its drivers: the npcap and usbpcap steps (setup.psd1).
+extras/wireshark
+main/cloudflared              # Cloudflare Tunnel: expose local services
+main/gping                    # ping with a live graph
+main/iperf3                   # measure network throughput
+main/lazyssh                  # terminal SSH host manager
+main/nmap                     # network and port scanner
+main/q-dns                    # q: DNS lookups, including DoH/DoT
+
+# Security and identity
+extras/age                    # simple modern file encryption
+extras/proton-authenticator   # Proton's 2FA code app
+extras/proton-pass            # passwords (overlaps 1Password for now)
+# Yubico Authenticator: only for codes stored on the YubiKey itself.
+extras/yubioath
+main/1password-cli            # op: secrets in scripts and .env files
+main/proton-pass-cli          # Proton Pass from the terminal
+main/yubikey-manager-cli      # ykman: configure YubiKeys
+
+[System]
+# System utilities
+extras/autohotkey             # hotkeys and automation scripts
+extras/everything             # instant filename search
+extras/everythingtoolbar      # Everything search box on the taskbar
+extras/greenshot              # screenshots. alt: extras/sharex
+extras/raspberry-pi-imager    # flash Raspberry Pi SD cards
+extras/rufus                  # single image / Windows installer USB
+extras/sysinternals           # Process Explorer, Autoruns...
+extras/vcredist2022           # Visual C++ runtime many apps assume
+extras/ventoy                 # multi-ISO USB
+main/espanso                  # text expander
+nonportable/powertoys-np      # Command Palette, FancyZones, Peek...
+nonportable/teracopy-np       # faster, verified file copies
+
+# Hardware
+extras/cpu-z                  # CPU, RAM, and motherboard details
+extras/crystaldiskinfo        # drive health (SMART)
+extras/crystaldiskmark        # drive speed benchmark
+extras/ddu                    # clean GPU driver removal
+extras/fancontrol             # custom fan curves
+extras/gpu-z                  # GPU details and sensors
+extras/librehardwaremonitor   # temperatures, clocks, fan sensors
+extras/msiafterburner         # GPU tuning and monitoring
+extras/openlogi               # Logitech mouse buttons, local-first
+extras/openrgb                # RGB lighting without vendor apps
+extras/rtss                   # RivaTuner: Afterburner's FPS overlay
+# adb and fastboot on PATH: sideload APKs, grant app permissions, backups,
+# flashing. Android Studio's copy isn't on PATH.
+main/adb
+main/scrcpy                   # mirror and control an Android phone
+
+[winget]
+# Apps that need a real installer: services, drivers, Explorer
+# integration, or self-updating. Every ID here was checked against the
+# winget catalog; check others with: winget search <name>. setup.ps1 runs
+# these through gsudo, so they share the run's one UAC prompt.
+
+# Need a real installer (Scoop's packages only unpack these, so services
+# and Explorer integration would be missing)
+AgileBits.1Password             # SSH agent and commit signing
+Elgato.StreamDeck               # Stream Deck buttons and macros
+# Service (works at the sign-in screen and UAC prompts), firewall rules.
+LizardByte.Sunshine
+# Nextcloud.NextcloudDesktop    # Explorer virtual-files integration
+Proton.ProtonDrive              # encrypted cloud storage
+Tailscale.Tailscale             # the tailscaled service, network driver
+
+# Runtimes and build tools
+Microsoft.DotNet.DesktopRuntime.8   # EverythingToolbar needs it
+# C++ build tools: Rust's MSVC toolchain (rustup), node-gyp, and Python's
+# native packages need this linker. 3-5 GB.
+Microsoft.VisualStudio.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+# Full IDE, only for C# or C++ GUI work.
+# Microsoft.VisualStudio.Community
+
+# Gaming
+Valve.Steam                     # games
+# NVIDIA app: not in winget. Use extras/nvcleanstall,
+# nonportable/nvidia-display-driver-dch-np, or Manual in setup.psd1.
+
+# Backup
+# Open source and file-level, with dedupe and encryption. Point it at a
+# network share. CLI: main/kopia (main/restic is the CLI-only alternative).
+Kopia.KopiaUI
+# Free image-level backups to a network share, with bare-metal restore.
+# Veeam.VeeamAgent
+
+# Other
+# Docker.DockerDesktop          # alt to Rancher Desktop
+# OBS Studio's full install registers its virtual camera.
+# OBSProject.OBSStudio
+# Oracle.VirtualBox             # VMs; or Windows Sandbox, Hyper-V (Pro)
+# Proton.ProtonMailBridge       # only for Outlook or Thunderbird
+Proxyman.Proxyman               # inspect HTTPS traffic from apps
+# msstore:<StoreProductId>
