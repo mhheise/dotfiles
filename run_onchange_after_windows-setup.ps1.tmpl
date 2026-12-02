@@ -1,0 +1,13 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Reruns setup.ps1 whenever a file in setup/windows changes (chezmoi
+# compares this script's rendered text, and the hashes below change with
+# the files). Hidden files don't count.
+{{- $dir := joinPath .chezmoi.sourceDir "setup" "windows" }}
+{{- range (glob (joinPath $dir "**")) }}
+{{- if and (not (stat .).isDir) (not (hasPrefix "." (base .))) }}
+# {{ trimPrefix (print $dir "/") . }}: {{ include . | sha256sum }}
+{{- end }}
+{{- end }}
+& {{ joinPath $dir "setup.ps1" | squote }}
+exit $LASTEXITCODE
+{{- end }}
