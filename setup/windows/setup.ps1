@@ -190,5 +190,7 @@ finally {
 }
 
 # A failure exits 1, so chezmoi's run_onchange script runs setup again on
-# the next 'chezmoi apply'.
+# the next 'chezmoi apply'. Success exits 0 explicitly: otherwise the exit
+# code would be whatever the last program setup ran returned.
 if (@($Results | Where-Object Status -eq 'FAILED').Count -gt 0) { exit 1 }
+exit 0
