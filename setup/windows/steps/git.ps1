@@ -67,7 +67,7 @@ function Set-Ssh1Password([string]$Value) {
         Add-Result 'setting' 'ssh-1password' 'Installed' `
             "$detail; $($done -join ', ')"
     } else {
-        Add-Result 'setting' 'ssh-1password' 'Skipped' $detail
+        Add-Result 'setting' 'ssh-1password' 'Already' $detail
     }
 
     if (Get-Command gh -ErrorAction SilentlyContinue) {
@@ -248,6 +248,6 @@ function Set-GitConfig([string]$Value) {
         Add-Result 'setting' 'git' 'Installed' `
             "$($changed -join ', '); $signing"
     } else {
-        Add-Result 'setting' 'git' 'Skipped' "already configured; $signing"
+        Add-Result 'setting' 'git' 'Already' "already configured; $signing"
     }
 }

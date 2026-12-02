@@ -58,7 +58,7 @@ function Install-Scoop {
 # Installs one app, retrying up to -Retries times.
 function Install-ScoopApp([string]$App) {
     if (Test-ScoopApp $App) {
-        Add-Result 'scoop' $App 'Skipped' 'already installed'
+        Add-Result 'scoop' $App 'Already' 'already installed'
         return
     }
 
@@ -134,7 +134,7 @@ function Add-DefenderExclusion {
         $existing = @()
     }
     if ($existing -contains $root) {
-        Add-Result 'setting' 'defender-exclusion' 'Skipped' 'already excluded'
+        Add-Result 'setting' 'defender-exclusion' 'Already' 'already excluded'
         return
     }
     if (Invoke-Elevated "Add-MpPreference -ExclusionPath '$root'") {

@@ -65,7 +65,7 @@ function Install-MiseTools([string]$Value) {
     if ($done) {
         Add-Result 'setting' 'mise' 'Installed' ($done -join '; ')
     } else {
-        Add-Result 'setting' 'mise' 'Skipped' 'tools already installed'
+        Add-Result 'setting' 'mise' 'Already' 'tools already installed'
     }
 }
 
@@ -226,6 +226,6 @@ function Install-Fish([string]$Value) {
         Add-Result 'setting' 'fish' 'Installed' `
             (($done -join ', ') + $pluginNote)
     } else {
-        Add-Result 'setting' 'fish' 'Skipped' "already set up$pluginNote"
+        Add-Result 'setting' 'fish' 'Already' "already set up$pluginNote"
     }
 }

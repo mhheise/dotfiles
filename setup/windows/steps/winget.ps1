@@ -20,7 +20,7 @@ function Install-WingetPackage([hashtable]$Pkg) {
     $source = $Pkg.Source
 
     if (Test-WingetPackage $id $source) {
-        Add-Result 'winget' $id 'Skipped' 'already installed'
+        Add-Result 'winget' $id 'Already' 'already installed'
         return
     }
 
@@ -99,7 +99,7 @@ function Invoke-ManualSection($List) {
     foreach ($name in $List.Manual.Keys) {
         $url = $List.Manual[$name]
         if (Test-InstalledProgram $name) {
-            Add-Result 'manual' $name 'Skipped' 'already installed'
+            Add-Result 'manual' $name 'Already' 'already installed'
             continue
         }
         Write-Host "  $name - opening $url"

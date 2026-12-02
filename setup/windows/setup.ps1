@@ -92,12 +92,22 @@ $script:Reminders     = [System.Collections.Generic.List[string]]::new()
 function Show-Summary {
     Write-Step 'Summary'
     $installed = @($Results | Where-Object Status -eq 'Installed').Count
-    $skipped   = @($Results | Where-Object Status -eq 'Skipped').Count
+    $already   = @($Results | Where-Object Status -eq 'Already').Count
+    $skipped   = @($Results | Where-Object Status -eq 'Skipped')
     $failed    = @($Results | Where-Object Status -eq 'FAILED')
     $manual    = @($Results | Where-Object Status -eq 'Manual')
 
-    Write-Host ("Done: $installed   Already in place: $skipped   " +
-        "Failed: $($failed.Count)")
+    Write-Host ("Done: $installed   Already in place: $already   " +
+        "Skipped: $($skipped.Count)   Failed: $($failed.Count)")
+    # Skipped means not done yet (an app or a sync it waits for), so each
+    # is listed; the reminders say what to do.
+    if ($skipped.Count -gt 0) {
+        Write-Host "`nSkipped for now:" -ForegroundColor Yellow
+        foreach ($s in $skipped) {
+            Write-Host ("  [{0}] {1} - {2}" -f
+                $s.Manager, $s.Package, $s.Detail) -ForegroundColor Yellow
+        }
+    }
     if ($failed.Count -gt 0) {
         Write-Host "`nFailures:" -ForegroundColor Yellow
         foreach ($f in $failed) {

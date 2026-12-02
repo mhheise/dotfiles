@@ -43,7 +43,7 @@ function Set-ExplorerOption([string]$Step, [string]$Name, [int]$Value) {
         $script:ExplorerChanged = $true
         Add-Result 'setting' $Step 'Installed'
     } else {
-        Add-Result 'setting' $Step 'Skipped' 'already shown'
+        Add-Result 'setting' $Step 'Already' 'already shown'
     }
 }
 
@@ -74,7 +74,7 @@ function Enable-ClipboardHistory([string]$Value) {
     if (Set-UserRegValue $key 'EnableClipboardHistory' 1) {
         Add-Result 'setting' 'clipboard-history' 'Installed' 'Win+V'
     } else {
-        Add-Result 'setting' 'clipboard-history' 'Skipped' 'already on'
+        Add-Result 'setting' 'clipboard-history' 'Already' 'already on'
     }
 }
 
@@ -97,7 +97,7 @@ function Remove-PythonStubs([string]$Value) {
         Add-Result 'setting' 'python-stubs' 'Installed' `
             "removed $($removed -join ', ')"
     } else {
-        Add-Result 'setting' 'python-stubs' 'Skipped' 'no Store stubs present'
+        Add-Result 'setting' 'python-stubs' 'Already' 'no Store stubs present'
     }
 }
 
@@ -114,7 +114,7 @@ function Set-TelemetryOptOut([string]$Value) {
         Add-Result 'setting' 'telemetry-optout' 'Installed' `
             ($changed -join ', ')
     } else {
-        Add-Result 'setting' 'telemetry-optout' 'Skipped' 'already set'
+        Add-Result 'setting' 'telemetry-optout' 'Already' 'already set'
     }
 }
 
@@ -129,7 +129,7 @@ function Set-DefaultEditor([string]$Value) {
         Add-Result 'setting' 'editor' 'Installed' `
             "$Value ($($changed -join ', '))"
     } else {
-        Add-Result 'setting' 'editor' 'Skipped' 'already set'
+        Add-Result 'setting' 'editor' 'Already' 'already set'
     }
 }
 
@@ -154,7 +154,7 @@ function Set-ConfigDirs([string]$Value) {
     if ($changed) {
         Add-Result 'setting' 'config-dirs' 'Installed' ($changed -join ', ')
     } else {
-        Add-Result 'setting' 'config-dirs' 'Skipped' 'already set'
+        Add-Result 'setting' 'config-dirs' 'Already' 'already set'
     }
 }
 
@@ -201,7 +201,7 @@ function Set-PackageCaches([string]$Value) {
     if ($changed) {
         Add-Result 'setting' 'package-caches' 'Installed' ($changed -join ', ')
     } else {
-        Add-Result 'setting' 'package-caches' 'Skipped' 'already pointed there'
+        Add-Result 'setting' 'package-caches' 'Already' 'already pointed there'
     }
 }
 
@@ -211,7 +211,7 @@ function Set-PackageCaches([string]$Value) {
 # Add one later with: wsl --install -d Ubuntu
 function Install-Wsl([string]$Value) {
     if ((Invoke-Quiet 'wsl.exe --status') -eq 0) {
-        Add-Result 'setting' 'wsl' 'Skipped' 'already installed'
+        Add-Result 'setting' 'wsl' 'Already' 'already installed'
         return
     }
     $cmd = 'wsl.exe --install --no-distribution; ' +
@@ -233,7 +233,7 @@ function Invoke-Win11Debloat([string]$Value) {
     $stamp  = "options: $Value"
     if ((Test-Path -LiteralPath $marker) -and
         ((Get-Content -LiteralPath $marker -TotalCount 1) -eq $stamp)) {
-        Add-Result 'setting' 'win11debloat' 'Skipped' `
+        Add-Result 'setting' 'win11debloat' 'Already' `
             "already ran with these options (delete $marker to run it again)"
         return
     }

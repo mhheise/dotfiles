@@ -10,7 +10,7 @@
 function Install-Npcap([string]$Value) {
     $service = 'HKLM:\SYSTEM\CurrentControlSet\Services\npcap'
     if (Test-Path $service) {
-        Add-Result 'setting' 'npcap' 'Skipped' 'already installed'
+        Add-Result 'setting' 'npcap' 'Already' 'already installed'
         return
     }
     if (-not (Test-ScoopApp 'extras/wireshark')) {
@@ -115,6 +115,6 @@ function Install-UsbPcap([string]$Value) {
     if ($done) {
         Add-Result 'setting' 'usbpcap' 'Installed' ($done -join ', ')
     } else {
-        Add-Result 'setting' 'usbpcap' 'Skipped' 'already installed and linked'
+        Add-Result 'setting' 'usbpcap' 'Already' 'already installed and linked'
     }
 }

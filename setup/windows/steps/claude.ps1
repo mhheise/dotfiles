@@ -114,8 +114,10 @@ function Register-McpServers([string]$Value) {
     } elseif ($added) {
         Add-Result 'setting' 'mcp-servers' 'Installed' `
             "added: $($added -join ' ')$wait"
-    } else {
+    } elseif ($waiting) {
         Add-Result 'setting' 'mcp-servers' 'Skipped' "all registered$wait"
+    } else {
+        Add-Result 'setting' 'mcp-servers' 'Already' 'all registered'
     }
 }
 
@@ -157,6 +159,6 @@ function Install-ClaudePlugins([string]$Value) {
         Add-Result 'setting' 'claude-plugins' 'Installed' `
             "installed: $($added -join ' ')"
     } else {
-        Add-Result 'setting' 'claude-plugins' 'Skipped' 'all installed'
+        Add-Result 'setting' 'claude-plugins' 'Already' 'all installed'
     }
 }

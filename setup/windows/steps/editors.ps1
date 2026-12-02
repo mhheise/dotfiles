@@ -205,7 +205,7 @@ function Install-UserFonts([string]$Value) {
     if (-not $fonts) {
         Add-Result 'setting' 'fonts' 'Skipped' "no font files in $dir"
     } elseif ($added -eq 0) {
-        Add-Result 'setting' 'fonts' 'Skipped' `
+        Add-Result 'setting' 'fonts' 'Already' `
             "$($fonts.Count) fonts already installed"
     } else {
         Add-Result 'setting' 'fonts' 'Installed' `

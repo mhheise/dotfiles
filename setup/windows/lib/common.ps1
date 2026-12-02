@@ -116,7 +116,7 @@ function Set-MachineRegValue(
     $current = (Get-ItemProperty -Path $Path -Name $Name `
         -ErrorAction SilentlyContinue).$Name
     if ($current -eq $Value) {
-        Add-Result 'setting' $Step 'Skipped' 'already set'
+        Add-Result 'setting' $Step 'Already' 'already set'
         return $false
     }
     $cmd = "if (-not (Test-Path '$Path')) " +
