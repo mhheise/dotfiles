@@ -103,6 +103,12 @@
         '-CreateRestorePoint'
         '-Silent'
     )
+    # The Win11Debloat release setup runs, and its Win11Debloat.zip's
+    # SHA-256 (setup checks it before running anything). Renovate bumps
+    # both together.
+    # renovate: datasource=github-release-attachments depName=Raphire/Win11Debloat
+    Win11DebloatRelease = '2026.10.30'
+    Win11DebloatSha256 = '6830bf501d2740c3317133ac0ecdc2a3ab80ed7f6c83e7f0f20dc66afbf758a7'
 
     ## Zed dev extensions: where they live on disk (Zed installs them from
     #  here). Private things that can't go in git (paid extensions,

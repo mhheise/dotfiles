@@ -7,12 +7,19 @@
 // after a release has been out for three days; security fixes at once.
 //
 // To pin something, put a comment like this on the line above it, with the
-// version or commit in quotes on the next line:
+// version or commit in quotes on the next line (datasources: git-tags,
+// github-releases, github-tags, npm, or pypi; add others to the first
+// rule below):
 //   # renovate: datasource=github-releases depName=owner/repo
 //   Version = '1.2.3'
 // For a commit pinned to a branch's latest, name the branch:
 //   # renovate: datasource=git-refs depName=https://github.com/o/r branch=main
 //   Ref = "0123abc...(40 hex digits)"
+// For a release file checked by its SHA-256, put the hash on the line
+// after the version:
+//   # renovate: datasource=github-release-attachments depName=owner/repo
+//   Release = '1.2.3'
+//   Sha256 = '(64 hex digits)'
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
@@ -49,7 +56,7 @@
         "/\\.(fish|ps1|sh|toml)(\\.tmpl)?$/"
       ],
       "matchStrings": [
-        "#\\s*renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s*\\n[^\\n'\"]*['\"](?<currentValue>[^'\"\\n]+)['\"]"
+        "#\\s*renovate: datasource=(?<datasource>git-tags|github-releases|github-tags|npm|pypi) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s*\\n[^\\n'\"]*['\"](?<currentValue>[^'\"\\n]+)['\"]"
       ]
     },
     {
@@ -61,6 +68,14 @@
       ],
       "matchStrings": [
         "#\\s*renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)\\s*\\n[^\\n'\"]*['\"](?<currentDigest>[0-9a-f]{40})['\"]"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "A release file's SHA-256 under '# renovate:'",
+      "managerFilePatterns": ["/(^|/)setup\\.(conf|psd1)$/"],
+      "matchStrings": [
+        "#\\s*renovate: datasource=(?<datasource>github-release-attachments) depName=(?<depName>\\S+)\\s*\\n[^\\n'\"]*['\"](?<currentValue>[^'\"\\n]+)['\"][^\\n]*\\n[^\\n'\"]*['\"](?<currentDigest>[0-9a-f]{64})['\"]"
       ]
     }
   ]

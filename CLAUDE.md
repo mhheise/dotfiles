@@ -21,8 +21,9 @@ new machine is set up; read it first.
 
 ## Style (every file)
 
-- Lines are 79 columns or fewer; tabs count as 8. A long URL or
-  command that can't be split is the only exception.
+- Lines are 79 columns or fewer; tabs count as 8. A long URL, hash,
+  command, or `# renovate:` comment that can't be split is the only
+  exception.
 - Section headers are `## Title`, followed by a blank line. No ruled
   banners (`# ----`, `# ====`).
 - A file starts with a one-line summary of what it is, then a paragraph

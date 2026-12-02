@@ -225,10 +225,12 @@ function Install-Wsl([string]$Value) {
 }
 
 # Runs once per set of options: change the options (or delete the marker
-# file) to run it again, e.g. after a Windows feature update. It uses the
-# official quick-start command, which downloads the latest release each
-# time. Options: https://github.com/Raphire/Win11Debloat/wiki
+# file) to run it again, e.g. after a Windows feature update. Downloads the
+# release pinned in setup.psd1 and checks its SHA-256 before running it as
+# admin, instead of the quick-start command, which runs whatever the
+# latest release is. Options: https://github.com/Raphire/Win11Debloat/wiki
 function Invoke-Win11Debloat([string]$Value) {
+    $config = $script:SetupConfig
     $marker = Join-Path $StateDir 'win11debloat.done'
     $stamp  = "options: $Value"
     if ((Test-Path -LiteralPath $marker) -and
@@ -238,8 +240,50 @@ function Invoke-Win11Debloat([string]$Value) {
         return
     }
 
-    $cmd = "& ([scriptblock]::Create((Invoke-RestMethod " +
-        "'https://debloat.raphi.re/'))) $Value"
+    $tag = $config.Win11DebloatRelease
+    $sha = $config.Win11DebloatSha256
+    if (-not $tag -or -not $sha) {
+        Add-Result 'setting' 'win11debloat' 'FAILED' `
+            'set Win11DebloatRelease and Win11DebloatSha256 in setup.psd1'
+        return
+    }
+    # Its folder keeps the Logs and Backups (registry backups) it writes.
+    $work = Join-Path $StateDir 'win11debloat'
+    $zip = "$work.zip"
+    $url = 'https://github.com/Raphire/Win11Debloat/releases/download/' +
+        "$tag/Win11Debloat.zip"
+    try {
+        New-Item -ItemType Directory -Force -Path $work | Out-Null
+        Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing `
+            -ErrorAction Stop
+        if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash `
+                -ne $sha) {
+            Remove-Item -LiteralPath $zip -Force
+            Add-Result 'setting' 'win11debloat' 'FAILED' `
+                "Win11Debloat $tag doesn't match Win11DebloatSha256"
+            return
+        }
+        Get-ChildItem -Path (Join-Path $work '*') -Exclude 'Logs',
+            'Backups' | Remove-Item -Recurse -Force
+        Expand-Archive -LiteralPath $zip -DestinationPath $work -Force
+        Remove-Item -LiteralPath $zip -Force
+    } catch {
+        Add-Result 'setting' 'win11debloat' 'FAILED' `
+            "couldn't download Win11Debloat ${tag}: $_"
+        return
+    }
+    $main = Get-ChildItem -LiteralPath $work -Recurse -Filter `
+        'Win11Debloat.ps1' | Select-Object -First 1
+    if (-not $main) {
+        Add-Result 'setting' 'win11debloat' 'FAILED' `
+            "no Win11Debloat.ps1 in the $tag release"
+        return
+    }
+    # Windows PowerShell runs it; PowerShell 7's module folders can break
+    # its module loading, as the quick-start launcher notes.
+    $cmd = "`$env:PSModulePath = (`$env:PSModulePath -split ';' | " +
+        "Where-Object { `$_ -like '*WindowsPowerShell*' }) -join ';'; " +
+        "& '$($main.FullName)' $Value"
     if (-not $Value) {
         Write-Host '    Opening Win11Debloat; finish there to continue setup.'
     }
