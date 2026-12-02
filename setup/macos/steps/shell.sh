@@ -49,6 +49,9 @@ step_git() {
     local name email key keys n changed="" k stale=""
     signers="$HOME/.config/git/allowed_signers"
     mkdir -p "$HOME/.config/git"
+    # With no ~/.gitconfig, git config --global writes to the shared
+    # ~/.config/git/config instead, which the next chezmoi apply would undo.
+    touch "$HOME/.gitconfig"
     # Only sets keys that aren't set yet, so your own choices win.
     gset() {
         git config --global --get "$1" >/dev/null 2>&1 && return 0
@@ -67,8 +70,9 @@ step_git() {
         "git config --global user.email you@example.com"
 
     # Shared settings, aliases, and colors live in ~/.config/git/config
-    # (chezmoi, same on Windows). Only the Mac's editor and pager are set
-    # here, in macos.gitconfig, and only if you haven't chosen your own.
+    # (chezmoi, same on Windows). Mac-only settings (editor, pager, delta,
+    # and commit signing) go in macos.gitconfig, each only if you haven't
+    # set it yourself.
     git config --get core.editor >/dev/null \
         || git config --file "$inc" core.editor hx
     if have delta && ! git config --get core.pager >/dev/null; then

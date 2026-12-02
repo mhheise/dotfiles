@@ -101,6 +101,12 @@ function Set-GitConfig([string]$Value) {
     $dir = Join-Path $env:USERPROFILE '.config\git'
     $inc = Join-Path $dir 'windows.gitconfig'
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    # With no ~/.gitconfig, git config --global writes to the shared
+    # ~/.config/git/config instead, which the next chezmoi apply would undo.
+    $gitconfig = Join-Path $env:USERPROFILE '.gitconfig'
+    if (-not (Test-Path -LiteralPath $gitconfig)) {
+        New-Item -ItemType File -Path $gitconfig | Out-Null
+    }
     $changed = @()
 
     # Identity, in ~/.gitconfig.
@@ -157,7 +163,6 @@ function Set-GitConfig([string]$Value) {
     # Settings in ~/.gitconfig override the shared file. Point out old
     # ones that the shared config or windows.gitconfig handle now.
     $stale = @()
-    $gitconfig = Join-Path $env:USERPROFILE '.gitconfig'
     foreach ($k in 'pull.rebase', 'core.pager', 'core.editor',
         'core.sshCommand', 'credential.helper', 'interactive.diffFilter',
         'delta.navigate', 'merge.conflictStyle', 'gpg.format',

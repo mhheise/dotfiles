@@ -1,8 +1,10 @@
 # Git settings shared across machines.
 #
 # Git reads this file first, then ~/.gitconfig, so ~/.gitconfig wins on any
-# overlap. Keep machine-specific settings there: name and email, credential
-# helpers, commit signing, and tool IDs.
+# overlap. Keep your name, email, and include.path lines there. Settings
+# for one OS (commit signing, credential helpers, editor, and pager) go in
+# that OS's include, macos.gitconfig or windows.gitconfig, which setup
+# writes.
 #
 # Sections are grouped by topic, alphabetical within each group.
 
