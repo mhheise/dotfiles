@@ -8,6 +8,18 @@
 # {{ trimPrefix (print $dir "/") . }}: {{ include . | sha256sum }}
 {{- end }}
 {{- end }}
+# Proton Drive folders the zed-extensions step copies (Developer\<group>\
+# <item>). Once they sync, the next apply runs setup again to copy them.
+{{- $pd := joinPath .chezmoi.homeDir "Proton Drive" }}
+{{- $found := list }}
+{{- range (list "Developer" "*/Developer" "*/My files/Developer") }}
+{{- $found = concat $found (glob (joinPath $pd . "*" "*")) }}
+{{- end }}
+{{- range $found }}
+{{- if (stat .).isDir }}
+# Proton Drive: {{ base (dir .) }}/{{ base . }}
+{{- end }}
+{{- end }}
 & {{ joinPath $dir "setup.ps1" | squote }}
 exit $LASTEXITCODE
 {{- end }}

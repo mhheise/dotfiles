@@ -28,6 +28,11 @@
         'python-stubs'       # remove the Store's python.exe aliases
         'telemetry-optout'   # opt-out variables, plus DO_NOT_TRACK
         'editor'             # EDITOR and VISUAL (git uses them too)
+        'android'            # ANDROID_HOME, SDK licenses (after its wizard)
+        'flutter'            # analytics off, then flutter doctor
+        'zed-extensions'     # Proton Drive copies, Norde clone, reminders
+        'mcp-servers'        # registers McpServers below with Claude Code
+        'claude-plugins'     # installs ClaudePlugins below in Claude Code
         # 'package-caches'   # package caches on a Dev Drive (PackageCaches)
         'npcap'              # (admin) Wireshark's capture driver
         # 'usbpcap'          # (admin, restart) USB capture in Wireshark
@@ -95,6 +100,67 @@
         # '-EnableWindowsSandbox'   # Windows Sandbox (Pro only)
         '-CreateRestorePoint'
         '-Silent'
+    )
+
+    ## Zed dev extensions: where they live on disk (Zed installs them from
+    #  here). Private things that can't go in git (paid extensions,
+    #  licensed fonts...) live in Proton Drive under ProtonDev, laid out
+    #  like CodeDir:
+    #    Proton Drive\Developer\themes\flow-icons
+    #      ->  ~\Developer\themes\flow-icons
+    #  The setup copies each folder that's missing locally; it never
+    #  overwrites. It finds Proton Drive itself; set ProtonDrive to the
+    #  folder that holds ProtonDev if it can't.
+    CodeDir     = '~\Developer'
+    NordeRepo   = 'https://github.com/mhheise/norde.git'
+    ProtonDev   = 'Developer'
+    ProtonDrive = ''
+
+    ## MCP servers for Claude Code, added at user scope (every project).
+    #    name|http|URL          a hosted server; most sign in with /mcp
+    #    name|http|URL|helper   helper prints the auth headers as JSON, so
+    #                           no token is stored in ~\.claude.json
+    #    name|stdio|command     a local program ("quote" paths with spaces)
+    #  Servers already registered are left alone. The Mac's list, minus
+    #  its Mac-only apps (Device MCP, Proxyman, Xcode).
+    McpServers = @(
+        # Inspect and drive your running Chrome (144+). Turn on remote
+        # debugging at chrome://inspect/#remote-debugging; Chrome asks
+        # before connecting.
+        'chrome-devtools|stdio|npx chrome-devtools-mcp@latest --autoConnect'
+        # Cloudflare API, docs, and Workers in one server.
+        'cloudflare|http|https://mcp.cloudflare.com/mcp'
+        # Current library docs.
+        'context7|http|https://mcp.context7.com/mcp'
+        # Repos, PRs, issues, Actions. The token comes from `gh auth
+        # token`; Claude Code runs the helper through Git Bash.
+        'github|http|https://api.githubcopilot.com/mcp|~/.local/bin/github-mcp-headers'
+        # Issues, projects, and cycles in Linear.
+        'linear|http|https://mcp.linear.app/mcp'
+        # A real browser for testing web apps (npx comes from node in mise).
+        'playwright|stdio|npx @playwright/mcp@latest'
+        # Errors, issues, and traces from Sentry.
+        'sentry|http|https://mcp.sentry.dev/mcp'
+    )
+
+    ## Claude Code plugins, installed at user scope, the same as the Mac's.
+    #    plugin@marketplace|owner/repo   the marketplace is added first if
+    #                                    it's new (a GitHub repo)
+    #    plugin@claude-plugins-official  from the built-in marketplace
+    #  Plugins already installed are left alone.
+    ClaudePlugins = @(
+        # Branded diagrams (architecture, flowcharts, charts) as HTML,
+        # SVG, PNG.
+        'diagram-design@diagram-design|cathrynlavery/diagram-design'
+        # Knowledge graph of a codebase (/graphify). Runs through uvx (uv
+        # from mise). Its hooks check every Read, Glob, Grep, and Bash
+        # call against the graph, in every project.
+        'graphify@graphify|Graphify-Labs/graphify'
+        # Frontend design vocabulary: /impeccable polish, critique, audit,
+        # and more. Its engine downloads once into ~\.impeccable\bin.
+        'impeccable@impeccable|pbakaus/impeccable'
+        # Skills for planning, TDD, debugging, and code review workflows.
+        'superpowers@claude-plugins-official'
     )
 
     ## Apps with no Scoop or winget package. If no installed app's name

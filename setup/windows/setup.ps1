@@ -83,6 +83,9 @@ $script:Reminders     = [System.Collections.Generic.List[string]]::new()
 . (Join-Path $PSScriptRoot 'steps/git.ps1')
 . (Join-Path $PSScriptRoot 'steps/system.ps1')
 . (Join-Path $PSScriptRoot 'steps/capture.ps1')
+. (Join-Path $PSScriptRoot 'steps/dev.ps1')
+. (Join-Path $PSScriptRoot 'steps/editors.ps1')
+. (Join-Path $PSScriptRoot 'steps/claude.ps1')
 
 ## Summary
 
