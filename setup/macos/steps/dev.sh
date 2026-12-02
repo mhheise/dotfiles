@@ -71,7 +71,14 @@ step_android() {
             "setup.sh --only android,flutter"
         return 0
     fi
+    # The pipeline's own status is useless here: yes always dies of SIGPIPE
+    # once sdkmanager stops reading, so check sdkmanager's alone.
     yes | ANDROID_HOME="$sdk" "$sm" --licenses >/dev/null 2>&1
+    local rc="${PIPESTATUS[1]}"
+    if [ "$rc" -ne 0 ]; then
+        result android FAILED "sdkmanager --licenses exited $rc"
+        return 1
+    fi
     result android Done "SDK licenses accepted ($sdk)"
 }
 
