@@ -7,6 +7,7 @@
 
 README.md
 LICENSE
+PSScriptAnalyzerSettings.psd1
 
 ## Setup scripts (run from the repo, never copied to ~)
 
