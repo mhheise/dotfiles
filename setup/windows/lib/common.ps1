@@ -20,7 +20,8 @@ function Invoke-Quiet([string]$CommandLine) {
     return $LASTEXITCODE
 }
 
-# Add-Result <manager> <package> <Installed|Skipped|FAILED|Manual> [detail]
+# Add-Result <manager> <package> <Installed|Already|Skipped|FAILED|Manual>
+#   [detail]
 function Add-Result(
     [string]$Manager, [string]$Package, [string]$Status,
     [string]$Detail = ''
@@ -58,7 +59,10 @@ function Enable-Elevation {
         return $false
     }
     # --pid: otherwise cmd.exe would be the process the cache is granted to.
-    Invoke-Quiet "gsudo cache on --pid $PID --duration 2:00:00" | Out-Null
+    # Declining the UAC prompt makes this fail; the next admin step asks
+    # again.
+    $code = Invoke-Quiet "gsudo cache on --pid $PID --duration 2:00:00"
+    if ($code -ne 0) { return $false }
     $script:GsudoCached = $true
     return $true
 }
@@ -68,7 +72,8 @@ function Enable-Elevation {
 # scripts).
 function Invoke-Elevated([string]$Command, [switch]$Lenient) {
     if (-not (Enable-Elevation)) {
-        Write-Warning 'Admin rights needed, but gsudo is not available.'
+        Write-Warning ('Admin rights needed, but gsudo is not available ' +
+            'or the UAC prompt was declined.')
         return $false
     }
     $wrapped = $Command

@@ -138,7 +138,8 @@ function Install-ClaudePlugins([string]$Value) {
         if (-not $id) { continue }
         if ($installed -match [regex]::Escape("`"$id`"")) { continue }
         # No -y: a plugin that wants to run its own install command fails
-        # here and is listed below, so you can approve it yourself.
+        # here and is listed below, so you can approve it yourself. That's
+        # Skipped, not FAILED: rerunning setup can't approve it for you.
         if ($src) {
             $code = Invoke-Claude @('plugin', 'install',
                 ($id -replace '@[^@]*$', ''), '--marketplace', $src,
@@ -153,8 +154,10 @@ function Install-ClaudePlugins([string]$Value) {
     if ($failed) {
         $script:Reminders.Add('Claude Code plugins to install by hand (run ' +
             "/plugin in Claude Code): $($failed -join ' ')")
-        Add-Result 'setting' 'claude-plugins' 'FAILED' `
-            "couldn't install: $($failed -join ' ')"
+        $note = if ($added) { "installed: $($added -join ' '); " } else {
+            '' }
+        Add-Result 'setting' 'claude-plugins' 'Skipped' `
+            "${note}not installed: $($failed -join ' ')"
     } elseif ($added) {
         Add-Result 'setting' 'claude-plugins' 'Installed' `
             "installed: $($added -join ' ')"

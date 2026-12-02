@@ -101,7 +101,8 @@ step_claude_plugins() {
         [ "$id" != "$line" ] && src="${line#*|}"
         case "$installed" in *"\"$id\""*) continue ;; esac
         # No -y: a plugin that wants to run its own install command fails
-        # here and is listed below, so you can approve it yourself.
+        # here and is listed below, so you can approve it yourself. That's
+        # Skipped, not FAILED: rerunning setup can't approve it for you.
         if [ -n "$src" ]; then
             claude plugin install "${id%@*}" --marketplace "$src" \
                 --scope user >/dev/null 2>&1
@@ -115,7 +116,9 @@ EOF
     if [ -n "$failed" ]; then
         remind "Claude Code plugins to install by hand (run /plugin in" \
             "Claude Code):$failed"
-        result claude-plugins FAILED "couldn't install:$failed"; return 1
+        result claude-plugins Skipped \
+            "${added:+installed:$added; }not installed:$failed"
+        return 0
     fi
     if [ -z "$added" ]; then
         result claude-plugins Already "all installed"

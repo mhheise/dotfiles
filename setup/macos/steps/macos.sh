@@ -45,38 +45,58 @@ step_hostname() {
 
 ## dock
 
-# Sets the Dock once, on the first run where every app is installed. After
-# that it's yours to change.
+# Sets the Dock once, on the first run. Apps that weren't installed yet
+# are added to the end once they are, so the Dock is never reset after
+# that and your own changes stay.
 step_dock() {
-    local marker="$STATE_DIR/dock-done" app added=0 missing=0 detail
-    if [ -f "$marker" ]; then
-        result dock Already "set on first run; yours to change now"
-        return 0
-    fi
+    local marker="$STATE_DIR/dock-done" pending="$STATE_DIR/dock-pending"
+    local app path added=0 left="" detail wanted
     if ! have dockutil; then
         result dock FAILED "dockutil isn't installed"; return 1
     fi
-    dockutil --remove all --no-restart >/dev/null 2>&1
-    while IFS= read -r app; do
-        # shellcheck disable=SC2088  # literal "~/" from setup.conf
-        case "$app" in "~/"*) app="$HOME/${app#\~/}" ;; esac
-        if [ ! -d "$app" ]; then
-            warn "Not installed, skipped in Dock: $app"
-            missing=$((missing + 1)); continue
+    mkdir -p "$STATE_DIR"
+    if [ -f "$marker" ]; then
+        if [ ! -s "$pending" ]; then
+            result dock Already "set on first run; yours to change now"
+            return 0
         fi
-        dockutil --add "$app" --no-restart >/dev/null 2>&1 \
-            && added=$((added + 1))
-    done <<EOF
-$(list_items "$DOCK_APPS")
-EOF
-    dockutil --add "$HOME/Downloads" --view grid --display stack \
-        --section others --no-restart >/dev/null 2>&1
-    killall Dock 2>/dev/null
-    if [ "$missing" -gt 0 ]; then
-        detail="$added apps + Downloads; $missing not installed yet,"
-        result dock Done "$detail so the Dock is set again next run"
     else
-        mkdir -p "$STATE_DIR"; date >"$marker"
-        result dock Done "$added apps + Downloads"
+        dockutil --remove all --no-restart >/dev/null 2>&1
+        list_items "$DOCK_APPS" >"$pending"
+        dockutil --add "$HOME/Downloads" --view grid --display stack \
+            --section others --no-restart >/dev/null 2>&1
+        date >"$marker"
+    fi
+
+    wanted="$(list_items "$DOCK_APPS")"
+    while IFS= read -r app; do
+        # Drops apps you've since taken out of DOCK_APPS.
+        if [ -z "$app" ] || ! grep -qxF -- "$app" <<<"$wanted"; then
+            continue
+        fi
+        path="$app"
+        # shellcheck disable=SC2088  # literal "~/" from setup.conf
+        case "$app" in "~/"*) path="$HOME/${app#\~/}" ;; esac
+        if [ -d "$path" ] \
+            && dockutil --add "$path" --no-restart >/dev/null 2>&1; then
+            added=$((added + 1))
+        else
+            left="$left$app
+"
+        fi
+    done <"$pending"
+    printf '%s' "$left" >"$pending"
+    [ "$added" -gt 0 ] && killall Dock 2>/dev/null
+
+    detail="$added apps added"
+    if [ -n "$left" ]; then
+        result dock Skipped \
+            "$detail; $(printf '%s' "$left" | grep -c .) not installed yet"
+        remind "Dock: these get added once they're installed:" \
+            "$(printf '%s' "$left" | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
+    elif [ "$added" -gt 0 ]; then
+        result dock Done "$detail"
+    else
+        result dock Already "set on first run; yours to change now"
     fi
 }
