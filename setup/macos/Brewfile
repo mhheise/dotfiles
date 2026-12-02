@@ -143,10 +143,12 @@ if group "Core"
 
   # Files and search
   brew "bat"                    # cat with syntax highlighting
+  brew "duf"                    # df replacement
   brew "eza"                    # ls with icons, git status, tree view
   brew "fd"                     # faster, friendlier find
   brew "glow"                   # render Markdown in the terminal
   brew "ripgrep"                # rg: fast recursive search
+  brew "rnr"                    # batch rename with regex
   brew "sd"                     # find and replace, simpler than sed
   brew "yazi"                   # terminal file manager
 
@@ -204,6 +206,8 @@ if group "Core"
   cask "little-snitch"          # outbound firewall. alt: lulu (free)
   cask "micro-snitch"           # alerts when the camera or mic turns on
   brew "ykman"                  # configure YubiKeys
+  # Codes stored on the YubiKey itself
+  cask "yubico-authenticator"
 
   # Backup (Time Machine; see the time-machine step)
   brew "asimov"                 # skips node_modules etc. in Time Machine
@@ -217,10 +221,13 @@ if group "Core"
   # Crest, the main browser, has no cask: MANUAL in setup.conf.
 
   # Proton
+  # 2FA codes, synced with Proton
+  mas "Proton Authenticator", id: 6741758667
   cask "proton-drive"           # encrypted cloud storage
   cask "proton-mail"            # encrypted email
   cask "proton-mail-bridge"     # Proton Mail over IMAP/SMTP for mail apps
   cask "proton-pass"            # passwords (overlaps 1Password for now)
+  brew "proton-pass-cli"        # Proton Pass from the terminal
   cask "protonvpn"              # VPN
 
   # Apps
@@ -277,6 +284,7 @@ if group "Dev"
   brew "jq"                     # query/transform JSON
   brew "pastel"                 # colour conversion and palettes
   brew "tailspin"               # tspin: log file highlighter
+  brew "xq"                     # format/query XML and HTML
   brew "yq"                     # jq for YAML
 
   # Code, builds, and benchmarks
@@ -406,6 +414,10 @@ if group "Notes"
   mas "Classycal", id: 6821351089
   mas "Things 3", id: 904280696 # tasks and projects
 
+  # Study and reading
+  cask "anki"                   # spaced-repetition flashcards
+  cask "calibre"                # e-book library and converter
+
   # Collections and travel
   mas "Anybox", id: 1593408455  # bookmarks and read-later
   mas "Flighty", id: 1358823008 # flight tracking
@@ -420,6 +432,7 @@ if group "Office"
 
   # Chat and meetings
   cask "discord"                # community chat and voice
+  cask "signal"                 # encrypted messaging
   cask "slack"                  # team chat
   cask "zoom"                   # video meetings
 
