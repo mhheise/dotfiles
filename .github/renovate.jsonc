@@ -1,0 +1,67 @@
+// Renovate keeps this repo's pinned downloads up to date.
+//
+// Setup scripts and chezmoi fetch a few things from the internet (scripts,
+// themes, MCP servers, fish plugins). Each is pinned to an exact version or
+// commit so a compromised or broken release can't reach a machine unseen.
+// Renovate proposes the bumps: routine ones in one pull request a week,
+// after a release has been out for three days; security fixes at once.
+//
+// To pin something, put a comment like this on the line above it, with the
+// version or commit in quotes on the next line:
+//   # renovate: datasource=github-releases depName=owner/repo
+//   Version = '1.2.3'
+// For a commit pinned to a branch's latest, name the branch:
+//   # renovate: datasource=git-refs depName=https://github.com/o/r branch=main
+//   Ref = "0123abc...(40 hex digits)"
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "semanticCommits": "enabled",
+  "labels": ["dependencies"],
+
+  // Routine updates: Monday mornings, one pull request, never merged
+  // without review.
+  "schedule": ["* 0-3 * * 1"],
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "automerge": false,
+  "packageRules": [
+    {
+      "matchManagers": ["custom.regex"],
+      "groupName": "pinned downloads"
+    }
+  ],
+
+  // Security fixes skip the schedule and the three-day wait. OSV adds
+  // advisories for npm packages beyond GitHub's own.
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["security"]
+  },
+  "osvVulnerabilityAlerts": true,
+
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Versions under a '# renovate:' comment",
+      "managerFilePatterns": [
+        "/(^|/)setup\\.(conf|psd1)$/",
+        "/\\.(fish|ps1|sh|toml)(\\.tmpl)?$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s*\\n[^\\n'\"]*['\"](?<currentValue>[^'\"\\n]+)['\"]"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Commits under a '# renovate:' comment with branch=",
+      "managerFilePatterns": [
+        "/(^|/)setup\\.(conf|psd1)$/",
+        "/\\.(fish|ps1|sh|toml)(\\.tmpl)?$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)\\s*\\n[^\\n'\"]*['\"](?<currentDigest>[0-9a-f]{40})['\"]"
+      ]
+    }
+  ]
+}

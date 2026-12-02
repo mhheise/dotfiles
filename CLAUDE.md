@@ -68,3 +68,12 @@ new machine is set up; read it first.
   `--override-data '{"chezmoi":{"os":"windows"}}'` to see another OS.
 - Zed reads one settings file on both machines; Windows-only settings go
   in its `"windows"` block.
+
+## Pinned downloads
+
+- Anything fetched from the internet (scripts, themes, MCP servers,
+  plugins) is pinned to an exact version or commit, with a
+  `# renovate:` comment above it so Renovate proposes updates. The
+  comment format is in `.github/renovate.jsonc`.
+- Keep the version or commit in quotes on the line right after the
+  comment, or the regex in `.github/renovate.jsonc` won't find it.
