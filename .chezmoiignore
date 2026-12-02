@@ -21,3 +21,9 @@ setup/
 .config/zed/
 Library/
 {{- end }}
+
+## Windows only
+{{- if ne .chezmoi.os "windows" }}
+.config/fish/conf.d/windows.fish
+Documents/
+{{- end }}

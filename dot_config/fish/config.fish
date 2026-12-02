@@ -16,8 +16,10 @@ test -f ~/.config/norde/ls-colors.sh; and source ~/.config/norde/ls-colors.sh
 
 if not status is-interactive
     # Scripts and editors that start fish non-interactively still see the
-    # tools mise manages. Nothing below applies to them.
-    command -q mise; and mise activate fish --shims | source
+    # tools mise manages. Nothing below applies to them. (On Windows, the
+    # setup script puts mise's shims on PATH instead; see below.)
+    command -q mise; and not set -q MSYSTEM
+    and mise activate fish --shims | source
     return
 end
 
@@ -64,7 +66,9 @@ command -q eza; and set -g fzf_preview_dir_cmd eza --all --color=always
 
 ## Tools
 
-command -q mise; and mise activate fish | source
+# On Windows, mise is a Windows program and its hook would add C:\ paths
+# that MSYS2's fish can't use; the shims on PATH stand in.
+command -q mise; and not set -q MSYSTEM; and mise activate fish | source
 # Atuin: searchable, synced shell history on ctrl+r. The up arrow keeps
 # fish's own prefix search, and `?` stays a plain character instead of
 # opening Atuin AI.
