@@ -280,8 +280,10 @@ if group "Dev"
   brew "yq"                     # jq for YAML
 
   # Code, builds, and benchmarks
+  brew "dotnet"                 # .NET SDK for C# (Zed's C# extension too)
   brew "hyperfine"              # benchmark commands
   brew "k6"                     # load testing with JavaScript
+  brew "powershell"             # pwsh: check the Windows setup scripts
   brew "protobuf"               # protoc
   brew "tokei"                  # lines of code by language
   brew "watchexec"              # rerun a command when files change

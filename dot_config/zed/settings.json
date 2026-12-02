@@ -141,6 +141,45 @@
         "...",
     ],
 
+    // ## Extensions
+
+    // Installed from Zed's registry on startup, so every Mac gets them.
+    // Zed only adds extensions here; it never removes one. Norde and Flow
+    // Icons aren't in the registry, so they're installed by hand.
+    "auto_install_extensions": {
+        "csharp": true,
+        "csv": true,
+        "dart": true,
+        "deno": true,
+        "docker-compose": true,
+        "dockerfile": true,
+        "emmet": true,
+        "fish": true,
+        "git-firefly": true,
+        "gleam": true,
+        "graphql": true,
+        "html": true,
+        "ini": true,
+        "java": true,
+        "just": true,
+        "kotlin": true,
+        "log": true,
+        "make": true,
+        "oxc": true,
+        "powershell": true,
+        "proto": true,
+        "ruby": true,
+        "sql": true,
+        "ssh-config": true,
+        "svelte": true,
+        "swift": true,
+        "terraform": true,
+        "toml": true,
+        "typst": true,
+        "vue": true,
+        "xml": true,
+    },
+
     // ## Languages
 
     "languages": {
