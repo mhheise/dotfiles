@@ -29,7 +29,9 @@ step_dev_folders() {
 
     # Private folders from Proton Drive/Developer, copied to the same place
     # under ~/Developer (two levels: Developer/<group>/<item>). Existing
-    # folders are left alone, so a git repo is never touched.
+    # folders are left alone, so a git repo is never touched. Each copy goes
+    # to a .partial folder first and is renamed only once it's complete, so
+    # a failed copy is retried next time instead of left half done.
     for d in "$HOME"/Library/CloudStorage/ProtonDrive-*; do
         [ -d "$d/$dev" ] && pd="$d/$dev" && break
     done
@@ -38,8 +40,15 @@ step_dev_folders() {
             [ -d "$item" ] || continue
             rel="${item#"$pd"/}"; rel="${rel%/}"
             [ -e "$code/$rel" ] && continue
-            mkdir -p "$code/$rel" && cp -R "$item." "$code/$rel/" \
-                && copied=$((copied + 1))
+            rm -rf "$code/$rel.partial"
+            if mkdir -p "$code/$rel.partial" \
+                && cp -R "$item." "$code/$rel.partial/" \
+                && mv "$code/$rel.partial" "$code/$rel"; then
+                copied=$((copied + 1))
+            else
+                rm -rf "$code/$rel.partial"
+                missing="${missing:+$missing, }$rel (copy failed)"
+            fi
         done
     fi
     [ "$copied" -gt 0 ] && got="$got, $copied from Proton Drive"
@@ -79,20 +88,29 @@ step_dev_folders() {
 
 # Installs the font files under FONTS_DIR (any folder depth) for this
 # user, copying each one to ~/Library/Fonts if it's missing or different.
+# ~/Library/Fonts is one folder, so of two files with the same name in
+# different subfolders, only the first is installed.
 step_fonts() {
     local dir="${FONTS_DIR:-$HOME/Developer/fonts}" lib="$HOME/Library/Fonts"
-    local f dest added=0 total=0
+    local f name dest added=0 total=0 seen="/" dups=""
     if [ ! -d "$dir" ]; then
         result fonts Skipped "no $(tilde "$dir") folder"; return 0
     fi
     mkdir -p "$lib"
     while IFS= read -r f; do
+        name="$(basename "$f")"
+        case "$seen" in
+            */"$name"/*) dups="$dups $(tilde "$f")"; continue ;;
+        esac
+        seen="$seen$name/"
         total=$((total + 1))
-        dest="$lib/$(basename "$f")"
+        dest="$lib/$name"
         cmp -s "$f" "$dest" && continue
         cp "$f" "$dest" && added=$((added + 1))
     done < <(find "$dir" -type f \( -iname '*.otf' -o -iname '*.otc' \
-        -o -iname '*.ttc' -o -iname '*.ttf' \))
+        -o -iname '*.ttc' -o -iname '*.ttf' \) | sort)
+    [ -n "$dups" ] && remind "Fonts: these share a file name with another" \
+        "font, so they weren't installed; rename them:$dups"
 
     if [ "$total" -eq 0 ]; then
         result fonts Skipped "no font files in $(tilde "$dir")"

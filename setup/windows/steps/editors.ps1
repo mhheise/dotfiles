@@ -71,19 +71,37 @@ function Copy-DevFolders([string]$Value) {
 
     # Private folders from Proton Drive\Developer, copied to the same place
     # under CodeDir (two levels: Developer\<group>\<item>). Existing
-    # folders are left alone, so a git repo is never touched.
+    # folders are left alone, so a git repo is never touched. Each copy goes
+    # to a .partial folder first and is renamed only once it's complete, so
+    # a failed copy is retried next time instead of left half done.
     $pd = Find-ProtonDev $config.ProtonDrive $dev
     $copied = 0
     if ($pd) {
         foreach ($group in @(Get-ChildItem -LiteralPath $pd -Directory)) {
             foreach ($item in @(Get-ChildItem -LiteralPath $group.FullName `
                     -Directory)) {
-                $target = Join-Path $code "$($group.Name)\$($item.Name)"
+                $rel = "$($group.Name)\$($item.Name)"
+                $target = Join-Path $code $rel
                 if (Test-Path -LiteralPath $target) { continue }
-                New-Item -ItemType Directory -Path $target -Force | Out-Null
-                Copy-Item -Path (Join-Path $item.FullName '*') `
-                    -Destination $target -Recurse -Force
-                $copied++
+                $partial = "$target.partial"
+                try {
+                    if (Test-Path -LiteralPath $partial) {
+                        Remove-Item -LiteralPath $partial -Recurse -Force `
+                            -ErrorAction Stop
+                    }
+                    New-Item -ItemType Directory -Path $partial -Force `
+                        -ErrorAction Stop | Out-Null
+                    Copy-Item -Path (Join-Path $item.FullName '*') `
+                        -Destination $partial -Recurse -Force `
+                        -ErrorAction Stop
+                    Rename-Item -LiteralPath $partial -NewName $item.Name `
+                        -ErrorAction Stop
+                    $copied++
+                } catch {
+                    Remove-Item -LiteralPath $partial -Recurse -Force `
+                        -ErrorAction SilentlyContinue
+                    $missing += "$rel (copy failed)"
+                }
             }
         }
     }
@@ -131,7 +149,9 @@ function Copy-DevFolders([string]$Value) {
 
 # Installs the font files under FontsDir (any folder depth) for this user,
 # without admin: each is copied to the per-user font folder if it's
-# missing or different, and registered in HKCU so apps can find it.
+# missing or different, and registered in HKCU so apps can find it. The
+# font folder is flat, so of two files with the same name in different
+# subfolders, only the first is installed.
 function Install-UserFonts([string]$Value) {
     $config = $script:SetupConfig
     $dir = $config.FontsDir -replace '^~', $env:USERPROFILE
@@ -149,8 +169,20 @@ function Install-UserFonts([string]$Value) {
         New-Item -Path $reg -Force | Out-Null
     }
 
-    $fonts = @(Get-ChildItem -LiteralPath $dir -Recurse -File |
-        Where-Object { $_.Extension -match '^\.(otf|otc|ttc|ttf)$' })
+    $all = @(Get-ChildItem -LiteralPath $dir -Recurse -File |
+        Where-Object { $_.Extension -match '^\.(otf|otc|ttc|ttf)$' } |
+        Sort-Object FullName)
+    $fonts = @(); $dups = @(); $seen = @{}
+    foreach ($font in $all) {
+        # Hashtable keys ignore case, like Windows file names.
+        if ($seen.ContainsKey($font.Name)) { $dups += $font.FullName }
+        else { $seen[$font.Name] = $true; $fonts += $font }
+    }
+    if ($dups) {
+        $script:Reminders.Add('Fonts: these share a file name with ' +
+            "another font, so they weren't installed; rename them: " +
+            ($dups -join ', '))
+    }
     $added = 0
     foreach ($font in $fonts) {
         $dest = Join-Path $lib $font.Name
