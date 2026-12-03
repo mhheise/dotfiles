@@ -36,6 +36,15 @@
     {
       "matchManagers": ["custom.regex"],
       "groupName": "pinned downloads"
+    },
+    {
+      // Norde is this repo's own theme project: no wait, and its own
+      // pull request as soon as it changes. (git-refs has no release
+      // dates for the three-day wait to use anyway.)
+      "matchDepNames": ["https://github.com/mhheise/norde"],
+      "groupName": "Norde themes",
+      "minimumReleaseAge": null,
+      "schedule": ["at any time"]
     }
   ],
 
