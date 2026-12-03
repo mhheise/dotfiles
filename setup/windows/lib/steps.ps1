@@ -37,9 +37,9 @@ $StateDir = Join-Path $env:USERPROFILE '.setup-state'
 $script:ExplorerChanged = $false
 $script:ExplorerRestarted = $false
 
-# Reads setup.psd1 into $List: Steps (names, in run order), Mise, and
-# Manual (name -> URL, sorted by name). Each step reads its own values
-# from $script:SetupConfig, the whole file.
+# Reads setup.psd1 into $List: Steps (names, in run order) and Manual
+# (name -> URL, sorted by name). Each step reads its own values from
+# $script:SetupConfig, the whole file.
 function Read-SetupConfig([string]$Path, $List) {
     if (-not (Test-Path -LiteralPath $Path)) {
         throw "Setup config not found: $Path"
@@ -57,8 +57,6 @@ function Read-SetupConfig([string]$Path, $List) {
     $steps = @($config.Steps | Where-Object { $_ } |
         ForEach-Object { "$_".ToLower() })
     $List | Add-Member -NotePropertyName Steps -NotePropertyValue $steps
-    $List | Add-Member -NotePropertyName Mise `
-        -NotePropertyValue @($config.Mise | Where-Object { $_ })
     $List | Add-Member -NotePropertyName Manual -NotePropertyValue $manual
 }
 

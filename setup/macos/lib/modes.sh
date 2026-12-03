@@ -42,7 +42,7 @@ brew_problem() {
 }
 
 mode_dry_run() {
-    local problems=0 names json s kind n t latest formulae casks i top
+    local problems=0 names json s kind n formulae casks i top
     step "Steps that would run"
     for s in $(list_items "$STEPS"); do selected "$s" && info "$s"; done
 
@@ -87,12 +87,12 @@ mode_dry_run() {
 
     step "mise tools"
     if have mise; then
-        for t in $(list_items "$MISE_TOOLS"); do
-            latest="$(mise ls-remote "${t%@*}" 2>/dev/null | tail -1)"
-            [ -n "$latest" ] && continue
-            warn "$t: mise can't find this tool"; problems=$((problems + 1))
-        done
-        info "checked $(list_items "$MISE_TOOLS" | wc -l | tr -d ' ') tools"
+        # What 'mise install' would add from the global config.
+        if ! (cd "$HOME" && mise install --dry-run 2>&1) | sed 's/^/    /'
+        then
+            warn "mise can't read its config or find a tool (see above)"
+            problems=$((problems + 1))
+        fi
     else
         info "mise isn't installed yet"
     fi

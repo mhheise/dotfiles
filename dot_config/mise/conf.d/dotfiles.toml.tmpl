@@ -1,0 +1,55 @@
+# Global runtimes and CLIs for mise, the same on every machine.
+#
+# chezmoi owns this file, so add or change a global tool here, not with
+# `mise use -g` (which would edit this copy until the next apply). mise
+# reads ~/.config/mise/config.toml after this file, so a tool set there
+# overrides it on one machine. Projects pin their own versions in
+# mise.toml. Setup's mise step installs what's listed here.
+#
+# Versions: 'lts', 'latest', and partials ('3.14') float to the newest
+# match when you run `mise upgrade`.
+
+[tools]
+## JavaScript. mise installs node before the npm-based tools below.
+
+node = "lts"                 # JavaScript runtime; npx runs MCP servers
+bun = "latest"               # JS runtime, bundler, test runner
+deno = "latest"              # TypeScript runtime with its own tooling
+pnpm = "latest"              # fast, disk-efficient Node package manager
+
+## Python
+
+python = "3.14"
+uv = "latest"                # Python packages and venvs; uvx runs tools
+
+## Other languages
+
+gleam = "latest"             # typed functional language on the Erlang VM
+go = "latest"
+java = "temurin-21"          # JDK for Gradle and Android (lags new Javas)
+kotlin = "latest"            # kotlinc for scripts; Gradle brings its own
+ruby = "4"                   # scripts and gems (CocoaPods comes from brew)
+# Through rustup, so 'rustup target add' still works. On Windows it links
+# with the VS Build Tools.
+rust = "stable"
+
+## Mobile
+
+flutter = "latest"           # Flutter + Dart
+
+## CLIs
+
+# Lints OpenTofu and Terraform files.
+"aqua:terraform-linters/tflint" = "latest"
+playwright = "latest"        # browser automation (playwright install chromium)
+sentry = "latest"            # sentry-cli: releases, source maps, debug symbols
+wrangler = "latest"          # Cloudflare Workers, Pages, R2
+{{- if eq .chezmoi.os "windows" }}
+# Neon serverless Postgres CLI. The Mac gets it from Homebrew.
+"npm:neonctl" = "latest"
+{{- end }}
+
+[settings]
+# These tools also read a repo's .nvmrc, .node-version, or
+# .python-version, so projects without a mise.toml get the right version.
+idiomatic_version_file_enable_tools = ["node", "python"]

@@ -52,7 +52,7 @@ function Set-AndroidSdk {
 
 function Set-FlutterConfig {
     if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
-        Add-Result 'step' 'flutter' 'Skipped' "flutter isn't in Mise"
+        Add-Result 'step' 'flutter' 'Skipped' "flutter isn't in mise's tools"
         return
     }
     Invoke-Quiet 'flutter config --no-analytics' | Out-Null

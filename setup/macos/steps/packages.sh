@@ -81,31 +81,35 @@ EOF
 
 ## mise
 
+# mise_config_reminder: setup used to write the global tools into
+# ~/.config/mise/config.toml, where they'd still override the repo's
+# list. Points them out until they're removed.
+mise_config_reminder() {
+    local f="$HOME/.config/mise/config.toml"
+    [ -f "$f" ] || return 0
+    case "$(cat "$f")" in
+        *"[tools]"*)
+            # shellcheck disable=SC2088  # message text, not a path
+            remind "~/.config/mise/config.toml has a [tools] list, which" \
+                "overrides the repo's conf.d/dotfiles.toml. Keep only the" \
+                "tools this Mac needs differently." ;;
+    esac
+}
+
 step_mise() {
-    local failed="" t versions
+    local versions
     if ! have mise; then
         result mise FAILED "mise isn't installed (brew-bundle step)"
         return 1
     fi
-    # 'mise use -g' installs what's missing, in parallel, and records the
-    # tools in ~/.config/mise/config.toml. If the one call fails, each
-    # tool is tried on its own so the summary can name the ones that
-    # failed.
-    # shellcheck disable=SC2046  # one argument per tool
-    if ! mise use -g --quiet $(list_items "$MISE_TOOLS") >/dev/null 2>&1
-    then
-        for t in $(list_items "$MISE_TOOLS" | tr '\n' ' '); do
-            retry 2 mise use -g --quiet "$t" || failed="$failed $t"
-        done
+    # The global tools are in ~/.config/mise/conf.d/dotfiles.toml (from
+    # chezmoi). 'mise install' installs what's missing, in parallel; it
+    # runs from ~ so no project's mise.toml joins in.
+    if ! (cd "$HOME" && retry 2 mise install --yes); then
+        result mise FAILED "mise install failed; see log"; return 1
     fi
-    for t in $MISE_IDIOMATIC; do
-        mise settings add idiomatic_version_file_enable_tools "$t" \
-            >/dev/null 2>&1
-    done
     eval "$(mise env -s bash 2>/dev/null)"
-    if [ -n "$failed" ]; then
-        result mise FAILED "couldn't install:$failed"; return 1
-    fi
+    mise_config_reminder
     versions="$(mise ls --global --current 2>/dev/null \
         | awk '{printf "%s %s, ", $1, $2}' | sed 's/, $//')"
     result mise Done "$versions"

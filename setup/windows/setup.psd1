@@ -17,7 +17,7 @@
         # After installs
         'ssh-1password'      # SSH via 1Password; Windows' ssh-agent off
         'git'                # Windows git settings, signing via 1Password
-        'mise'               # Mise below; shims on your user PATH
+        'mise'               # tools in ~\.config\mise\conf.d; shims on PATH
         'fish'               # fish on MSYS2, plus a Windows Terminal profile
         'context-menus'      # right-click entries for ContextMenus below
         'long-paths'         # (admin) lift the 260-character path limit
@@ -43,36 +43,6 @@
 
         # At the end
         'cleanup'            # remove old app versions and the download cache
-    )
-
-    ## mise: global runtimes and CLIs, the same as the Mac's MISE_TOOLS
-    #  plus neonctl (no Scoop package). Projects pin their own in mise.toml.
-    #  Others you can add: zig zls dart elixir erlang rebar elixir-ls ghcup
-    #  stack (Haskell: ghcup, then 'ghcup install ghc hls').
-    Mise = @(
-        # JavaScript. node comes first: the npm-based tools below need it.
-        'node@lts'           # JavaScript runtime; npx runs MCP servers
-        'bun@latest'         # JS runtime, bundler, test runner
-        'deno@latest'        # TypeScript runtime with its own tooling
-        'pnpm@latest'        # fast, disk-efficient Node package manager
-        # Python
-        'python@3.14'        # Python; projects pin their own
-        'uv@latest'          # Python packages and venvs; uvx runs tools
-        # Other languages
-        'gleam@latest'       # typed functional language on the Erlang VM
-        'go@latest'          # Go toolchain
-        'java@temurin-21'    # JDK for Gradle and Android (lags new Javas)
-        'kotlin@latest'      # kotlinc for scripts; Gradle brings its own
-        'ruby@4'             # Ruby 4.x for scripts and gems
-        'rust@stable'        # via rustup; links with the VS Build Tools
-        # Mobile
-        'flutter@latest'     # Flutter + Dart
-        # CLIs. tflint lints OpenTofu and Terraform files.
-        'aqua:terraform-linters/tflint@latest'
-        'npm:neonctl@latest' # Neon serverless Postgres CLI
-        'playwright@latest'  # browser automation
-        'sentry@latest'      # sentry-cli: releases, source maps
-        'wrangler@latest'    # Cloudflare Workers, Pages, R2
     )
 
     ## Values for the steps above

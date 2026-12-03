@@ -23,15 +23,11 @@ function Invoke-Msys2([string]$Command) {
 
 ## mise
 
-# The mise step: 'mise use -g' for each tool in Mise (setup.psd1).
+# The mise step: installs the global tools listed in
+# ~\.config\mise\conf.d\dotfiles.toml (from chezmoi).
 function Install-MiseTools {
     if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
         Add-Result 'step' 'mise' 'FAILED' 'needs main/mise'
-        return
-    }
-    $tools = @($script:SetupConfig.Mise | Where-Object { $_ })
-    if (-not $tools) {
-        Add-Result 'step' 'mise' 'FAILED' 'no tools in Mise (setup.psd1)'
         return
     }
     $done = @()
@@ -43,24 +39,34 @@ function Install-MiseTools {
         $done += 'shims on user PATH'
     }
 
-    # 'mise use -g' records each tool in the global config and installs
-    # it; tools already at the requested version are left alone.
+    # 'mise install' installs what's missing, in parallel. It runs from
+    # the home folder so no project's mise.toml joins in.
     $before = (mise ls --global --json 2>$null | Out-String)
-    $env:MISE_YES = '1'
+    Push-Location $env:USERPROFILE
     try {
-        Write-Host "    mise use -g $($tools -join ' ')"
-        & mise use -g @tools
+        Write-Host '    mise install'
+        & mise install --yes
         $ok = ($LASTEXITCODE -eq 0)
     } finally {
-        Remove-Item Env:MISE_YES -ErrorAction SilentlyContinue
+        Pop-Location
     }
     if (-not $ok) {
         Add-Result 'step' 'mise' 'FAILED' `
-            "mise use -g exited $LASTEXITCODE; see log"
+            "mise install exited $LASTEXITCODE; see log"
         return
     }
     $after = (mise ls --global --json 2>$null | Out-String)
-    if ($after -ne $before) { $done += "$($tools.Count) tools" }
+    if ($after -ne $before) { $done += 'tools installed' }
+
+    # Setup used to write the tools into config.toml, where they'd still
+    # override the repo's list.
+    $old = Join-Path $env:USERPROFILE '.config\mise\config.toml'
+    if ((Test-Path -LiteralPath $old) -and
+        (Select-String -LiteralPath $old -Pattern '^\[tools\]' -Quiet)) {
+        $script:Reminders.Add('~\.config\mise\config.toml has a [tools] ' +
+            "list, which overrides the repo's conf.d\dotfiles.toml. Keep " +
+            'only the tools this PC needs differently.')
+    }
 
     if ($done) {
         Add-Result 'step' 'mise' 'Installed' ($done -join '; ')

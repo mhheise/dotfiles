@@ -99,7 +99,7 @@ step_android() {
 step_flutter() {
     local out
     if ! have flutter; then
-        result flutter Skipped "flutter isn't in MISE_TOOLS"; return 0
+        result flutter Skipped "flutter isn't in mise's tools"; return 0
     fi
     flutter config --no-analytics >/dev/null 2>&1
     dart --disable-analytics >/dev/null 2>&1

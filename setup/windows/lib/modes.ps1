@@ -158,10 +158,13 @@ function Show-Plan($List, $Groups) {
         Write-Host "  $($p.Id)  ($($p.Source))$extra$flag"
     }
 
-    if ($List.Mise.Count) {
+    # What 'mise install' would add from the global config.
+    if (Get-Command mise -ErrorAction SilentlyContinue) {
         Write-Host ""
-        Write-Host "[Mise]" -ForegroundColor Cyan
-        foreach ($t in $List.Mise) { Write-Host "  $t" }
+        Write-Host "[mise]" -ForegroundColor Cyan
+        Push-Location $env:USERPROFILE
+        try { & mise install --dry-run 2>&1 | ForEach-Object { "  $_" } }
+        finally { Pop-Location }
     }
 
     if ($List.Manual.Count) {
@@ -177,8 +180,8 @@ function Show-Plan($List, $Groups) {
     foreach ($k in $List.Steps) { Write-Host "  $k" }
 
     Write-Host ("`n$total Scoop apps in $(@($Groups).Count) groups, " +
-        "$($List.Winget.Count) winget packages, $($List.Mise.Count) mise " +
-        "tools, and $($List.Steps.Count) steps.")
+        "$($List.Winget.Count) winget packages, and " +
+        "$($List.Steps.Count) steps.")
     if (-not $canCheck) {
         Write-Host ('Scoop is not installed yet, so app names were not ' +
             'checked against buckets.') -ForegroundColor DarkGray
