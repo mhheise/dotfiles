@@ -165,7 +165,8 @@ function Set-ConfigDirs([string]$Value) {
 function Set-PackageCaches([string]$Value) {
     if (-not $Value) {
         Add-Result 'setting' 'package-caches' 'FAILED' `
-            'needs a folder, e.g. package-caches = D:\caches'
+            ("needs a folder: set PackageCaches in setup.psd1, e.g. " +
+                "PackageCaches = 'D:\caches'")
         return
     }
     $drive = Split-Path -Qualifier $Value -ErrorAction SilentlyContinue

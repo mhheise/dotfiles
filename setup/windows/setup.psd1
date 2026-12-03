@@ -110,8 +110,8 @@
     Win11DebloatRelease = '2026.10.30'
     Win11DebloatSha256 = '6830bf501d2740c3317133ac0ecdc2a3ab80ed7f6c83e7f0f20dc66afbf758a7'
 
-    ## Zed dev extensions: where they live on disk (Zed installs them from
-    #  here). Private things that can't go in git (paid extensions,
+    ## Developer folders and fonts (dev-folders and fonts steps). Zed
+    #  installs dev extensions from these folders. Private things that can't go in git (paid extensions,
     #  licensed fonts...) live in Proton Drive under ProtonDev, laid out
     #  like CodeDir:
     #    Proton Drive\Developer\themes\flow-icons

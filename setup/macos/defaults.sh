@@ -112,8 +112,8 @@ d com.apple.finder _FXSortFoldersFirst -bool true
 d com.apple.desktopservices DSDontWriteNetworkStores -bool true
 d com.apple.desktopservices DSDontWriteUSBStores -bool true
 chflags nohidden "$HOME/Library" 2>/dev/null             # show ~/Library
-# Code projects (CODE_DIR) and static sites, kept apart. Finder gives
-# both folders a special icon.
+# Code projects and static sites, kept apart. Finder gives both folders
+# a special icon. (setup.conf's CODE_DIR should stay ~/Developer to match.)
 mkdir -p "$HOME/Developer" "$HOME/Sites"
 
 ## Desktop

@@ -53,8 +53,9 @@ new machine is set up; read it first.
   as well as PowerShell 7. Keep files ASCII-only: 5.1 reads files without
   a BOM as ANSI.
 - setup.psd1 is a data file: literals only, no expressions or `+`.
-- Lint with PSScriptAnalyzer and the repo's settings, one file at a time:
+- Lint with PSScriptAnalyzer and the repo's settings, a file or a folder:
   `Invoke-ScriptAnalyzer -Path <file> -Settings PSScriptAnalyzerSettings.psd1`
+  (add `-Recurse` for a folder)
 - On the Mac, `pwsh -File setup/windows/setup.ps1 -DryRun` checks the
   config parses. Test steps by dot-sourcing them with stubs for
   Add-Result, Invoke-Quiet, and the tools they call.

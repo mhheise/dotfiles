@@ -145,7 +145,7 @@
 
     // ## Extensions
 
-    // Installed from Zed's registry on startup, so every Mac gets them.
+    // Installed from Zed's registry on startup, so every machine gets them.
     // Zed only adds extensions here; it never removes one. Norde and Flow
     // Icons aren't in the registry, so they're installed by hand.
     "auto_install_extensions": {
