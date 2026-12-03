@@ -1,10 +1,15 @@
-# macOS
+# Files git ignores in this repo.
+
+## macOS
+
 .DS_Store
 
-# Editor swap/backup files
+## Editor swap and backup files
+
 *.swp
 *~
 
-# Claude Code local (per-machine) state
+## Claude Code's local, per-machine state
+
 .claude/settings.local.json
 .claude/.cc-writes/

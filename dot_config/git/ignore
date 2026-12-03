@@ -8,6 +8,7 @@
 # output belongs in each project's .gitignore, where teammates get it too.
 
 ## macOS
+
 .DS_Store
 ._*
 .Spotlight-V100
@@ -15,16 +16,19 @@
 .fseventsd
 
 ## Windows
+
 Thumbs.db
 desktop.ini
 $RECYCLE.BIN/
 
 ## Editors
+
 *.swp
 *~
 *.orig
 
 ## Secrets
+
 # Templates stay visible. A project that really commits an env
 # file can un-ignore it in its own .gitignore (e.g. `!.env.production`).
 .env
@@ -32,10 +36,12 @@ $RECYCLE.BIN/
 !.env.example
 
 ## Claude Code's personal, per-machine files
+
 **/.claude/settings.local.json
 **/.claude/.cc-writes/
 CLAUDE.local.md
 
 ## Per-machine tool overrides
+
 mise.local.toml
 .mise.local.toml

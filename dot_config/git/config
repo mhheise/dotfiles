@@ -81,8 +81,10 @@
 [pretty]
 	tree = tformat:%C(yellow)%h%C(auto)%d%Creset %s %C(green)(%ar) %C(bold blue)%an%Creset
 
-## Aliases (grouped by task; `git aliases` lists them all)
+## Aliases
 
+# Grouped by task, each group in the order you'd use them rather than
+# A-Z. `git aliases` lists them all.
 [alias]
 	# Staging and committing
 	a        = add
@@ -112,8 +114,9 @@
 
 	# Syncing
 	# Force-push after rewriting history (amend, rebase). Refuses if the
-	# remote has commits you haven't built on, even ones a background fetch
-	# already pulled into your view of the remote, so nobody's work is lost.
+	# remote has commits you haven't built on, even ones a background
+	# fetch already pulled into your view of the remote, so nobody's work
+	# is lost.
 	pf       = push --force-with-lease --force-if-includes
 	# Rebase the current branch onto the latest default branch.
 	sync     = "!git fetch && git rebase origin/HEAD"

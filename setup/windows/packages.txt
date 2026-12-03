@@ -36,7 +36,7 @@ CLI           # everyday command-line tools
 Cloud         # AWS, Fly.io, Railway, OpenTofu, Trivy
 # Containers  # Rancher Desktop and image tools
 Core          # shell, prompt, and bootstrap tools
-# Databases   # psql, redis-cli, Grafana
+# Databases   # redis-cli, Grafana, Prometheus, Traefik
 Dev           # git, editors, AI tools, dev tools
 # Dev extras  # Graphviz, mdBook, Stripe CLI
 Games         # emulators and launchers (Steam: winget)
@@ -352,16 +352,17 @@ main/scrcpy                   # mirror and control an Android phone
 
 # Need a real installer (Scoop's packages only unpack these, so services
 # and Explorer integration would be missing)
-AgileBits.1Password             # SSH agent and commit signing
-Elgato.StreamDeck               # Stream Deck buttons and macros
+AgileBits.1Password           # SSH agent and commit signing
+Elgato.StreamDeck             # Stream Deck buttons and macros
 # Service (works at the sign-in screen and UAC prompts), firewall rules.
 LizardByte.Sunshine
 # Nextcloud.NextcloudDesktop    # Explorer virtual-files integration
-Proton.ProtonDrive              # encrypted cloud storage
-Tailscale.Tailscale             # the tailscaled service, network driver
+Proton.ProtonDrive            # encrypted cloud storage
+Tailscale.Tailscale           # the tailscaled service, network driver
 
 # Runtimes and build tools
-Microsoft.DotNet.DesktopRuntime.8   # EverythingToolbar needs it
+# EverythingToolbar needs it.
+Microsoft.DotNet.DesktopRuntime.8
 # C++ build tools: Rust's MSVC toolchain (rustup), node-gyp, and Python's
 # native packages need this linker. 3-5 GB.
 Microsoft.VisualStudio.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
@@ -369,7 +370,7 @@ Microsoft.VisualStudio.BuildTools --override "--wait --passive --add Microsoft.V
 # Microsoft.VisualStudio.Community
 
 # Gaming
-Valve.Steam                     # games
+Valve.Steam                   # games
 # NVIDIA app: not in winget. Use extras/nvcleanstall,
 # nonportable/nvidia-display-driver-dch-np, or Manual in setup.psd1.
 
@@ -386,5 +387,5 @@ Kopia.KopiaUI
 # OBSProject.OBSStudio
 # Oracle.VirtualBox             # VMs; or Windows Sandbox, Hyper-V (Pro)
 # Proton.ProtonMailBridge       # only for Outlook or Thunderbird
-Proxyman.Proxyman               # inspect HTTPS traffic from apps
+Proxyman.Proxyman             # inspect HTTPS traffic from apps
 # msstore:<StoreProductId>

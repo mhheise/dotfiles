@@ -218,13 +218,19 @@
                 "javascript": {
                     "inlayHints": {
                         "enumMemberValues": { "enabled": true },
-                        "parameterNames": { "enabled": "literals", "suppressWhenArgumentMatchesName": true },
+                        "parameterNames": {
+                            "enabled": "literals",
+                            "suppressWhenArgumentMatchesName": true,
+                        },
                     },
                 },
                 "typescript": {
                     "inlayHints": {
                         "enumMemberValues": { "enabled": true },
-                        "parameterNames": { "enabled": "literals", "suppressWhenArgumentMatchesName": true },
+                        "parameterNames": {
+                            "enabled": "literals",
+                            "suppressWhenArgumentMatchesName": true,
+                        },
                     },
                 },
             },

@@ -50,25 +50,29 @@
     #  Others you can add: zig zls dart elixir erlang rebar elixir-ls ghcup
     #  stack (Haskell: ghcup, then 'ghcup install ghc hls').
     Mise = @(
+        # JavaScript. node comes first: the npm-based tools below need it.
         'node@lts'           # JavaScript runtime; npx runs MCP servers
-        'pnpm@latest'        # fast, disk-efficient Node package manager
         'bun@latest'         # JS runtime, bundler, test runner
         'deno@latest'        # TypeScript runtime with its own tooling
+        'pnpm@latest'        # fast, disk-efficient Node package manager
+        # Python
         'python@3.14'        # Python; projects pin their own
         'uv@latest'          # Python packages and venvs; uvx runs tools
-        'ruby@4'             # Ruby 4.x for scripts and gems
+        # Other languages
+        'gleam@latest'       # typed functional language on the Erlang VM
         'go@latest'          # Go toolchain
-        'rust@stable'        # via rustup; links with the VS Build Tools
         'java@temurin-21'    # JDK for Gradle and Android (lags new Javas)
         'kotlin@latest'      # kotlinc for scripts; Gradle brings its own
+        'ruby@4'             # Ruby 4.x for scripts and gems
+        'rust@stable'        # via rustup; links with the VS Build Tools
+        # Mobile
         'flutter@latest'     # Flutter + Dart
-        'gleam@latest'       # typed functional language on the Erlang VM
-        # Lints OpenTofu and Terraform files.
+        # CLIs. tflint lints OpenTofu and Terraform files.
         'aqua:terraform-linters/tflint@latest'
-        'playwright@latest'  # browser automation
-        'wrangler@latest'    # Cloudflare Workers, Pages, R2
-        'sentry@latest'      # sentry-cli: releases, source maps
         'npm:neonctl@latest' # Neon serverless Postgres CLI
+        'playwright@latest'  # browser automation
+        'sentry@latest'      # sentry-cli: releases, source maps
+        'wrangler@latest'    # Cloudflare Workers, Pages, R2
     )
 
     ## Values for the steps above
@@ -111,9 +115,9 @@
     Win11DebloatSha256 = '6830bf501d2740c3317133ac0ecdc2a3ab80ed7f6c83e7f0f20dc66afbf758a7'
 
     ## Developer folders and fonts (dev-folders and fonts steps). Zed
-    #  installs dev extensions from these folders. Private things that can't go in git (paid extensions,
-    #  licensed fonts...) live in Proton Drive under ProtonDev, laid out
-    #  like CodeDir:
+    #  installs dev extensions from these folders. Private things that
+    #  can't go in git (paid extensions, licensed fonts...) live in Proton
+    #  Drive under ProtonDev, laid out like CodeDir:
     #    Proton Drive\Developer\themes\flow-icons
     #      ->  ~\Developer\themes\flow-icons
     #  The setup copies each folder that's missing locally; it never
@@ -180,10 +184,12 @@
     #  starts with the name, setup opens the URL and lists it in the
     #  summary.
     Manual = @{
+        # Issue tracking.
+        'Linear'     = 'https://linear.app/download'
         # Cleanup, app removal, disk use, system status (paid).
         'Mole'       = 'https://mole.fit/windows'
-        'Linear'     = 'https://linear.app/download'   # issue tracking
         # 'NVIDIA app' = 'https://www.nvidia.com/en-us/software/nvidia-app/'
-        'Remarkable' = 'https://my.remarkable.com/device/desktop'
+        # Syncs notes and documents with the reMarkable tablet.
+        'reMarkable' = 'https://my.remarkable.com/device/desktop'
     }
 }

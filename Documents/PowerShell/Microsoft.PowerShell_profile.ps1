@@ -16,8 +16,6 @@ if (Get-Command mise -ErrorAction SilentlyContinue) {
 
 ## Modules
 
-# File and folder icons in ls output (needs a Nerd Font).
-Import-Module Terminal-Icons -ErrorAction SilentlyContinue
 # Oh My Zsh-style git shortcuts: gst, gco, gp, and more.
 Import-Module git-aliases -DisableNameChecking -ErrorAction SilentlyContinue
 # gsudo extras: tab completion, and `gsudo !!` reruns the last command
@@ -28,6 +26,8 @@ if (Import-Module PSFzf -PassThru -ErrorAction SilentlyContinue) {
     Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' `
         -PSReadlineChordReverseHistory 'Ctrl+r'
 }
+# File and folder icons in ls output (needs a Nerd Font).
+Import-Module Terminal-Icons -ErrorAction SilentlyContinue
 
 ## Aliases
 
