@@ -128,16 +128,37 @@ EOF
 ## claude-plugins
 
 step_claude_plugins() {
-    local installed line id src added="" failed=""
+    local installed line id src mk ref markets="" have_mk cur
+    local added="" updated="" repinned="" failed=""
     if ! have claude; then
         result claude-plugins Skipped "Claude Code isn't installed"
         return 0
     fi
     installed="$(claude plugin list --json 2>/dev/null)"
+    have jq && markets="$(claude plugin marketplace list --json 2>/dev/null)"
     while IFS= read -r line; do
-        # plugin@marketplace|owner/repo, or plugin@marketplace on its own
+        # plugin@marketplace|owner/repo#ref, or plugin@marketplace alone
         id="${line%%|*}"; src=""
         [ "$id" != "$line" ] && src="${line#*|}"
+        # A marketplace pinned to another ref (or to none) is removed,
+        # which also uninstalls its plugins, and added again below at
+        # the ref setup.conf pins now.
+        mk="${id#*@}"; ref=""
+        case "$src" in *"#"*) ref="${src#*#}" ;; esac
+        if [ -n "$ref" ] && [ -n "$markets" ]; then
+            have_mk="$(jq -r --arg n "$mk" 'any(.[]; .name == $n)' \
+                <<<"$markets")"
+            cur="$(jq -r --arg n "$mk" \
+                '.[] | select(.name == $n) | .ref // ""' <<<"$markets")"
+            if [ "$have_mk" = true ] && [ "$cur" != "$ref" ]; then
+                if ! claude plugin marketplace remove "$mk" \
+                    >/dev/null 2>&1; then
+                    failed="$failed $id"; continue
+                fi
+                repinned="$repinned $id"
+                installed="$(claude plugin list --json 2>/dev/null)"
+            fi
+        fi
         case "$installed" in *"\"$id\""*) continue ;; esac
         # No -y: a plugin that wants to run its own install command fails
         # here and is listed below, so you can approve it yourself. That's
@@ -147,7 +168,11 @@ step_claude_plugins() {
                 --scope user >/dev/null 2>&1
         else
             claude plugin install "$id" --scope user >/dev/null 2>&1
-        fi && added="$added $id" || failed="$failed $id"
+        fi || { failed="$failed $id"; continue; }
+        case "$repinned " in
+            *" $id "*) updated="$updated $id" ;;
+            *) added="$added $id" ;;
+        esac
     done <<EOF
 $(list_items "$CLAUDE_PLUGINS")
 EOF
@@ -155,13 +180,14 @@ EOF
     if [ -n "$failed" ]; then
         remind "Claude Code plugins to install by hand (run /plugin in" \
             "Claude Code):$failed"
-        result claude-plugins Skipped \
-            "${added:+installed:$added; }not installed:$failed"
+        cur="${added:+installed:$added; }${updated:+updated:$updated; }"
+        result claude-plugins Skipped "${cur}not installed:$failed"
         return 0
     fi
-    if [ -z "$added" ]; then
-        result claude-plugins Already "all installed"
+    if [ -n "$added$updated" ]; then
+        cur="${added:+; installed:$added}${updated:+; updated:$updated}"
+        result claude-plugins Done "${cur#; }"
     else
-        result claude-plugins Done "installed:$added"
+        result claude-plugins Already "all installed"
     fi
 }

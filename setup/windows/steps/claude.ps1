@@ -22,6 +22,11 @@ function Invoke-Claude([string[]]$Arguments) {
     return (Invoke-Quiet $line)
 }
 
+# The text 'claude <args>' prints, with errors dropped.
+function Get-ClaudeOutput([string]$Arguments) {
+    return (& cmd.exe /d /c "claude $Arguments 2>nul" | Out-String)
+}
+
 # Splits a command into words, keeping "quoted paths" together.
 function Split-CommandLine([string]$Line) {
     @([regex]::Matches($Line, '"[^"]*"|\S+') |
@@ -162,13 +167,31 @@ function Install-ClaudePlugins([string]$Value) {
             "Claude Code isn't installed"
         return
     }
-    $installed = (& cmd.exe /d /c 'claude plugin list --json 2>nul' |
-        Out-String)
-    $added = @(); $failed = @()
+    $installed = Get-ClaudeOutput 'plugin list --json'
+    $markets = @(Get-ClaudeOutput 'plugin marketplace list --json' |
+        ConvertFrom-Json)
+    $added = @(); $updated = @(); $failed = @()
     foreach ($line in @($script:SetupConfig.ClaudePlugins)) {
-        # plugin@marketplace|owner/repo, or plugin@marketplace on its own
+        # plugin@marketplace|owner/repo#ref, or plugin@marketplace alone
         $id, $src = "$line" -split '\|', 2
         if (-not $id) { continue }
+        # A marketplace pinned to another ref (or to none) is removed,
+        # which also uninstalls its plugins, and added again below at
+        # the ref setup.psd1 pins now.
+        $repinned = $false
+        if ($src -match '#(.+)$') {
+            $ref = $Matches[1]
+            $name = $id -replace '^[^@]*@', ''
+            $mk = $markets | Where-Object { $_.name -eq $name }
+            if ($mk -and "$($mk.ref)" -ne $ref) {
+                if ((Invoke-Claude @('plugin', 'marketplace', 'remove',
+                        $mk.name)) -ne 0) {
+                    $failed += $id; continue
+                }
+                $repinned = $true
+                $installed = Get-ClaudeOutput 'plugin list --json'
+            }
+        }
         if ($installed -match [regex]::Escape("`"$id`"")) { continue }
         # No -y: a plugin that wants to run its own install command fails
         # here and is listed below, so you can approve it yourself. That's
@@ -181,19 +204,24 @@ function Install-ClaudePlugins([string]$Value) {
             $code = Invoke-Claude @('plugin', 'install', $id, '--scope',
                 'user')
         }
-        if ($code -eq 0) { $added += $id } else { $failed += $id }
+        if ($code -ne 0) { $failed += $id }
+        elseif ($repinned) { $updated += $id }
+        else { $added += $id }
     }
 
     if ($failed) {
         $script:Reminders.Add('Claude Code plugins to install by hand (run ' +
             "/plugin in Claude Code): $($failed -join ' ')")
-        $note = if ($added) { "installed: $($added -join ' '); " } else {
-            '' }
-        Add-Result 'setting' 'claude-plugins' 'Skipped' `
-            "${note}not installed: $($failed -join ' ')"
-    } elseif ($added) {
-        Add-Result 'setting' 'claude-plugins' 'Installed' `
-            "installed: $($added -join ' ')"
+        $parts = @()
+        if ($added) { $parts += "installed: $($added -join ' ')" }
+        if ($updated) { $parts += "updated: $($updated -join ' ')" }
+        $parts += "not installed: $($failed -join ' ')"
+        Add-Result 'setting' 'claude-plugins' 'Skipped' ($parts -join '; ')
+    } elseif ($added -or $updated) {
+        $parts = @()
+        if ($added) { $parts += "installed: $($added -join ' ')" }
+        if ($updated) { $parts += "updated: $($updated -join ' ')" }
+        Add-Result 'setting' 'claude-plugins' 'Installed' ($parts -join '; ')
     } else {
         Add-Result 'setting' 'claude-plugins' 'Already' 'all installed'
     }

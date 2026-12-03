@@ -164,14 +164,14 @@
     ClaudePlugins = @(
         # Branded diagrams (architecture, flowcharts, charts) as HTML,
         # SVG, PNG.
-        'diagram-design@diagram-design|cathrynlavery/diagram-design'
+        'diagram-design@diagram-design|cathrynlavery/diagram-design#795eec47fd376e5dda0b9e056a49520060cd2f13'
         # Knowledge graph of a codebase (/graphify). Runs through uvx (uv
         # from mise). Its hooks check every Read, Glob, Grep, and Bash
         # call against the graph, in every project.
-        'graphify@graphify|Graphify-Labs/graphify'
+        'graphify@graphify|Graphify-Labs/graphify#v0.9.123'
         # Frontend design vocabulary: /impeccable polish, critique, audit,
         # and more. Its engine downloads once into ~\.impeccable\bin.
-        'impeccable@impeccable|pbakaus/impeccable'
+        'impeccable@impeccable|pbakaus/impeccable#skill-v4.12.0'
         # Skills for planning, TDD, debugging, and code review workflows.
         'superpowers@claude-plugins-official'
     )

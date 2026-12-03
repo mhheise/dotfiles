@@ -38,13 +38,23 @@
       "groupName": "pinned downloads"
     },
     {
-      // Norde is this repo's own theme project: no wait, and its own
-      // pull request as soon as it changes. (git-refs has no release
-      // dates for the three-day wait to use anyway.)
+      // Commits have no release dates for the three-day wait to use, so
+      // pinned commits come weekly, and are reviewed in the pull request.
+      "matchDatasources": ["git-refs"],
+      "minimumReleaseAge": null
+    },
+    {
+      // Norde is this repo's own theme project: its own pull request as
+      // soon as it changes.
       "matchDepNames": ["https://github.com/mhheise/norde"],
       "groupName": "Norde themes",
-      "minimumReleaseAge": null,
       "schedule": ["at any time"]
+    },
+    {
+      // impeccable tags its plugin releases skill-v1.2.3 (its CLI and
+      // engine have their own tags).
+      "matchDepNames": ["pbakaus/impeccable"],
+      "extractVersion": "^skill-(?<version>v.+)$"
     }
   ],
 
@@ -96,6 +106,26 @@
         "(?:^|\\n)(?<depName>[\\w.-]+/[\\w.-]+)@(?<currentValue>v?\\d\\S*)"
       ],
       "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "description": "Claude plugin marketplaces pinned to a release",
+      "managerFilePatterns": ["/(^|/)setup\\.(conf|psd1)$/"],
+      "matchStrings": [
+        "\\|(?<depName>[\\w.-]+/[\\w.-]+)#(?:[a-z]+-)?(?<currentValue>v?\\d+\\.\\d+[\\w.-]*)"
+      ],
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Claude plugin marketplaces pinned to a commit",
+      "managerFilePatterns": ["/(^|/)setup\\.(conf|psd1)$/"],
+      "matchStrings": [
+        "\\|(?<depName>[\\w.-]+/[\\w.-]+)#(?<currentDigest>[0-9a-f]{40})"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}",
+      "currentValueTemplate": "main"
     },
     {
       "customType": "regex",
