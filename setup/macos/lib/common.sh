@@ -133,6 +133,6 @@ load_brew() {
 
 # Lists Brewfile entries that aren't installed.
 brew_missing() {
-    brew bundle check --verbose --no-upgrade --file "$BREWFILE" 2>&1 \
+    brew bundle check --verbose --no-upgrade 2>&1 \
         | grep -E '^→' | sed 's/^→ */    /'
 }

@@ -111,29 +111,20 @@ function Install-Fish {
     #    in PowerShell, but inside fish they hand back C:\ paths; these
     #    understand /c/... paths, and come first on fish's PATH.
     if (-not (Test-Path -LiteralPath $fish)) {
-        Write-Host ('    Setting up MSYS2 and installing fish (a few ' +
-            'minutes)...')
+        Write-Host '    Setting up MSYS2 (a few minutes)...'
         # The first login sets up the keyring and home folder.
         Invoke-Msys2 'true' | Out-Null
         # The first update does the core and may end the shell early; the
         # second finishes the rest.
         Invoke-Msys2 'pacman -Syu --noconfirm' | Out-Null
         Invoke-Msys2 'pacman -Syu --noconfirm' | Out-Null
-        $ucrt = 'mingw-w64-ucrt-x86_64'
-        Invoke-Msys2 ("pacman -S --needed --noconfirm fish " +
-            "$ucrt-starship $ucrt-zoxide $ucrt-fzf") | Out-Null
-        if (-not (Test-Path -LiteralPath $fish)) {
-            Add-Result 'step' 'fish' 'FAILED' `
-                'pacman did not install fish; see log'
-            return
-        }
-        $done += 'fish'
     }
 
     # Each MSYS2 package, and a file that shows it's installed. Missing
     # ones are installed together; --needed skips the rest.
     $ucrt = 'mingw-w64-ucrt-x86_64'
     $packages = [ordered]@{
+        'fish'           = 'usr\bin\fish.exe'
         "$ucrt-atuin"    = 'ucrt64\bin\atuin.exe'      # shell history
         "$ucrt-fzf"      = 'ucrt64\bin\fzf.exe'
         "$ucrt-starship" = 'ucrt64\bin\starship.exe'
@@ -153,6 +144,10 @@ function Install-Fish {
                 "pacman couldn't install: $($missing -join ' ')"
             return
         }
+    }
+    if (-not (Test-Path -LiteralPath $fish)) {
+        Add-Result 'step' 'fish' 'FAILED' 'pacman did not install fish'
+        return
     }
 
     # fisher, then the plugins in ~/.config/fish/fish_plugins (chezmoi).
@@ -198,7 +193,8 @@ function Install-Fish {
 
     # 3. Hold MSYS2 in Scoop. A Scoop update unpacks a fresh MSYS2 into a
     #    new version folder, which would drop everything pacman installed.
-    #    'setup.ps1 -Update' runs 'pacman -Syu' instead.
+    #    'setup.ps1 -Update' runs 'pacman -Syu' instead. The hold is read
+    #    from install.json first, so a rerun can report it as Already.
     $info = Join-Path $root 'install.json'
     $held = $false
     if (Test-Path -LiteralPath $info) {

@@ -9,12 +9,16 @@
 ## dev-folders
 
 step_dev_folders() {
-    local dir="${NORDE_DIR:-$HOME/Developer/themes/norde}"
-    local repo="${NORDE_REPO:-https://github.com/mhheise/norde.git}"
+    local dir="$NORDE_DIR" repo="$NORDE_REPO"
     local ext="$HOME/Library/Application Support/Zed/extensions/installed"
-    local code="${CODE_DIR:-$HOME/Developer}" dev="${PROTON_DEV:-Developer}"
+    local code="$CODE_DIR" dev="$PROTON_DEV"
     local got="" missing="" skipped="" todo="" pd="" item rel copied=0
     local d fdir fid
+    if [ -z "$code" ] || [ -z "$dev" ] || [ -z "$dir" ]; then
+        result dev-folders FAILED \
+            "set CODE_DIR, PROTON_DEV, and NORDE_DIR in setup.conf"
+        return 1
+    fi
 
     # Norde: the theme repo (the other Norde themes come from
     # .chezmoiexternal).
@@ -54,7 +58,7 @@ step_dev_folders() {
     [ "$copied" -gt 0 ] && got="$got, $copied from Proton Drive"
 
     # Flow Icons: comes from Proton Drive, copied above.
-    fdir="${FLOW_ICONS_DIR:-$code/themes/flow-icons}"
+    fdir="$FLOW_ICONS_DIR"
     if [ -f "$fdir/extension.toml" ]; then
         got="$got, Flow Icons"
         fid="$(sed -n 's/^id *= *"\(.*\)"/\1/p' "$fdir/extension.toml" \
@@ -91,8 +95,11 @@ step_dev_folders() {
 # ~/Library/Fonts is one folder, so of two files with the same name in
 # different subfolders, only the first is installed.
 step_fonts() {
-    local dir="${FONTS_DIR:-$HOME/Developer/fonts}" lib="$HOME/Library/Fonts"
+    local dir="$FONTS_DIR" lib="$HOME/Library/Fonts"
     local f name dest added=0 total=0 seen="/" dups=""
+    if [ -z "$dir" ]; then
+        result fonts FAILED "set FONTS_DIR in setup.conf"; return 1
+    fi
     if [ ! -d "$dir" ]; then
         result fonts Skipped "no $(tilde "$dir") folder"; return 0
     fi

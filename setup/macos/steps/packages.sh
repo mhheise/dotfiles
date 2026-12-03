@@ -36,13 +36,13 @@ step_brew_bundle() {
     if ! have brew; then
         result brew-bundle FAILED "Homebrew isn't installed"; return 1
     fi
-    if brew bundle check --no-upgrade --file "$BREWFILE" >/dev/null 2>&1; then
+    if brew bundle check --no-upgrade >/dev/null 2>&1; then
         result brew-bundle Already "everything in the Brewfile is installed"
         return 0
     fi
     # Some casks (OrbStack, Wireshark...) install helpers with sudo.
     need_sudo
-    if retry 2 brew bundle install --no-upgrade --file "$BREWFILE"; then
+    if retry 2 brew bundle install --no-upgrade; then
         # chezmoi's bat-cache script ran before bat existed, so build bat's
         # theme cache now (it reads the Norde themes chezmoi downloaded).
         have bat && bat cache --build >/dev/null 2>&1

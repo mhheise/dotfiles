@@ -13,7 +13,7 @@ mode_list() {
 
 # brew_count <kind>: how many Brewfile entries of that kind are turned on.
 brew_count() {
-    brew bundle list "--$1" --file "$BREWFILE" | wc -l | tr -d ' '
+    brew bundle list "--$1" | wc -l | tr -d ' '
 }
 
 # count_lines <text>: how many non-empty lines it has.
@@ -51,8 +51,8 @@ mode_dry_run() {
         warn "Homebrew isn't installed, so packages can't be checked."
         return 0
     }
-    formulae="$(brew bundle list --formula --file "$BREWFILE")"
-    casks="$(brew bundle list --cask --file "$BREWFILE")"
+    formulae="$(brew bundle list --formula)"
+    casks="$(brew bundle list --cask)"
     info "$(count_lines "$formulae") formulae," \
         "$(count_lines "$casks") casks, $(brew_count mas) App Store apps" \
         "(groups that are on)"
@@ -109,21 +109,16 @@ mode_dry_run() {
 
 mode_diff() {
     have brew || { echo "Homebrew isn't installed."; return 1; }
-    local listed p
     step "Listed but not installed"
     brew_missing || true
-    brew bundle check --no-upgrade --file "$BREWFILE" >/dev/null 2>&1 \
-        && info "(nothing)"
+    brew bundle check --no-upgrade >/dev/null 2>&1 && info "(nothing)"
 
     step "Installed but not in the Brewfile (dependencies are hidden)"
-    listed=" $(brew bundle list --formula --cask --file "$BREWFILE" \
-        | sed 's#.*/##' | tr '\n' ' ') "
-    { brew leaves --installed-on-request 2>/dev/null
-      brew list --cask 2>/dev/null; } | sort -u | while read -r p; do
-        case "$listed" in *" ${p##*/} "*) ;; *) info "$p" ;; esac
-    done
+    # Without --force, cleanup only lists what it would remove. It exits 1
+    # when it finds something.
+    brew bundle cleanup || true
     info "${C_DIM}Add the ones to keep to the Brewfile; remove the rest" \
-        "with brew uninstall.${C_OFF}"
+        "with brew uninstall (brew untap for taps).${C_OFF}"
 }
 
 ## --update

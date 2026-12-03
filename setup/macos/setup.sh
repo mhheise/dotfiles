@@ -91,6 +91,7 @@ load_brew
 # Homebrew 6 asks before installing; this script has already decided.
 export HOMEBREW_NO_ASK=1
 export HOMEBREW_NO_ENV_HINTS=1
+# Every brew bundle call reads the Brewfile from here.
 export HOMEBREW_BUNDLE_FILE="$BREWFILE"
 [ "$HOMEBREW_ANALYTICS" = "off" ] && export HOMEBREW_NO_ANALYTICS=1
 have mise && eval "$(mise env -s bash 2>/dev/null)"

@@ -117,7 +117,7 @@ step_security() {
 ## time-machine
 
 step_time_machine() {
-    local dest n=0 p notes todo=""
+    local dest n=0 p notes
     dest="$(tmutil destinationinfo 2>/dev/null)"
     if printf '%s' "$dest" | grep -q '^Name'; then
         notes="backing up to $(printf '%s' "$dest" \
@@ -131,24 +131,19 @@ step_time_machine() {
             "and save the password in 1Password."
     fi
 
-    # Find what isn't excluded yet first, so sudo is only needed for new ones.
+    # sudo is only asked for once a folder needs excluding.
     while IFS= read -r p; do
         # shellcheck disable=SC2088  # matching a literal "~/" from setup.conf
         case "$p" in "~/"*) p="$HOME/${p#\~/}" ;; esac
         [ -e "$p" ] || continue
-        tmutil isexcluded "$p" 2>/dev/null | grep -q '\[Excluded\]' && continue
-        todo="$todo$p"$'\n'
+        case "$(tmutil isexcluded "$p" 2>/dev/null)" in
+            *"[Excluded]"*) continue ;;
+        esac
+        need_sudo || { result time-machine FAILED "sudo refused"; return 1; }
+        sudo tmutil addexclusion -p "$p" && n=$((n + 1))
     done <<EOF
 $(list_items "$TM_EXCLUDE")
 EOF
-    if [ -n "$todo" ]; then
-        need_sudo || { result time-machine FAILED "sudo refused"; return 1; }
-        while IFS= read -r p; do
-            [ -n "$p" ] && sudo tmutil addexclusion -p "$p" && n=$((n + 1))
-        done <<EOF
-$todo
-EOF
-    fi
     notes="$notes; $n new exclusion(s)"
 
     if have asimov; then
