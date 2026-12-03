@@ -1,0 +1,9 @@
+{{- /* One "# <file>: <sha256>" line for every file under the folder
+       passed in (hidden files left out), so a run_onchange_ script's
+       text changes whenever one of them does. */ -}}
+{{- $dir := . }}
+{{- range (glob (joinPath $dir "**")) }}
+{{- if and (not (stat .).isDir) (not (hasPrefix "." (base .))) }}
+# {{ trimPrefix (print $dir "/") . }}: {{ include . | sha256sum }}
+{{- end }}
+{{- end }}

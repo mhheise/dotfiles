@@ -16,6 +16,7 @@ setup/
 
 ## macOS only
 {{- if ne .chezmoi.os "darwin" }}
+.1password/
 .config/fish/conf.d/macos.fish
 .config/ghostty/
 .config/helix/

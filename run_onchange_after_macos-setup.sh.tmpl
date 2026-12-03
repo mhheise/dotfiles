@@ -4,11 +4,7 @@
 # this script's rendered text, and the hashes below change with the files).
 # Hidden files such as .DS_Store don't count.
 {{- $dir := joinPath .chezmoi.sourceDir "setup" "macos" }}
-{{- range (glob (joinPath $dir "**")) }}
-{{- if and (not (stat .).isDir) (not (hasPrefix "." (base .))) }}
-# {{ trimPrefix (print $dir "/") . }}: {{ include . | sha256sum }}
-{{- end }}
-{{- end }}
+{{- template "hash-dir" $dir }}
 # The fish plugins and global mise tools too: setup's fish and mise
 # steps install them when they change.
 # fish_plugins: {{ include "dot_config/fish/fish_plugins" | sha256sum }}

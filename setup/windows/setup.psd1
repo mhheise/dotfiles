@@ -93,6 +93,8 @@
     #  The setup copies each folder that's missing locally; it never
     #  overwrites. It finds Proton Drive itself; set ProtonDrive to the
     #  folder that holds ProtonDev if it can't.
+    #  run_onchange_after_windows-setup.ps1.tmpl also looks for a folder
+    #  named Developer, to rerun setup when one syncs; change it there too.
     CodeDir     = '~\Developer'
     NordeRepo   = 'https://github.com/mhheise/norde.git'
     ProtonDev   = 'Developer'
@@ -108,8 +110,9 @@
     #    name|stdio|command     a local program ("quote" paths with spaces)
     #  Servers already registered are left alone, except that an npx
     #  server is registered again when its pinned version changes
-    #  (Renovate bumps the package@version pins). The Mac's list, minus
-    #  its Mac-only apps (Device MCP, Proxyman, Xcode).
+    #  (Renovate bumps the package@version pins). The Mac's list in
+    #  setup.conf, minus its Mac-only apps (Device MCP, Proxyman, Xcode);
+    #  change both.
     McpServers = @(
         # Inspect and drive your running Chrome (144+). Turn on remote
         # debugging at chrome://inspect/#remote-debugging; Chrome asks
@@ -130,11 +133,15 @@
         'sentry|http|https://mcp.sentry.dev/mcp'
     )
 
-    ## Claude Code plugins, installed at user scope, the same as the Mac's.
-    #    plugin@marketplace|owner/repo   the marketplace is added first if
-    #                                    it's new (a GitHub repo)
-    #    plugin@claude-plugins-official  from the built-in marketplace
-    #  Plugins already installed are left alone.
+    ## Claude Code plugins, installed at user scope, the same as the Mac's
+    #  in setup.conf; change both.
+    #    plugin@marketplace|owner/repo#ref  the marketplace (a GitHub
+    #                                       repo) is added first if it's
+    #                                       new, pinned to ref (a tag or
+    #                                       commit)
+    #    plugin@claude-plugins-official     from the built-in marketplace
+    #  Plugins already installed are left alone. A marketplace pinned to a
+    #  different ref is removed and added again (Renovate bumps the refs).
     ClaudePlugins = @(
         # Branded diagrams (architecture, flowcharts, charts) as HTML,
         # SVG, PNG.

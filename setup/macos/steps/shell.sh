@@ -162,9 +162,8 @@ step_git() {
 
 step_ssh_1password() {
     local cfg="$HOME/.ssh/config" keys src url n agent
-    mkdir -p "$HOME/.ssh" "$HOME/.1password"; chmod 700 "$HOME/.ssh"
-    # A path without spaces, for tools that choke on "Group Containers".
-    ln -sfn "$OP_SOCK" "$HOME/.1password/agent.sock"
+    # chezmoi links ~/.1password/agent.sock to the agent's socket.
+    mkdir -p "$HOME/.ssh"; chmod 700 "$HOME/.ssh"
     if grep -q '^[[:space:]]*IdentityAgent' "$cfg" 2>/dev/null; then
         info "Your SSH config already sets IdentityAgent; left alone."
     else

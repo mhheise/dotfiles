@@ -43,6 +43,19 @@
 [".config/starship.toml"]
     type = "file"
     url = "{{ $norde }}/starship/starship.toml"
+
+## Helix (chosen in config.toml; Windows' Helix reads %APPDATA%\helix)
+{{- $helix := ".config/helix" }}
+{{- if eq .chezmoi.os "windows" }}
+{{- $helix = "AppData/Roaming/helix" }}
+{{- end }}
+
+["{{ $helix }}/themes/norde.toml"]
+    type = "file"
+    url = "{{ $norde }}/helix/norde.toml"
+["{{ $helix }}/themes/norde_light.toml"]
+    type = "file"
+    url = "{{ $norde }}/helix/norde_light.toml"
 {{- if eq .chezmoi.os "darwin" }}
 
 ## Ghostty (macOS only; chosen in config.ghostty)
@@ -53,15 +66,6 @@
 [".config/ghostty/themes/Norde Light"]
     type = "file"
     url = "{{ $norde }}/ghostty/Norde%20Light"
-
-## Helix (macOS only; chosen in config.toml)
-
-[".config/helix/themes/norde.toml"]
-    type = "file"
-    url = "{{ $norde }}/helix/norde.toml"
-[".config/helix/themes/norde_light.toml"]
-    type = "file"
-    url = "{{ $norde }}/helix/norde_light.toml"
 
 ## Sublime Text (macOS only; pick them in Preferences, see below)
 
