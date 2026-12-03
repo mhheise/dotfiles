@@ -15,8 +15,15 @@ function ConvertTo-CmdArg([string]$Arg) {
 
 # Runs 'claude <args>' quietly through cmd, which keeps quotes inside
 # arguments (such as JSON) intact in Windows PowerShell 5.1 too. Returns
-# the exit code.
+# the exit code. cmd would act on & | < > ^ % ! in a value (quotes don't
+# reliably protect them, since \" doesn't escape a quote for cmd), so a
+# value with one is refused instead of run.
 function Invoke-Claude([string[]]$Arguments) {
+    $bad = @($Arguments | Where-Object { $_ -match '[&|<>^%!]' })
+    if ($bad) {
+        Write-Warning "Not passing to cmd (special characters): $bad"
+        return 1
+    }
     $line = (@('claude') + @($Arguments | ForEach-Object {
         ConvertTo-CmdArg $_ })) -join ' '
     return (Invoke-Quiet $line)

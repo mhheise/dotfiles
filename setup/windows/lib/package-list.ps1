@@ -2,11 +2,15 @@
 #
 # Dot-sourced by setup.ps1. The file's syntax is documented in its header.
 
-# Reads a package list from a path or an http(s) URL. Returns an object
+# Reads a package list from a path or an https URL. Returns an object
 # with Buckets, Groups (each with Name, Enabled, and Apps), and Winget. A
-# group is on when [groups] lists it.
+# group is on when [groups] lists it. Plain http is refused: the list
+# decides what's installed, some of it as admin.
 function Read-PackageList([string]$Source) {
-    if ($Source -match '^https?://') {
+    if ($Source -match '^http://') {
+        throw "Use an https URL for the package list: $Source"
+    }
+    if ($Source -match '^https://') {
         $text = Invoke-RestMethod -Uri $Source -UseBasicParsing
         $lines = $text -split "`r?`n"
     } else {

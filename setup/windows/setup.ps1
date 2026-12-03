@@ -24,7 +24,7 @@
     stopping the run.
 
 .PARAMETER PackageFile
-    Path or http(s) URL of the package list. Defaults to packages.txt next
+    Path or https URL of the package list. Defaults to packages.txt next
     to this script.
 
 .PARAMETER ConfigFile

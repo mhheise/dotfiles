@@ -20,6 +20,6 @@
 # Proton Drive: {{ base (dir .) }}/{{ base . }}
 {{- end }}
 {{- end }}
-& {{ joinPath $dir "setup.ps1" | squote }}
+& '{{ joinPath $dir "setup.ps1" | replace "'" "''" }}'
 exit $LASTEXITCODE
 {{- end }}

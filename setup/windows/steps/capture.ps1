@@ -101,8 +101,9 @@ function Install-UsbPcap([string]$Value) {
             New-Item -ItemType SymbolicLink -Force -Path $link -Value $src `
                 -ErrorAction Stop | Out-Null
         } catch {
-            $cmd = "New-Item -ItemType SymbolicLink -Force -Path '$link' " +
-                "-Value '$src' | Out-Null"
+            $cmd = 'New-Item -ItemType SymbolicLink -Force -Path ' +
+                "$(ConvertTo-PSLiteral $link) -Value " +
+                "$(ConvertTo-PSLiteral $src) | Out-Null"
             if (-not (Invoke-Elevated $cmd)) {
                 Add-Result 'setting' 'usbpcap' 'FAILED' `
                     'could not create the extcap link'

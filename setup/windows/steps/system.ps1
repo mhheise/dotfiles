@@ -283,7 +283,7 @@ function Invoke-Win11Debloat([string]$Value) {
     # its module loading, as the quick-start launcher notes.
     $cmd = "`$env:PSModulePath = (`$env:PSModulePath -split ';' | " +
         "Where-Object { `$_ -like '*WindowsPowerShell*' }) -join ';'; " +
-        "& '$($main.FullName)' $Value"
+        "& $(ConvertTo-PSLiteral $main.FullName) $Value"
     if (-not $Value) {
         Write-Host '    Opening Win11Debloat; finish there to continue setup.'
     }

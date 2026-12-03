@@ -137,7 +137,8 @@ function Add-DefenderExclusion {
         Add-Result 'setting' 'defender-exclusion' 'Already' 'already excluded'
         return
     }
-    if (Invoke-Elevated "Add-MpPreference -ExclusionPath '$root'") {
+    if (Invoke-Elevated ("Add-MpPreference -ExclusionPath " +
+            (ConvertTo-PSLiteral $root))) {
         Add-Result 'setting' 'defender-exclusion' 'Installed' $root
     } else {
         Add-Result 'setting' 'defender-exclusion' 'FAILED' `

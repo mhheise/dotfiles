@@ -67,6 +67,12 @@ function Enable-Elevation {
     return $true
 }
 
+# Quotes a value (a path, say) for use inside a PowerShell command
+# string: single quotes, with any ' inside doubled.
+function ConvertTo-PSLiteral([string]$Text) {
+    return "'" + ($Text -replace "'", "''") + "'"
+}
+
 # Runs a PowerShell command as admin. Returns $true on success. -Lenient
 # doesn't treat non-terminating errors as failure (for third-party
 # scripts).
@@ -94,9 +100,12 @@ function Invoke-Elevated([string]$Command, [switch]$Lenient) {
 # Runs an installer as admin and waits for it, even a GUI one.
 function Invoke-ElevatedInstaller([string]$Path, [string]$Arguments = '') {
     $argPart = ''
-    if ($Arguments) { $argPart = " -ArgumentList '$Arguments'" }
-    Invoke-Elevated ("`$p = Start-Process -FilePath '$Path'$argPart " +
-        "-Wait -PassThru; exit `$p.ExitCode")
+    if ($Arguments) {
+        $argPart = " -ArgumentList $(ConvertTo-PSLiteral $Arguments)"
+    }
+    Invoke-Elevated ("`$p = Start-Process -FilePath " +
+        "$(ConvertTo-PSLiteral $Path)$argPart -Wait -PassThru; " +
+        "exit `$p.ExitCode")
 }
 
 ## Registry
@@ -124,10 +133,11 @@ function Set-MachineRegValue(
         Add-Result 'setting' $Step 'Already' 'already set'
         return $false
     }
-    $cmd = "if (-not (Test-Path '$Path')) " +
-        "{ New-Item -Path '$Path' -Force | Out-Null }; " +
-        "New-ItemProperty -Path '$Path' -Name '$Name' -Value $Value " +
-        "-PropertyType DWord -Force | Out-Null"
+    $p = ConvertTo-PSLiteral $Path
+    $cmd = "if (-not (Test-Path $p)) " +
+        "{ New-Item -Path $p -Force | Out-Null }; " +
+        "New-ItemProperty -Path $p -Name $(ConvertTo-PSLiteral $Name) " +
+        "-Value $Value -PropertyType DWord -Force | Out-Null"
     if (Invoke-Elevated $cmd) {
         Add-Result 'setting' $Step 'Installed'
         return $true
