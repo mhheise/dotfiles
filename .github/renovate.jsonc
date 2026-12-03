@@ -81,6 +81,15 @@
     },
     {
       "customType": "regex",
+      "description": "fisher's owner/repo@tag plugin lines",
+      "managerFilePatterns": ["/(^|/)fish_plugins$/"],
+      "matchStrings": [
+        "(?:^|\\n)(?<depName>[\\w.-]+/[\\w.-]+)@(?<currentValue>v?\\d\\S*)"
+      ],
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
       "description": "A release file's SHA-256 under '# renovate:'",
       "managerFilePatterns": ["/(^|/)setup\\.(conf|psd1)$/"],
       "matchStrings": [

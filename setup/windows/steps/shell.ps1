@@ -152,11 +152,17 @@ function Install-Fish([string]$Value) {
     # fisher, then the plugins in ~/.config/fish/fish_plugins (chezmoi).
     # fisher goes in MSYS2's own fish folder, as Homebrew's does on the
     # Mac, so 'fisher update' never has to add itself to fish_plugins.
+    # It's pinned to a release, and replaced when the pin changes.
+    # renovate: datasource=github-tags depName=jorgebucaran/fisher
+    $fisherVersion = '4.4.8'
     $fisherFile = Join-Path $root `
         'usr\share\fish\vendor_functions.d\fisher.fish'
-    if (-not (Test-Path -LiteralPath $fisherFile)) {
-        $url = 'https://raw.githubusercontent.com/jorgebucaran/fisher/main/' +
-            'functions/fisher.fish'
+    $current = (Test-Path -LiteralPath $fisherFile) -and
+        (Select-String -LiteralPath $fisherFile -Quiet -SimpleMatch `
+            "fisher_version $fisherVersion")
+    if (-not $current) {
+        $url = 'https://raw.githubusercontent.com/jorgebucaran/fisher/' +
+            "$fisherVersion/functions/fisher.fish"
         if (Invoke-Msys2 ("curl -fsSL $url -o " +
             '/usr/share/fish/vendor_functions.d/fisher.fish')) {
             $done += 'fisher'
