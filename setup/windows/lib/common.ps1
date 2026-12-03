@@ -59,9 +59,12 @@ function Enable-Elevation {
         return $false
     }
     # --pid: otherwise cmd.exe would be the process the cache is granted to.
+    # --duration is how long it may sit unused: long enough for the longest
+    # gap between admin steps (first-run installs), and if it lapses, the
+    # next admin step just asks again. setup.ps1 ends it when it finishes.
     # Declining the UAC prompt makes this fail; the next admin step asks
     # again.
-    $code = Invoke-Quiet "gsudo cache on --pid $PID --duration 2:00:00"
+    $code = Invoke-Quiet "gsudo cache on --pid $PID --duration 0:30:00"
     if ($code -ne 0) { return $false }
     $script:GsudoCached = $true
     return $true
