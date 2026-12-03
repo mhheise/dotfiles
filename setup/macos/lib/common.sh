@@ -77,6 +77,17 @@ app_installed() {
 
 ## Files
 
+# proton_dir <folder>: prints the path of <folder> in Proton Drive. Fails
+# if Proton Drive isn't signed in or hasn't synced the folder yet.
+proton_dir() {
+    local d
+    [ -n "$1" ] || return 1
+    for d in "$HOME"/Library/CloudStorage/ProtonDrive-*; do
+        [ -d "$d/$1" ] && { printf '%s' "$d/$1"; return 0; }
+    done
+    return 1
+}
+
 # tilde <path>: the path with your home folder written as ~, for messages
 # and for files that expand ~ themselves.
 tilde() {

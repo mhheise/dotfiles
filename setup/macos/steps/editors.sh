@@ -13,7 +13,7 @@ step_dev_folders() {
     local ext="$HOME/Library/Application Support/Zed/extensions/installed"
     local code="$CODE_DIR" dev="$PROTON_DEV"
     local got="" missing="" skipped="" todo="" pd="" item rel copied=0
-    local d fdir fid
+    local fdir fid
     if [ -z "$code" ] || [ -z "$dev" ] || [ -z "$dir" ]; then
         result dev-folders FAILED \
             "set CODE_DIR, PROTON_DEV, and NORDE_DIR in setup.conf"
@@ -36,9 +36,7 @@ step_dev_folders() {
     # folders are left alone, so a git repo is never touched. Each copy goes
     # to a .partial folder first and is renamed only once it's complete, so
     # a failed copy is retried next time instead of left half done.
-    for d in "$HOME"/Library/CloudStorage/ProtonDrive-*; do
-        [ -d "$d/$dev" ] && pd="$d/$dev" && break
-    done
+    pd="$(proton_dir "$dev")"
     if [ -n "$pd" ]; then
         for item in "$pd"/*/*/; do
             [ -d "$item" ] || continue

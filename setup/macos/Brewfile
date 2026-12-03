@@ -5,7 +5,8 @@
 #    Homebrew (this file)  CLI tools, apps (casks), fonts, Mac App Store apps
 #    mise (setup.conf)     language runtimes: node, python, go, rust, java,
 #                          flutter, pnpm, bun, uv ... (per-project versions)
-#    MANUAL (setup.conf)   apps with no cask: setup opens their pages
+#    MANUAL (setup.conf)   apps with no cask: setup installs them from
+#                          Proton Drive, or opens their pages
 #
 #  LINES
 #    brew "name"           a formula (CLI tool)
@@ -137,6 +138,7 @@ if group "Core"
   brew "fzf"                    # fuzzy finder (file and git pickers)
   cask "ghostty"                # terminal emulator
   # brew "nushell"              # second shell
+  cask "rex-app"                # terminal whose sessions outlive the app
   brew "starship"               # prompt: git status, runtimes, timing
   # brew "zellij"               # tmux-style multiplexer, if splits fall short
   brew "zoxide"                 # z: jump to frequent folders

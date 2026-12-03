@@ -60,20 +60,85 @@ step_brew_bundle() {
 
 ## manual-apps
 
-# Opens the download page of each MANUAL app that isn't installed yet.
+# install_app <file>: copies the first .app in a .zip or .dmg into
+# /Applications. Fails if there's none, or an app of that name is already
+# there. The copy goes to a .partial name first, so a failed copy never
+# looks installed.
+install_app() {
+    local file="$1" tmp app dst rc=1
+    tmp="$(mktemp -d)" || return 1
+    case "$file" in
+        *.zip) ditto -x -k "$file" "$tmp/src" >/dev/null 2>&1 ;;
+        *.dmg) hdiutil attach -quiet -nobrowse -readonly -noautoopen \
+                   -mountpoint "$tmp/src" "$file" ;;
+        *)     false ;;
+    esac && for app in "$tmp"/src/*.app "$tmp"/src/*/*.app; do
+        [ -d "$app" ] || continue
+        dst="/Applications/${app##*/}"
+        [ -e "$dst" ] && break
+        if ditto "$app" "$dst.partial" && mv "$dst.partial" "$dst"; then
+            rc=0
+        else
+            rm -rf "$dst.partial"
+        fi
+        break
+    done
+    case "$file" in *.dmg) hdiutil detach -quiet "$tmp/src" ;; esac
+    rm -rf "$tmp"
+    return "$rc"
+}
+
+# Installs each MANUAL app that isn't installed yet from its .zip or .dmg
+# in Proton Drive's PROTON_APPS folder (a file whose name starts with the
+# app's, with or without its spaces). An app with no file there, or one
+# that won't install, gets its download page opened instead.
 step_manual_apps() {
-    local line name url opened=""
+    local line name url src="" file installed="" opened=""
+    if [ -n "$PROTON_APPS" ]; then
+        if ! src="$(proton_dir "$PROTON_APPS")"; then
+            # Not a failure: Proton Drive usually hasn't synced yet on a
+            # new Mac. Once the folder syncs, the next apply runs setup
+            # again.
+            result manual-apps Skipped \
+                "Proton Drive/$PROTON_APPS hasn't synced yet"
+            remind "Manual apps: once Proton Drive syncs $PROTON_APPS," \
+                "run 'chezmoi apply' (or setup.sh --only manual-apps)."
+            return 0
+        fi
+    fi
     while IFS= read -r line; do
         name="${line%%|*}"; url="${line#*|}"
         app_installed "$name" && continue
+        file=""
+        if [ -n "$src" ]; then
+            # The file may drop the name's spaces (DefaultBrowser-1.2.zip).
+            for file in "$src/$name"*.zip "$src/$name"*.dmg \
+                "$src/${name// /}"*.zip "$src/${name// /}"*.dmg ""; do
+                [ -f "$file" ] && break
+            done
+        fi
+        if [ -n "$file" ] && install_app "$file"; then
+            installed="$installed, $name"; continue
+        fi
         open "$url" 2>/dev/null
         opened="$opened, $name"
-        remind "Install $name from the page that just opened ($url)"
+        if [ -n "$file" ]; then
+            remind "$name didn't install from $(tilde "$file"); install it" \
+                "from the page that just opened ($url)"
+        else
+            remind "Install $name from the page that just opened ($url)"
+        fi
     done <<EOF
 $(list_items "$MANUAL")
 EOF
-    if [ -n "$opened" ]; then
-        result manual-apps Done "opened download pages: ${opened#, }"
+    installed="${installed#, }"; opened="${opened#, }"
+    if [ -n "$installed" ] && [ -n "$opened" ]; then
+        result manual-apps Done \
+            "installed $installed; opened download pages: $opened"
+    elif [ -n "$installed" ]; then
+        result manual-apps Done "installed $installed"
+    elif [ -n "$opened" ]; then
+        result manual-apps Done "opened download pages: $opened"
     else
         result manual-apps Already "all installed"
     fi

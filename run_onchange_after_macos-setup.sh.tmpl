@@ -17,5 +17,10 @@
 # Proton Drive: {{ base (dir .) }}/{{ base . }}
 {{- end }}
 {{- end }}
+# Installers the manual-apps step uses (Applications/<file>). Once one
+# syncs, the next apply runs setup again to install it.
+{{- range (glob (joinPath $pd "Applications" "*")) }}
+# Proton Drive: Applications/{{ base . }}
+{{- end }}
 exec /bin/bash {{ joinPath $dir "setup.sh" | quote }}
 {{- end }}
