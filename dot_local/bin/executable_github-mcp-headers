@@ -2,14 +2,20 @@
 # Prints the auth header for GitHub's MCP server, as JSON.
 #
 # Claude Code runs this each time it connects (the server's headersHelper),
-# so the token comes from the GitHub CLI's login and is never stored in
-# ~/.claude.json. Sign in once with `gh auth login`.
+# so the token is never stored in ~/.claude.json. It's a fine-grained
+# GitHub token kept in 1Password as an API Credential item named
+# claude_code_mcp, limited to what the MCP server needs, rather than the
+# GitHub CLI's broader login. Needs 1Password's CLI integration turned on
+# (Settings > Developer); 1Password may ask to unlock.
 
 # Claude Code may start without Homebrew on PATH.
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-token="$(gh auth token 2>/dev/null)" || {
-    echo "github-mcp-headers: not signed in; run gh auth login" >&2
+token="$(op item get claude_code_mcp --fields credential --reveal \
+    2>/dev/null)"
+if [ -z "$token" ]; then
+    echo "github-mcp-headers: no claude_code_mcp token from 1Password" \
+        "(is 1Password unlocked, with CLI integration on?)" >&2
     exit 1
-}
+fi
 printf '{"Authorization":"Bearer %s"}\n' "$token"

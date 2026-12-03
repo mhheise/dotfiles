@@ -94,6 +94,11 @@ signing.
 A failed step makes the script exit with an error, so the next
 `chezmoi apply` runs it again.
 
+GitHub's MCP server for Claude Code signs in with a fine-grained GitHub
+token kept in 1Password: an API Credential item named `claude_code_mcp`,
+with the token in its credential field. Turn on 1Password's CLI
+integration (Settings > Developer) so the helper can read it.
+
 ## Day to day
 
 | Task                         | Command                                      |

@@ -145,8 +145,8 @@
         'cloudflare|http|https://mcp.cloudflare.com/mcp'
         # Current library docs.
         'context7|http|https://mcp.context7.com/mcp'
-        # Repos, PRs, issues, Actions. The token comes from `gh auth
-        # token`; Claude Code runs the helper through Git Bash.
+        # Repos, PRs, issues, Actions. A fine-grained token from
+        # 1Password; Claude Code runs the helper through Git Bash.
         'github|http|https://api.githubcopilot.com/mcp|~/.local/bin/github-mcp-headers'
         # Issues, projects, and cycles in Linear.
         'linear|http|https://mcp.linear.app/mcp'
