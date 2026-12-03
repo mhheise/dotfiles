@@ -85,7 +85,7 @@ function Invoke-UpdateSection($List) {
         }
     }
 
-    if ($List.Settings.Contains('cleanup')) { Invoke-ScoopCleanup }
+    if ($List.Steps -contains 'cleanup') { Invoke-ScoopCleanup }
 }
 
 ## -DryRun
@@ -174,14 +174,11 @@ function Show-Plan($List, $Groups) {
 
     Write-Host ""
     Write-Host "[Steps]" -ForegroundColor Cyan
-    foreach ($k in $List.Settings.Keys) {
-        $v = $List.Settings[$k]
-        if ($v) { Write-Host "  $k = $v" } else { Write-Host "  $k" }
-    }
+    foreach ($k in $List.Steps) { Write-Host "  $k" }
 
     Write-Host ("`n$total Scoop apps in $(@($Groups).Count) groups, " +
         "$($List.Winget.Count) winget packages, $($List.Mise.Count) mise " +
-        "tools, and $($List.Settings.Count) steps.")
+        "tools, and $($List.Steps.Count) steps.")
     if (-not $canCheck) {
         Write-Host ('Scoop is not installed yet, so app names were not ' +
             'checked against buckets.') -ForegroundColor DarkGray

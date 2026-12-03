@@ -44,13 +44,16 @@ function Find-ProtonDev([string]$Configured, [string]$Dev) {
 
 ## dev-folders
 
-function Copy-DevFolders([string]$Value) {
+function Copy-DevFolders {
     $config = $script:SetupConfig
     $code = $config.CodeDir -replace '^~', $env:USERPROFILE
-    if (-not $code) { $code = Join-Path $env:USERPROFILE 'Developer' }
     $repo = $config.NordeRepo
     $dev = $config.ProtonDev
-    if (-not $dev) { $dev = 'Developer' }
+    if (-not $code -or -not $dev) {
+        Add-Result 'step' 'dev-folders' 'FAILED' `
+            'set CodeDir and ProtonDev in setup.psd1'
+        return
+    }
     $ext = Join-Path $env:LOCALAPPDATA 'Zed\extensions\installed'
     $got = @(); $missing = @(); $skipped = ''; $todo = @()
 
@@ -134,14 +137,14 @@ function Copy-DevFolders([string]$Value) {
     }
     $detail = $got -join ', '
     if ($missing) {
-        Add-Result 'setting' 'dev-folders' 'FAILED' `
+        Add-Result 'step' 'dev-folders' 'FAILED' `
             (($detail, "missing: $($missing -join ', ')" |
                 Where-Object { $_ }) -join '; ')
     } elseif ($skipped) {
-        Add-Result 'setting' 'dev-folders' 'Skipped' `
+        Add-Result 'step' 'dev-folders' 'Skipped' `
             (($detail, $skipped | Where-Object { $_ }) -join '; ')
     } else {
-        Add-Result 'setting' 'dev-folders' 'Installed' "$detail ready"
+        Add-Result 'step' 'dev-folders' 'Installed' "$detail ready"
     }
 }
 
@@ -152,14 +155,15 @@ function Copy-DevFolders([string]$Value) {
 # missing or different, and registered in HKCU so apps can find it. The
 # font folder is flat, so of two files with the same name in different
 # subfolders, only the first is installed.
-function Install-UserFonts([string]$Value) {
+function Install-UserFonts {
     $config = $script:SetupConfig
     $dir = $config.FontsDir -replace '^~', $env:USERPROFILE
     if (-not $dir) {
-        $dir = Join-Path $env:USERPROFILE 'Developer\fonts'
+        Add-Result 'step' 'fonts' 'FAILED' 'set FontsDir in setup.psd1'
+        return
     }
     if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
-        Add-Result 'setting' 'fonts' 'Skipped' "no $dir folder"
+        Add-Result 'step' 'fonts' 'Skipped' "no $dir folder"
         return
     }
     $lib = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
@@ -203,12 +207,12 @@ function Install-UserFonts([string]$Value) {
     }
 
     if (-not $fonts) {
-        Add-Result 'setting' 'fonts' 'Skipped' "no font files in $dir"
+        Add-Result 'step' 'fonts' 'Skipped' "no font files in $dir"
     } elseif ($added -eq 0) {
-        Add-Result 'setting' 'fonts' 'Already' `
+        Add-Result 'step' 'fonts' 'Already' `
             "$($fonts.Count) fonts already installed"
     } else {
-        Add-Result 'setting' 'fonts' 'Installed' `
+        Add-Result 'step' 'fonts' 'Installed' `
             "installed $added of $($fonts.Count) fonts"
         $script:Reminders.Add('Fonts: restart apps that were open to see ' +
             'the new fonts.')

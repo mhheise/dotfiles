@@ -15,8 +15,8 @@ function Get-OpKeys {
     @(& $sshAdd -L 2>$null | Where-Object { $_ -like 'ssh-*' })
 }
 
-# The ssh-1password setting.
-function Set-Ssh1Password([string]$Value) {
+# The ssh-1password step.
+function Set-Ssh1Password {
     $done = @()
 
     # 1Password's agent answers on the pipe Windows' own ssh-agent service
@@ -28,7 +28,7 @@ function Set-Ssh1Password([string]$Value) {
         $cmd = 'Stop-Service -Name ssh-agent -Force; ' +
             'Set-Service -Name ssh-agent -StartupType Disabled'
         if (-not (Invoke-Elevated $cmd)) {
-            Add-Result 'setting' 'ssh-1password' 'FAILED' `
+            Add-Result 'step' 'ssh-1password' 'FAILED' `
                 "couldn't turn off Windows' ssh-agent service"
             return
         }
@@ -39,7 +39,7 @@ function Set-Ssh1Password([string]$Value) {
     if (-not $keys) {
         $status = 'Skipped'
         if ($done) { $status = 'Installed' }
-        Add-Result 'setting' 'ssh-1password' $status `
+        Add-Result 'step' 'ssh-1password' $status `
             "1Password isn't offering keys yet"
         $script:Reminders.Add('Open 1Password, sign in, then Settings > ' +
             "Developer: turn on 'Use the SSH agent' and 'Integrate with " +
@@ -64,10 +64,10 @@ function Set-Ssh1Password([string]$Value) {
 
     $detail = "$($keys.Count) key(s) from 1Password"
     if ($done) {
-        Add-Result 'setting' 'ssh-1password' 'Installed' `
+        Add-Result 'step' 'ssh-1password' 'Installed' `
             "$detail; $($done -join ', ')"
     } else {
-        Add-Result 'setting' 'ssh-1password' 'Already' $detail
+        Add-Result 'step' 'ssh-1password' 'Already' $detail
     }
 
     if (Get-Command gh -ErrorAction SilentlyContinue) {
@@ -92,10 +92,10 @@ function Set-GitDefault([string]$File, [string]$Key, [string]$Value) {
     return $true
 }
 
-# The git setting.
-function Set-GitConfig([string]$Value) {
+# The git step.
+function Set-GitConfig {
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-        Add-Result 'setting' 'git' 'FAILED' 'git is not installed'
+        Add-Result 'step' 'git' 'FAILED' 'git is not installed'
         return
     }
     $dir = Join-Path $env:USERPROFILE '.config\git'
@@ -141,7 +141,7 @@ function Set-GitConfig([string]$Value) {
         'core.sshCommand'   = 'C:/Windows/System32/OpenSSH/ssh.exe'
     }
     # Real symlinks in checkouts work without admin once Developer Mode is on.
-    if ($Settings.Contains('developer-mode')) {
+    if (@($script:SetupConfig.Steps) -contains 'developer-mode') {
         $windowsKeys['core.symlinks'] = 'true'
     }
     foreach ($k in $windowsKeys.Keys) {
@@ -245,9 +245,9 @@ function Set-GitConfig([string]$Value) {
     }
 
     if ($changed) {
-        Add-Result 'setting' 'git' 'Installed' `
+        Add-Result 'step' 'git' 'Installed' `
             "$($changed -join ', '); $signing"
     } else {
-        Add-Result 'setting' 'git' 'Already' "already configured; $signing"
+        Add-Result 'step' 'git' 'Already' "already configured; $signing"
     }
 }

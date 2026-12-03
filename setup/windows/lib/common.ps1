@@ -133,7 +133,7 @@ function Set-MachineRegValue(
     $current = (Get-ItemProperty -Path $Path -Name $Name `
         -ErrorAction SilentlyContinue).$Name
     if ($current -eq $Value) {
-        Add-Result 'setting' $Step 'Already' 'already set'
+        Add-Result 'step' $Step 'Already' 'already set'
         return $false
     }
     $p = ConvertTo-PSLiteral $Path
@@ -142,10 +142,10 @@ function Set-MachineRegValue(
         "New-ItemProperty -Path $p -Name $(ConvertTo-PSLiteral $Name) " +
         "-Value $Value -PropertyType DWord -Force | Out-Null"
     if (Invoke-Elevated $cmd) {
-        Add-Result 'setting' $Step 'Installed'
+        Add-Result 'step' $Step 'Installed'
         return $true
     }
-    Add-Result 'setting' $Step 'FAILED' "could not set $Path\$Name"
+    Add-Result 'step' $Step 'FAILED' "could not set $Path\$Name"
     return $false
 }
 

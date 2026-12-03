@@ -24,14 +24,14 @@ function Invoke-Msys2([string]$Command) {
 ## mise
 
 # The mise step: 'mise use -g' for each tool in Mise (setup.psd1).
-function Install-MiseTools([string]$Value) {
+function Install-MiseTools {
     if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
-        Add-Result 'setting' 'mise' 'FAILED' 'needs main/mise'
+        Add-Result 'step' 'mise' 'FAILED' 'needs main/mise'
         return
     }
-    $tools = @($Value -split '\s+' | Where-Object { $_ })
+    $tools = @($script:SetupConfig.Mise | Where-Object { $_ })
     if (-not $tools) {
-        Add-Result 'setting' 'mise' 'FAILED' 'no tools in Mise (setup.psd1)'
+        Add-Result 'step' 'mise' 'FAILED' 'no tools in Mise (setup.psd1)'
         return
     }
     $done = @()
@@ -55,7 +55,7 @@ function Install-MiseTools([string]$Value) {
         Remove-Item Env:MISE_YES -ErrorAction SilentlyContinue
     }
     if (-not $ok) {
-        Add-Result 'setting' 'mise' 'FAILED' `
+        Add-Result 'step' 'mise' 'FAILED' `
             "mise use -g exited $LASTEXITCODE; see log"
         return
     }
@@ -63,20 +63,20 @@ function Install-MiseTools([string]$Value) {
     if ($after -ne $before) { $done += "$($tools.Count) tools" }
 
     if ($done) {
-        Add-Result 'setting' 'mise' 'Installed' ($done -join '; ')
+        Add-Result 'step' 'mise' 'Installed' ($done -join '; ')
     } else {
-        Add-Result 'setting' 'mise' 'Already' 'tools already installed'
+        Add-Result 'step' 'mise' 'Already' 'tools already installed'
     }
 }
 
 ## fish
 
-# The fish setting. fish has no native Windows build, so it runs on MSYS2
+# The fish step. fish has no native Windows build, so it runs on MSYS2
 # (the official, signed msys/fish package). Scoop installs MSYS2; pacman
 # then owns what's inside it.
-function Install-Fish([string]$Value) {
+function Install-Fish {
     if (-not (Test-ScoopApp 'main/msys2')) {
-        Add-Result 'setting' 'fish' 'FAILED' 'needs main/msys2'
+        Add-Result 'step' 'fish' 'FAILED' 'needs main/msys2'
         return
     }
     # ...\apps\msys2\current, a path that stays the same across updates.
@@ -117,7 +117,7 @@ function Install-Fish([string]$Value) {
         Invoke-Msys2 ("pacman -S --needed --noconfirm fish " +
             "$ucrt-starship $ucrt-zoxide $ucrt-fzf") | Out-Null
         if (-not (Test-Path -LiteralPath $fish)) {
-            Add-Result 'setting' 'fish' 'FAILED' `
+            Add-Result 'step' 'fish' 'FAILED' `
                 'pacman did not install fish; see log'
             return
         }
@@ -143,7 +143,7 @@ function Install-Fish([string]$Value) {
         if (Invoke-Msys2 $cmd) {
             $done += ($missing -replace "^$ucrt-", '') -join ', '
         } else {
-            Add-Result 'setting' 'fish' 'FAILED' `
+            Add-Result 'step' 'fish' 'FAILED' `
                 "pacman couldn't install: $($missing -join ' ')"
             return
         }
@@ -241,9 +241,9 @@ function Install-Fish([string]$Value) {
     }
 
     if ($done) {
-        Add-Result 'setting' 'fish' 'Installed' `
+        Add-Result 'step' 'fish' 'Installed' `
             (($done -join ', ') + $pluginNote)
     } else {
-        Add-Result 'setting' 'fish' 'Already' "already set up$pluginNote"
+        Add-Result 'step' 'fish' 'Already' "already set up$pluginNote"
     }
 }

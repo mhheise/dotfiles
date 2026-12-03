@@ -130,7 +130,7 @@ function Get-RequiredBuckets($List, $Groups) {
     $set
 }
 
-# The defender-exclusion setting: runs before the bulk installs, so they
+# The defender-exclusion step: runs before the bulk installs, so they
 # benefit from it.
 function Add-DefenderExclusion {
     Write-Step 'Defender exclusion for the Scoop folder'
@@ -142,14 +142,14 @@ function Add-DefenderExclusion {
         $existing = @()
     }
     if ($existing -contains $root) {
-        Add-Result 'setting' 'defender-exclusion' 'Already' 'already excluded'
+        Add-Result 'step' 'defender-exclusion' 'Already' 'already excluded'
         return
     }
     if (Invoke-Elevated ("Add-MpPreference -ExclusionPath " +
             (ConvertTo-PSLiteral $root))) {
-        Add-Result 'setting' 'defender-exclusion' 'Installed' $root
+        Add-Result 'step' 'defender-exclusion' 'Installed' $root
     } else {
-        Add-Result 'setting' 'defender-exclusion' 'FAILED' `
+        Add-Result 'step' 'defender-exclusion' 'FAILED' `
             'Add-MpPreference failed (Tamper Protection or a policy?)'
     }
 }
@@ -163,7 +163,7 @@ function Invoke-ScoopSection($List, $Groups) {
     Install-ScoopApp 'main/7zip'
     Install-ScoopApp 'main/git'
 
-    if ($List.Settings.Contains('defender-exclusion')) {
+    if ($List.Steps -contains 'defender-exclusion') {
         Add-DefenderExclusion
     }
 
@@ -190,12 +190,12 @@ function Invoke-ScoopSection($List, $Groups) {
 
 ## Cleanup
 
-# The cleanup setting: old app versions and the download cache.
+# The cleanup step: old app versions and the download cache.
 function Invoke-ScoopCleanup {
     if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) { return }
     Write-Step 'Cleanup'
     scoop cleanup --all --cache
     scoop cache rm --all
-    Add-Result 'setting' 'cleanup' 'Installed' `
+    Add-Result 'step' 'cleanup' 'Installed' `
         'old versions and download cache removed'
 }

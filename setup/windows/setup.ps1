@@ -62,8 +62,9 @@ param(
     [ValidateRange(1, 10)][int]$Retries = 3
 )
 
-# Settings this file runs itself; the rest are in lib/settings.ps1.
-$SetupSteps = @('defender-exclusion', 'cleanup')
+# Steps that run with the Scoop step (before and after installs), not
+# with the rest in lib/steps.ps1.
+$ScoopSteps = @('defender-exclusion', 'cleanup')
 
 $Results = [System.Collections.Generic.List[object]]::new()
 $script:GsudoCached   = $false
@@ -75,7 +76,7 @@ $script:Reminders     = [System.Collections.Generic.List[string]]::new()
 # A new steps/ file needs a line here too.
 . (Join-Path $PSScriptRoot 'lib/common.ps1')
 . (Join-Path $PSScriptRoot 'lib/package-list.ps1')
-. (Join-Path $PSScriptRoot 'lib/settings.ps1')
+. (Join-Path $PSScriptRoot 'lib/steps.ps1')
 . (Join-Path $PSScriptRoot 'lib/modes.ps1')
 . (Join-Path $PSScriptRoot 'steps/scoop.ps1')
 . (Join-Path $PSScriptRoot 'steps/winget.ps1')
@@ -175,8 +176,8 @@ try {
         Invoke-ScoopSection $list $groups
         Invoke-WingetSection $list
         Invoke-ManualSection $list
-        Invoke-PostInstallSection $list
-        if ($list.Settings.Contains('cleanup')) { Invoke-ScoopCleanup }
+        Invoke-Steps $list
+        if ($list.Steps -contains 'cleanup') { Invoke-ScoopCleanup }
     }
 }
 catch {
@@ -187,8 +188,10 @@ finally {
     # End the gsudo credential cache.
     if ($script:GsudoCached) { Invoke-Quiet 'gsudo -k' | Out-Null }
 
+    # The npcap step reports its own result when it's listed.
     $npcap = 'HKLM:\SYSTEM\CurrentControlSet\Services\npcap'
-    if ((Test-ScoopApp 'extras/wireshark') -and -not (Test-Path $npcap)) {
+    if ($list -and $list.Steps -notcontains 'npcap' -and
+        (Test-ScoopApp 'extras/wireshark') -and -not (Test-Path $npcap)) {
         $script:Reminders.Add('Wireshark needs Npcap for live capture: ' +
             'add "npcap" to Steps in setup.psd1 and run setup.ps1 again.')
     }

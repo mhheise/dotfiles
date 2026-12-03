@@ -80,9 +80,9 @@ function Add-McpServer([string]$Name, [string]$Kind, [string]$Target,
     if ($code -eq 0) { return 0 } else { return 1 }
 }
 
-function Register-McpServers([string]$Value) {
+function Register-McpServers {
     if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
-        Add-Result 'setting' 'mcp-servers' 'Skipped' `
+        Add-Result 'step' 'mcp-servers' 'Skipped' `
             "Claude Code isn't installed"
         return
     }
@@ -160,26 +160,26 @@ function Register-McpServers([string]$Value) {
 
     $wait = if ($waiting) { " (waiting: $($waiting -join ' '))" } else { '' }
     if ($failed) {
-        Add-Result 'setting' 'mcp-servers' 'FAILED' `
+        Add-Result 'step' 'mcp-servers' 'FAILED' `
             "couldn't add: $($failed -join ' ')"
     } elseif ($added -or $updated) {
         $parts = @()
         if ($added) { $parts += "added: $($added -join ' ')" }
         if ($updated) { $parts += "updated: $($updated -join ' ')" }
-        Add-Result 'setting' 'mcp-servers' 'Installed' `
+        Add-Result 'step' 'mcp-servers' 'Installed' `
             "$($parts -join '; ')$wait"
     } elseif ($waiting) {
-        Add-Result 'setting' 'mcp-servers' 'Skipped' "all registered$wait"
+        Add-Result 'step' 'mcp-servers' 'Skipped' "all registered$wait"
     } else {
-        Add-Result 'setting' 'mcp-servers' 'Already' 'all registered'
+        Add-Result 'step' 'mcp-servers' 'Already' 'all registered'
     }
 }
 
 ## claude-plugins
 
-function Install-ClaudePlugins([string]$Value) {
+function Install-ClaudePlugins {
     if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
-        Add-Result 'setting' 'claude-plugins' 'Skipped' `
+        Add-Result 'step' 'claude-plugins' 'Skipped' `
             "Claude Code isn't installed"
         return
     }
@@ -232,13 +232,13 @@ function Install-ClaudePlugins([string]$Value) {
         if ($added) { $parts += "installed: $($added -join ' ')" }
         if ($updated) { $parts += "updated: $($updated -join ' ')" }
         $parts += "not installed: $($failed -join ' ')"
-        Add-Result 'setting' 'claude-plugins' 'Skipped' ($parts -join '; ')
+        Add-Result 'step' 'claude-plugins' 'Skipped' ($parts -join '; ')
     } elseif ($added -or $updated) {
         $parts = @()
         if ($added) { $parts += "installed: $($added -join ' ')" }
         if ($updated) { $parts += "updated: $($updated -join ' ')" }
-        Add-Result 'setting' 'claude-plugins' 'Installed' ($parts -join '; ')
+        Add-Result 'step' 'claude-plugins' 'Installed' ($parts -join '; ')
     } else {
-        Add-Result 'setting' 'claude-plugins' 'Already' 'all installed'
+        Add-Result 'step' 'claude-plugins' 'Already' 'all installed'
     }
 }
