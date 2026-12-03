@@ -14,15 +14,37 @@ function Test-WingetPackage([string]$Id, [string]$Source) {
     return ($LASTEXITCODE -eq 0)
 }
 
+# The IDs of every installed package winget knows, from one 'winget
+# export' (a 'winget list' per package takes seconds each). $null if the
+# export fails; then each package is checked on its own.
+function Get-WingetInstalledIds {
+    $file = Join-Path ([IO.Path]::GetTempPath()) "winget-$PID.json"
+    try {
+        # It exits non-zero when some apps can't be exported, but the
+        # file still lists the rest.
+        winget export --output $file --accept-source-agreements `
+            --disable-interactivity *> $null
+        $data = Get-Content -LiteralPath $file -Raw -ErrorAction Stop |
+            ConvertFrom-Json -ErrorAction Stop
+        $ids = [Collections.Generic.HashSet[string]]::new(
+            [StringComparer]::OrdinalIgnoreCase)
+        foreach ($src in @($data.Sources)) {
+            foreach ($pkg in @($src.Packages)) {
+                $null = $ids.Add($pkg.PackageIdentifier)
+            }
+        }
+        return ,$ids
+    } catch {
+        return $null
+    } finally {
+        Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue
+    }
+}
+
 # Installs one package, retrying up to -Retries times.
 function Install-WingetPackage([hashtable]$Pkg) {
     $id     = $Pkg.Id
     $source = $Pkg.Source
-
-    if (Test-WingetPackage $id $source) {
-        Add-Result 'winget' $id 'Already' 'already installed'
-        return
-    }
 
     $wgArgs = @(
         'install', '--id', $id, '--exact', '--source', $source, '--silent',
@@ -71,8 +93,25 @@ function Invoke-WingetSection($List) {
         }
         return
     }
-    winget source update --disable-interactivity *> $null
-    foreach ($p in $List.Winget) { Install-WingetPackage $p }
+    $installed = Get-WingetInstalledIds
+    $missing = @()
+    foreach ($p in $List.Winget) {
+        $have = if ($null -ne $installed) {
+            $installed.Contains($p.Id)
+        } else {
+            Test-WingetPackage $p.Id $p.Source
+        }
+        if ($have) {
+            Add-Result 'winget' $p.Id 'Already' 'already installed'
+        } else {
+            $missing += $p
+        }
+    }
+    # Fresh package lists are only needed to install something.
+    if ($missing) {
+        winget source update --disable-interactivity *> $null
+    }
+    foreach ($p in $missing) { Install-WingetPackage $p }
 }
 
 ## Manual downloads

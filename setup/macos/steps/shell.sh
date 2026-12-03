@@ -7,6 +7,7 @@
 
 step_fish() {
     local fish plugins="" plugin_file="$HOME/.config/fish/fish_plugins"
+    local marker="$STATE_DIR/fish_plugins.sha256" sum
     fish="$(command -v fish)"
     if [ -z "$fish" ]; then
         result fish FAILED "fish isn't installed (brew-bundle step)"; return 1
@@ -14,10 +15,18 @@ step_fish() {
     if ! grep -qx "$fish" /etc/shells; then
         need_sudo && printf '%s\n' "$fish" | sudo tee -a /etc/shells >/dev/null
     fi
-    # Plugins are listed in fish_plugins (managed by chezmoi).
+    # Plugins are listed in fish_plugins (managed by chezmoi). fisher
+    # downloads them all again on every update, so it runs only when the
+    # list has changed since the last time it worked; --update updates
+    # them regardless.
     if have_fisher && [ -f "$plugin_file" ]; then
-        "$fish" -c 'fisher update' >/dev/null 2>&1 \
-            && plugins="; $(grep -cv '^#' "$plugin_file") fish plugins"
+        sum="$(shasum -a 256 "$plugin_file" | cut -d' ' -f1)"
+        if [ "$(cat "$marker" 2>/dev/null)" = "$sum" ]; then
+            plugins="; fish plugins up to date"
+        elif "$fish" -c 'fisher update' >/dev/null 2>&1; then
+            mkdir -p "$STATE_DIR"; printf '%s\n' "$sum" >"$marker"
+            plugins="; $(grep -cv '^#' "$plugin_file") fish plugins updated"
+        fi
     fi
     # Atuin syncs history only once you're logged in (its session file).
     if have atuin && [ ! -f "$HOME/.local/share/atuin/session" ]; then

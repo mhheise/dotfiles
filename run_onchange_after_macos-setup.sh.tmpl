@@ -9,6 +9,9 @@
 # {{ trimPrefix (print $dir "/") . }}: {{ include . | sha256sum }}
 {{- end }}
 {{- end }}
+# The fish plugin list too: setup's fish step installs them when it
+# changes.
+# fish_plugins: {{ include "dot_config/fish/fish_plugins" | sha256sum }}
 # Proton Drive folders the dev-folders step copies (Developer/<group>/
 # <item>). Once they sync, the next apply runs setup again to copy them.
 {{- $pd := joinPath .chezmoi.homeDir "Library/CloudStorage/ProtonDrive-*" }}

@@ -87,11 +87,17 @@ step_mise() {
         result mise FAILED "mise isn't installed (brew-bundle step)"
         return 1
     fi
-    for t in $(list_items "$MISE_TOOLS" | tr '\n' ' '); do
-        # 'mise use -g' installs if needed and records the tool in
-        # ~/.config/mise/config.toml.
-        retry 2 mise use -g --quiet "$t" || failed="$failed $t"
-    done
+    # 'mise use -g' installs what's missing, in parallel, and records the
+    # tools in ~/.config/mise/config.toml. If the one call fails, each
+    # tool is tried on its own so the summary can name the ones that
+    # failed.
+    # shellcheck disable=SC2046  # one argument per tool
+    if ! mise use -g --quiet $(list_items "$MISE_TOOLS") >/dev/null 2>&1
+    then
+        for t in $(list_items "$MISE_TOOLS" | tr '\n' ' '); do
+            retry 2 mise use -g --quiet "$t" || failed="$failed $t"
+        done
+    fi
     for t in $MISE_IDIOMATIC; do
         mise settings add idiomatic_version_file_enable_tools "$t" \
             >/dev/null 2>&1

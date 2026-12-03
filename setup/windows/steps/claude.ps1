@@ -88,13 +88,16 @@ function Register-McpServers([string]$Value) {
     }
     $added = @(); $updated = @(); $failed = @(); $waiting = @()
     $signin = @()
-    # What's registered, to spot npx servers on an older pinned version.
-    $registered = $null
+    # What's registered, read from ~\.claude.json as the Mac does, so
+    # checking a server doesn't start Claude Code. If the file can't be
+    # read, 'claude mcp get' answers instead.
+    $registered = $null; $readJson = $false
     $json = Join-Path $env:USERPROFILE '.claude.json'
-    if (Test-Path -LiteralPath $json) {
-        $registered = (Get-Content -LiteralPath $json -Raw |
-            ConvertFrom-Json).mcpServers
-    }
+    try {
+        $registered = (Get-Content -LiteralPath $json -Raw -ErrorAction Stop |
+            ConvertFrom-Json -ErrorAction Stop).mcpServers
+        $readJson = $true
+    } catch {}
     foreach ($line in @($script:SetupConfig.McpServers)) {
         $parts = "$line" -split '\|', 4
         if ($parts.Count -lt 3) { continue }
@@ -103,7 +106,13 @@ function Register-McpServers([string]$Value) {
         # Already registered: leave it (and any changes you made) alone,
         # unless it runs an older pin of the same package; then it's
         # registered again with the version setup.psd1 pins now.
-        if ((Invoke-Claude @('mcp', 'get', $name)) -eq 0) {
+        $isRegistered = if ($readJson) {
+            $null -ne $registered -and
+                $null -ne $registered.PSObject.Properties[$name]
+        } else {
+            (Invoke-Claude @('mcp', 'get', $name)) -eq 0
+        }
+        if ($isRegistered) {
             $pin = @(Split-CommandLine $target |
                 Where-Object { $_ -match '^.+@\d' }) | Select-Object -First 1
             if (-not $pin -or -not $registered) { continue }

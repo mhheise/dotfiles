@@ -168,13 +168,25 @@ function Install-Fish([string]$Value) {
             $done += 'fisher'
         }
     }
+    # fisher downloads every plugin again on each update, so it runs only
+    # when the list has changed since the last time it worked; -Update
+    # updates them regardless.
     $plugins = Join-Path $env:USERPROFILE '.config\fish\fish_plugins'
+    $marker = Join-Path $StateDir 'fish_plugins.sha256'
     if ((Test-Path -LiteralPath $fisherFile) -and
         (Test-Path -LiteralPath $plugins)) {
-        if (Invoke-Msys2 "fish -c 'fisher update' >/dev/null") {
+        $sum = (Get-FileHash -LiteralPath $plugins -Algorithm SHA256).Hash
+        $last = if (Test-Path -LiteralPath $marker) {
+            (Get-Content -LiteralPath $marker -Raw).Trim()
+        } else { '' }
+        if ($sum -eq $last) {
+            $pluginNote = '; fish plugins up to date'
+        } elseif (Invoke-Msys2 "fish -c 'fisher update' >/dev/null") {
+            $null = New-Item -ItemType Directory -Force -Path $StateDir
+            Set-Content -LiteralPath $marker -Value $sum
             $count = @(Get-Content -LiteralPath $plugins |
                 Where-Object { $_ -and $_ -notmatch '^#' }).Count
-            $pluginNote = "; $count fish plugins up to date"
+            $pluginNote = "; $count fish plugins updated"
         }
     }
 
