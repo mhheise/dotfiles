@@ -161,12 +161,8 @@
     #  starts with the name, setup opens the URL and lists it in the
     #  summary.
     Manual = @{
-        # Issue tracking.
-        'Linear'     = 'https://linear.app/download'
         # Cleanup, app removal, disk use, system status (paid).
         'Mole'       = 'https://mole.fit/windows'
         # 'NVIDIA app' = 'https://www.nvidia.com/en-us/software/nvidia-app/'
-        # Syncs notes and documents with the reMarkable tablet.
-        'reMarkable' = 'https://my.remarkable.com/device/desktop'
     }
 }

@@ -383,6 +383,7 @@ Kopia.KopiaUI
 
 # Other
 # Docker.DockerDesktop          # alt to Rancher Desktop
+LinearOrbit.Linear            # issue tracking (updates itself)
 # OBS Studio's full install registers its virtual camera.
 # OBSProject.OBSStudio
 # Oracle.VirtualBox             # VMs; or Windows Sandbox, Hyper-V (Pro)

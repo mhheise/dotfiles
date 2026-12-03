@@ -37,7 +37,7 @@
   "Cloud"      => true,    # AWS, Fly.io, Cloudflare
   "Containers" => true,    # OrbStack, Docker tools
   "Core"       => true,    # what every Mac needs
-  "Creative"   => true,    # Final Cut, Logic...
+  "Creative"   => true,    # Acorn, Final Cut, Logic...
   "Dev"        => true,    # dev tools, API clients, docs
   "Fonts"      => true,    # editor, UI, and terminal fonts
   "iOS"        => true,    # Xcode and iOS tooling
@@ -218,7 +218,8 @@ if group "Core"
   # Dev testing and Claude in Chrome. Google ships no fixed checksum.
   cask "google-chrome", args: { "require-sha": false }
   # cask "google-chrome@canary" # only while Claude shares your Chrome
-  # Crest, the main browser, has no cask: MANUAL in setup.conf.
+  # Main browser. Early access; security not independently audited.
+  cask "crest-browser"
 
   # Proton
   # 2FA codes, synced with Proton
@@ -248,6 +249,7 @@ end
 ## Creative
 
 if group "Creative"
+  cask "acorn"                  # image editor
   mas "Compressor", id: 424390742
   mas "Final Cut Pro", id: 424389933
   mas "Logic Pro", id: 634148309
@@ -405,8 +407,6 @@ if group "Notes"
   cask "affine"                 # docs, whiteboards, databases
   mas "Bear", id: 1091189122    # Markdown notes, synced with iCloud
   # Lettera: Markdown editor from Bear's makers, in beta (MANUAL)
-  # reMarkable tablet notebooks, synced to the Mac
-  mas "reMarkable desktop", id: 1276493162
   cask "sidenotes"              # quick notes in a side panel
 
   # Planning
@@ -484,6 +484,10 @@ if group "Utilities"
   # System tweaks (both MANUAL: sold directly, not in the App Store)
   # Shortcutie: 70+ Shortcuts actions, e.g. set the default browser
   # Supercharge: Finder, window, Dock, and keyboard tweaks
+
+  # Licenses
+  # Keeps license keys and license files for all your apps
+  mas "License Store", id: 6472541029
 
   # Text and clipboard
   cask "popclip"                # actions when you select text
