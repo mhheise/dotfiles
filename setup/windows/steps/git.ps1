@@ -99,7 +99,7 @@ function Set-GitConfig {
         return
     }
     $dir = Join-Path $env:USERPROFILE '.config\git'
-    $inc = Join-Path $dir 'windows.gitconfig'
+    $inc = Join-Path $dir 'local.gitconfig'
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     # With no ~/.gitconfig, git config --global writes to the shared
     # ~/.config/git/config instead, which the next chezmoi apply would undo.
@@ -122,47 +122,30 @@ function Set-GitConfig {
         }
     }
 
-    # Mac-only and Windows-only settings live in their own files, so a
-    # ~/.gitconfig shared between them never points at the other's paths.
-    # Git skips an include whose file is missing.
+    # chezmoi installs the shared ~/.config/git/config and
+    # windows.gitconfig (pager, credential helper, ssh, and signing
+    # program). This step adds what depends on the machine, in
+    # local.gitconfig.
+
+    # Setup used to add an include for windows.gitconfig to ~/.gitconfig.
+    # The shared config includes it now, before ~/.gitconfig, so your own
+    # settings there win.
     $includes = @(git config --global --get-all include.path 2>$null)
-    if (-not ($includes -match 'windows\.gitconfig')) {
-        git config --global --add include.path `
-            '~/.config/git/windows.gitconfig'
+    if ($includes -match 'windows\.gitconfig') {
+        git config --global --unset-all include.path 'windows\.gitconfig'
         $changed += 'include'
     }
 
-    $windowsKeys = [ordered]@{
-        # Scoop's portable Git bundles Git Credential Manager but doesn't
-        # turn it on.
-        'credential.helper' = 'manager'
-        'core.longpaths'    = 'true'
-        # Windows' OpenSSH, which reaches 1Password's agent.
-        'core.sshCommand'   = 'C:/Windows/System32/OpenSSH/ssh.exe'
-    }
     # Real symlinks in checkouts work without admin once Developer Mode is on.
     if (@($script:SetupConfig.Steps) -contains 'developer-mode') {
-        $windowsKeys['core.symlinks'] = 'true'
-    }
-    foreach ($k in $windowsKeys.Keys) {
-        if (Set-GitDefault $inc $k $windowsKeys[$k]) { $changed += $k }
-    }
-    git config --get core.pager *> $null
-    if ($LASTEXITCODE -ne 0 -and
-        (Get-Command delta -ErrorAction SilentlyContinue)) {
-        git config --file $inc core.pager delta
-        git config --file $inc interactive.diffFilter 'delta --color-only'
-        git config --file $inc delta.navigate true
-        $changed += 'delta'
-    }
-    # delta's syntax colors use bat's Norde theme (installed by chezmoi).
-    if (Set-GitDefault $inc 'delta.syntax-theme' 'Norde') {
-        $changed += 'delta.syntax-theme'
+        if (Set-GitDefault $inc 'core.symlinks' 'true') {
+            $changed += 'core.symlinks'
+        }
     }
 
-    # Settings in ~/.gitconfig override the shared file. Point out old
-    # ones that the shared config or windows.gitconfig handle now. The
-    # Mac checks the same list.
+    # Settings in ~/.gitconfig override the shared files. Point out old
+    # ones that chezmoi's files or local.gitconfig handle now. The Mac
+    # checks the same list.
     $stale = @()
     foreach ($k in 'commit.gpgsign', 'core.editor', 'core.pager',
         'core.sshCommand', 'credential.helper', 'delta.navigate',
@@ -175,8 +158,8 @@ function Set-GitConfig {
     if ($stale) {
         $script:Reminders.Add('~/.gitconfig still sets: ' +
             "$($stale -join ', ')." +
-            ' The shared ~/.config/git/config and windows.gitconfig handle' +
-            ' these now; delete those lines from ~/.gitconfig.')
+            ' The files in ~/.config/git handle these now; delete those' +
+            ' lines from ~/.gitconfig.')
     }
 
     # Commit signing with an SSH key stored in 1Password.
@@ -208,8 +191,6 @@ function Set-GitConfig {
         $key = (($key -split ' ') | Select-Object -First 2) -join ' '
         $signKeys = [ordered]@{
             'user.signingkey' = $key
-            'gpg.format'      = 'ssh'
-            'gpg.ssh.program' = ($opSign -replace '\\', '/')
             'commit.gpgsign'  = 'true'
             'tag.gpgsign'     = 'true'
         }

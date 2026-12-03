@@ -54,7 +54,7 @@ op_keys() {
 }
 
 step_git() {
-    local inc="$HOME/.config/git/macos.gitconfig" signers
+    local inc="$HOME/.config/git/local.gitconfig" signers
     local name email key keys n changed="" k stale=""
     signers="$HOME/.config/git/allowed_signers"
     mkdir -p "$HOME/.config/git"
@@ -78,24 +78,13 @@ step_git() {
     [ -z "$email" ] && remind "Set your git email:" \
         "git config --global user.email you@example.com"
 
-    # Shared settings, aliases, and colors live in ~/.config/git/config
-    # (chezmoi, same on Windows). Mac-only settings (editor, pager, delta,
-    # and commit signing) go in macos.gitconfig, each only if you haven't
-    # set it yourself.
-    git config --get core.editor >/dev/null \
-        || git config --file "$inc" core.editor hx
-    if have delta && ! git config --get core.pager >/dev/null; then
-        git config --file "$inc" core.pager delta
-        git config --file "$inc" interactive.diffFilter "delta --color-only"
-        git config --file "$inc" delta.navigate true
-    fi
-    # delta's syntax colors use bat's Norde theme (installed by chezmoi).
-    git config --get delta.syntax-theme >/dev/null \
-        || git config --file "$inc" delta.syntax-theme Norde
+    # chezmoi installs the shared ~/.config/git/config and macos.gitconfig
+    # (editor, pager, and signing program). This step adds what depends on
+    # the machine: the signing key, in local.gitconfig.
 
-    # Settings in ~/.gitconfig override the shared file. Point out old ones
-    # that the shared config or macos.gitconfig handle now. Windows checks
-    # the same list.
+    # Settings in ~/.gitconfig override the shared files. Point out old
+    # ones that chezmoi's files or local.gitconfig handle now. Windows
+    # checks the same list.
     for k in commit.gpgsign core.editor core.pager core.sshCommand \
         credential.helper delta.navigate gpg.format gpg.program \
         gpg.ssh.allowedSignersFile gpg.ssh.program interactive.diffFilter \
@@ -105,18 +94,16 @@ step_git() {
     done
     # shellcheck disable=SC2088  # message text, not a path
     [ -n "$stale" ] && remind "~/.gitconfig still sets:${stale}. The" \
-        "shared ~/.config/git/config and macos.gitconfig handle these now;" \
+        "files in ~/.config/git handle these now;" \
         "delete those lines from ~/.gitconfig."
 
-    # Mac-only settings go in their own file, so a ~/.gitconfig shared with
-    # Windows doesn't point at 1Password's Mac paths. Git skips a missing
-    # include.
+    # Setup used to add an include for macos.gitconfig to ~/.gitconfig.
+    # The shared config includes it now, before ~/.gitconfig, so your own
+    # settings there win.
     case "$(git config --global --get-all include.path 2>/dev/null)" in
-        *macos.gitconfig*) ;;
-        *)  # shellcheck disable=SC2088  # git expands ~ in include paths
-            git config --global --add include.path \
-                "~/.config/git/macos.gitconfig" && changed="$changed include"
-            ;;
+        *macos.gitconfig*)
+            git config --global --unset-all include.path 'macos\.gitconfig' \
+                && changed="$changed include" ;;
     esac
 
     # Commit signing with an SSH key stored in 1Password.
@@ -142,8 +129,6 @@ step_git() {
     fi
     key="$(printf '%s' "$key" | awk '{print $1" "$2}')"
     git config --file "$inc" user.signingkey "$key"
-    git config --file "$inc" gpg.format ssh
-    git config --file "$inc" gpg.ssh.program "$OP_SIGN"
     git config --file "$inc" commit.gpgsign true
     git config --file "$inc" tag.gpgsign true
     # Lets 'git log --show-signature' verify your own commits locally.

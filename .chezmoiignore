@@ -18,6 +18,7 @@ setup/
 {{- if ne .chezmoi.os "darwin" }}
 .1password/
 .config/fish/conf.d/macos.fish
+.config/git/macos.gitconfig
 .config/ghostty/
 .config/helix/
 .config/zed/
@@ -27,6 +28,7 @@ Library/
 ## Windows only
 {{- if ne .chezmoi.os "windows" }}
 .config/fish/conf.d/windows.fish
+.config/git/windows.gitconfig
 AppData/
 Documents/
 {{- end }}

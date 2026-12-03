@@ -1,10 +1,10 @@
 # Git settings shared across machines.
 #
 # Git reads this file first, then ~/.gitconfig, so ~/.gitconfig wins on any
-# overlap. Keep your name, email, and include.path lines there. Settings
-# for one OS (commit signing, credential helpers, editor, and pager) go in
-# that OS's include, macos.gitconfig or windows.gitconfig, which setup
-# writes.
+# overlap. Keep your name and email there. Settings for one OS (editor,
+# pager, credential helper, and the signing program) are in that OS's file,
+# macos.gitconfig or windows.gitconfig, included at the end. Signing itself
+# is in local.gitconfig, which setup writes.
 #
 # Sections are grouped by topic, alphabetical within each group.
 
@@ -141,3 +141,13 @@
 	# Other
 	root     = rev-parse --show-toplevel
 	aliases  = config --get-regexp ^alias\\.
+
+## Includes
+
+# Paths are relative to this folder, and git skips a missing file. Each
+# OS gets only its own file from chezmoi. local.gitconfig is this
+# machine's: the signing key and whether to sign, written by setup.
+[include]
+	path = macos.gitconfig
+	path = windows.gitconfig
+	path = local.gitconfig

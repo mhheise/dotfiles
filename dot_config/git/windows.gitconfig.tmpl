@@ -1,0 +1,28 @@
+# Git settings for Windows, included from ~/.config/git/config.
+#
+# chezmoi installs this file on Windows only; macos.gitconfig is the Mac
+# counterpart. Commit signing itself (your key, and turning it on) is in
+# local.gitconfig, which setup writes once 1Password offers a key. So is
+# core.symlinks, which needs Developer Mode.
+
+[core]
+	longpaths = true
+	pager = delta
+	# Windows' OpenSSH, which reaches 1Password's agent.
+	sshCommand = C:/Windows/System32/OpenSSH/ssh.exe
+[credential]
+	# Scoop's portable Git bundles Git Credential Manager but doesn't turn
+	# it on.
+	helper = manager
+[delta]
+	navigate = true
+	# bat's Norde theme, installed by chezmoi.
+	syntax-theme = Norde
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	# 1Password signs commits with the key it holds.
+{{- $sign := joinPath .chezmoi.homeDir "AppData/Local/1Password/app/8" }}
+	program = {{ joinPath $sign "op-ssh-sign.exe" | replace "\\" "/" }}
+[interactive]
+	diffFilter = delta --color-only

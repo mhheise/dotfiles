@@ -1,0 +1,20 @@
+# Git settings for the Mac, included from ~/.config/git/config.
+#
+# chezmoi installs this file on the Mac only; windows.gitconfig is the
+# Windows counterpart. Commit signing itself (your key, and turning it on)
+# is in local.gitconfig, which setup writes once 1Password offers a key.
+
+[core]
+	editor = hx
+	pager = delta
+[delta]
+	navigate = true
+	# bat's Norde theme, installed by chezmoi.
+	syntax-theme = Norde
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	# 1Password signs commits with the key it holds.
+	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+[interactive]
+	diffFilter = delta --color-only
