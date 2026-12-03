@@ -44,7 +44,15 @@ function Install-Scoop {
         Write-Warning ("Could not set the execution policy (Group Policy " +
             "may enforce it): $_")
     }
-    Invoke-RestMethod -Uri 'https://get.scoop.sh' | Invoke-Expression
+    # The installer get.scoop.sh serves, pinned to a reviewed commit of
+    # ScoopInstaller/Install (it then fetches Scoop itself, which keeps
+    # itself up to date). Renovate bumps the commit.
+    # renovate: datasource=git-refs depName=https://github.com/ScoopInstaller/Install branch=master
+    $ref = '1e2f334083d609986d8c8bc9e31ae8e87c39fab4'
+    $url = 'https://raw.githubusercontent.com/ScoopInstaller/Install/' +
+        "$ref/install.ps1"
+    $installer = Invoke-RestMethod -Uri $url -UseBasicParsing
+    & ([scriptblock]::Create($installer))
 
     $shims = Join-Path (Get-ScoopRoot) 'shims'
     if (($env:Path -split ';') -notcontains $shims) {
