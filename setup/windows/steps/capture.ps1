@@ -86,7 +86,7 @@ function Install-UsbPcap {
     }
     if (-not (Test-Path -LiteralPath $src)) {
         Add-Result 'step' 'usbpcap' 'FAILED' `
-            'USBPcapCMD.exe not found (restart, then run setup.ps1 again)'
+            'USBPcapCMD.exe not found (restart, then: setup.ps1 -Only usbpcap)'
         return
     }
 

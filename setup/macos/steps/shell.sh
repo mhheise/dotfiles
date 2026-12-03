@@ -94,9 +94,12 @@ step_git() {
         || git config --file "$inc" delta.syntax-theme Norde
 
     # Settings in ~/.gitconfig override the shared file. Point out old ones
-    # that would undo it (pull.rebase=false, a signing key file, gpg program).
-    for k in pull.rebase user.signingkey gpg.program gpg.format \
-        gpg.ssh.allowedSignersFile commit.gpgsign tag.gpgsign; do
+    # that the shared config or macos.gitconfig handle now. Windows checks
+    # the same list.
+    for k in commit.gpgsign core.editor core.pager core.sshCommand \
+        credential.helper delta.navigate gpg.format gpg.program \
+        gpg.ssh.allowedSignersFile gpg.ssh.program interactive.diffFilter \
+        merge.conflictStyle pull.rebase tag.gpgsign user.signingkey; do
         git config --file "$HOME/.gitconfig" --get "$k" >/dev/null 2>&1 \
             && stale="$stale $k"
     done
@@ -108,12 +111,13 @@ step_git() {
     # Mac-only settings go in their own file, so a ~/.gitconfig shared with
     # Windows doesn't point at 1Password's Mac paths. Git skips a missing
     # include.
-    if ! git config --global --get-all include.path 2>/dev/null \
-        | grep -qF "macos.gitconfig"; then
-        # shellcheck disable=SC2088  # git expands ~ in include paths itself
-        git config --global --add include.path \
-            "~/.config/git/macos.gitconfig" && changed="$changed include"
-    fi
+    case "$(git config --global --get-all include.path 2>/dev/null)" in
+        *macos.gitconfig*) ;;
+        *)  # shellcheck disable=SC2088  # git expands ~ in include paths
+            git config --global --add include.path \
+                "~/.config/git/macos.gitconfig" && changed="$changed include"
+            ;;
+    esac
 
     # Commit signing with an SSH key stored in 1Password.
     key="$(git config --file "$inc" user.signingkey)"

@@ -28,7 +28,9 @@ Each setup folder works the same way:
   It lists the steps in run order, the language runtimes for mise, and
   apps to download by hand.
 - **A setup script** that reads both, with helpers in `lib/` and one file
-  per topic in `steps/`.
+  per topic in `steps/`. It runs a few steps on their own with
+  `--only git,fish` (`-Only git,fish` on Windows), leaves some out with
+  `--skip` (`-Skip`), and lists them with `--list` (`-List`).
 
 ## New Mac
 

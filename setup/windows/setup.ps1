@@ -18,6 +18,9 @@
         .\setup.ps1             # install and configure
         .\setup.ps1 -Diff       # installed vs. listed
         .\setup.ps1 -Update     # update everything already installed
+        .\setup.ps1 -List       # list the steps
+        .\setup.ps1 -Only git,fish   # run just these steps
+        .\setup.ps1 -Skip win11debloat  # everything except these
 
     Safe to rerun: anything already installed or configured is skipped.
     Failures are retried, logged, and listed at the end instead of
@@ -35,6 +38,17 @@
     allowed). Naming a group here also runs it when [groups] leaves it
     off.
     Example: -Group 'Media','Android'
+
+.PARAMETER Only
+    Run just these steps, in their usual order. Besides the steps in
+    setup.psd1, 'scoop', 'winget', and 'manual' name the package
+    sections, so -Only npcap installs no packages.
+
+.PARAMETER Skip
+    Run everything except these steps (same names as -Only).
+
+.PARAMETER List
+    List the step names -Only and -Skip take, then exit.
 
 .PARAMETER DryRun
     Show what would be installed, and flag apps and IDs that no longer
@@ -56,11 +70,17 @@ param(
     [string]$PackageFile = (Join-Path $PSScriptRoot 'packages.txt'),
     [string]$ConfigFile = (Join-Path $PSScriptRoot 'setup.psd1'),
     [string[]]$Group,
+    [string[]]$Only,
+    [string[]]$Skip,
+    [switch]$List,
     [switch]$DryRun,
     [switch]$Diff,
     [switch]$Update,
     [ValidateRange(1, 10)][int]$Retries = 3
 )
+
+# The package sections, which -Only and -Skip name like steps.
+$PackageSections = @('scoop', 'winget', 'manual')
 
 # Steps that run with the Scoop step (before and after installs), not
 # with the rest in lib/steps.ps1.
@@ -137,25 +157,41 @@ function Show-Summary {
 ## Main
 
 # Accept -Group 'a,b' as well as -Group 'a','b' (powershell -File joins
-# them).
-if ($Group) {
-    $Group = @($Group | ForEach-Object { $_ -split ',' } |
-        ForEach-Object { $_.Trim() } | Where-Object { $_ })
+# them). The same for -Only and -Skip.
+function Split-NameList([string[]]$Names) {
+    @($Names | ForEach-Object { $_ -split ',' } |
+        ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
 }
+$Group = Split-NameList $Group
+$Only  = Split-NameList $Only
+$Skip  = Split-NameList $Skip
 
-$list   = Read-PackageList $PackageFile
-Read-SetupConfig $ConfigFile $list
-$groups = @(Get-SelectedGroups $list)
+$plan   = Read-PackageList $PackageFile
+Read-SetupConfig $ConfigFile $plan
+$groups = @(Get-SelectedGroups $plan)
+
+$allSteps = @($PackageSections) + @($plan.Steps)
+if ($List) { $allSteps; exit 0 }
+$unknown = @(@($Only) + @($Skip) | Where-Object { $allSteps -notcontains $_ })
+if ($unknown) {
+    Write-Warning ("Not a step in setup.psd1: $($unknown -join ', '). " +
+        'See setup.ps1 -List.')
+    exit 2
+}
+# Narrow the steps to the ones asked for; the sections below check it.
+$selected = @($allSteps | Where-Object {
+    (-not $Only -or $Only -contains $_) -and $Skip -notcontains $_ })
+$plan.Steps = @($plan.Steps | Where-Object { $selected -contains $_ })
 
 if ($Group -and $groups.Count -eq 0) {
     Write-Warning "No groups matched: $($Group -join ', ')"
     Write-Host ('Groups: ' +
-        (($list.Groups | ForEach-Object { $_.Name }) -join '; '))
+        (($plan.Groups | ForEach-Object { $_.Name }) -join '; '))
     exit 1
 }
 
-if ($DryRun) { Show-Plan $list $groups; exit 0 }
-if ($Diff)   { Show-Diff $list; exit 0 }
+if ($DryRun) { Show-Plan $plan $groups; exit 0 }
+if ($Diff)   { Show-Diff $plan; exit 0 }
 
 if (Test-IsAdmin) {
     Write-Warning ('This script is running elevated. Scoop should be ' +
@@ -171,13 +207,17 @@ Start-Transcript -Path $logPath | Out-Null
 
 try {
     if ($Update) {
-        Invoke-UpdateSection $list
+        Invoke-UpdateSection $plan
     } else {
-        Invoke-ScoopSection $list $groups
-        Invoke-WingetSection $list
-        Invoke-ManualSection $list
-        Invoke-Steps $list
-        if ($list.Steps -contains 'cleanup') { Invoke-ScoopCleanup }
+        if ($selected -contains 'scoop') {
+            Invoke-ScoopSection $plan $groups
+        } elseif ($plan.Steps -contains 'defender-exclusion') {
+            Add-DefenderExclusion
+        }
+        if ($selected -contains 'winget') { Invoke-WingetSection $plan }
+        if ($selected -contains 'manual') { Invoke-ManualSection $plan }
+        Invoke-Steps $plan
+        if ($plan.Steps -contains 'cleanup') { Invoke-ScoopCleanup }
     }
 }
 catch {
@@ -190,10 +230,11 @@ finally {
 
     # The npcap step reports its own result when it's listed.
     $npcap = 'HKLM:\SYSTEM\CurrentControlSet\Services\npcap'
-    if ($list -and $list.Steps -notcontains 'npcap' -and
+    if (@($script:SetupConfig.Steps) -notcontains 'npcap' -and
         (Test-ScoopApp 'extras/wireshark') -and -not (Test-Path $npcap)) {
         $script:Reminders.Add('Wireshark needs Npcap for live capture: ' +
-            'add "npcap" to Steps in setup.psd1 and run setup.ps1 again.')
+            'add "npcap" to Steps in setup.psd1, then run: setup.ps1 ' +
+            '-Only npcap')
     }
 
     Show-Summary

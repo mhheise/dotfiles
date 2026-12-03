@@ -155,7 +155,8 @@ function Register-McpServers {
     }
     if ($waiting) {
         $script:Reminders.Add('MCP servers waiting for their app or tool: ' +
-            "$($waiting -join ' '). Install it, then run setup.ps1 again.")
+            "$($waiting -join ' '). Install it, then run: setup.ps1 -Only " +
+            'mcp-servers')
     }
 
     $wait = if ($waiting) { " (waiting: $($waiting -join ' '))" } else { '' }

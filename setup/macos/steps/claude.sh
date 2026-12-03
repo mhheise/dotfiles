@@ -56,6 +56,18 @@ mcp_args() {
     done
 }
 
+# mcp_registered <name>: true if Claude Code has a server by that name.
+# It reads ~/.claude.json, which is quick; if that file isn't there (or
+# Claude Code moves it), 'claude mcp get' answers instead.
+mcp_registered() {
+    local f="$HOME/.claude.json"
+    if [ -r "$f" ]; then
+        plutil -extract "mcpServers.$1" raw -o /dev/null "$f" >/dev/null 2>&1
+    else
+        claude mcp get "$1" >/dev/null 2>&1
+    fi
+}
+
 step_mcp_servers() {
     local line name kind target helper rc pin args detail
     local added="" updated="" failed="" waiting="" signin=""
@@ -71,8 +83,7 @@ step_mcp_servers() {
         # Already registered: leave it (and any changes you made) alone,
         # unless it runs an older pin of the same package; then it's
         # registered again with the version setup.conf pins now.
-        if plutil -extract "mcpServers.$name" raw -o /dev/null \
-            "$HOME/.claude.json" >/dev/null 2>&1; then
+        if mcp_registered "$name"; then
             pin="$(npm_pin "$target")" || continue
             args="$(mcp_args "$name")"
             grep -qxF -- "$pin" <<<"$args" && continue

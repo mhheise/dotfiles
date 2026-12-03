@@ -161,13 +161,14 @@ function Set-GitConfig {
     }
 
     # Settings in ~/.gitconfig override the shared file. Point out old
-    # ones that the shared config or windows.gitconfig handle now.
+    # ones that the shared config or windows.gitconfig handle now. The
+    # Mac checks the same list.
     $stale = @()
-    foreach ($k in 'pull.rebase', 'core.pager', 'core.editor',
-        'core.sshCommand', 'credential.helper', 'interactive.diffFilter',
-        'delta.navigate', 'merge.conflictStyle', 'gpg.format',
-        'gpg.ssh.program', 'user.signingkey', 'commit.gpgsign',
-        'tag.gpgsign') {
+    foreach ($k in 'commit.gpgsign', 'core.editor', 'core.pager',
+        'core.sshCommand', 'credential.helper', 'delta.navigate',
+        'gpg.format', 'gpg.program', 'gpg.ssh.allowedSignersFile',
+        'gpg.ssh.program', 'interactive.diffFilter', 'merge.conflictStyle',
+        'pull.rebase', 'tag.gpgsign', 'user.signingkey') {
         git config --file $gitconfig --get $k *> $null
         if ($LASTEXITCODE -eq 0) { $stale += $k }
     }
@@ -232,7 +233,7 @@ function Set-GitConfig {
     } else {
         $script:Reminders.Add('Commit signing: in 1Password, add an SSH ' +
             'key and turn on Settings > Developer > Use the SSH agent, then' +
-            ' run setup.ps1 again.')
+            ' run: setup.ps1 -Only git')
     }
 
     # Claude Code needs Git Bash and may not find Scoop's copy on its own.
