@@ -76,6 +76,8 @@ if command -q atuin
     functions -q fzf_configure_bindings; and fzf_configure_bindings --history=
     atuin init fish --disable-up-arrow --disable-ai | source
 end
-command -q starship; and starship init fish | source
+# --print-full-init skips the second starship run and temp file that
+# plain `starship init fish` uses.
+command -q starship; and starship init fish --print-full-init | source
 # zoxide asks to be initialized last.
 command -q zoxide; and zoxide init fish | source

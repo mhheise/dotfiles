@@ -26,8 +26,12 @@ if (Import-Module PSFzf -PassThru -ErrorAction SilentlyContinue) {
     Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' `
         -PSReadlineChordReverseHistory 'Ctrl+r'
 }
-# File and folder icons in ls output (needs a Nerd Font).
-Import-Module Terminal-Icons -ErrorAction SilentlyContinue
+# File and folder icons in ls output (needs a Nerd Font). It's slow to
+# load, so it loads once the first prompt is up and the shell is idle.
+$null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle `
+    -MaxTriggerCount 1 -Action {
+        Import-Module Terminal-Icons -Global -ErrorAction SilentlyContinue
+    }
 
 ## Aliases
 
@@ -39,8 +43,11 @@ if (Get-Command lazygit -ErrorAction SilentlyContinue) {
 
 ## Prompt and navigation
 
+# --print-full-init skips the second starship run that plain
+# `starship init powershell` makes.
 if (Get-Command starship -ErrorAction SilentlyContinue) {
-    Invoke-Expression (& starship init powershell)
+    Invoke-Expression (& starship init powershell --print-full-init |
+        Out-String)
 }
 # zoxide asks to be initialized last.
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {
