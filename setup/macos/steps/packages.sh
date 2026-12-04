@@ -50,8 +50,34 @@ install_xcode_first() {
     heartbeat_stop
 }
 
+# save_caveats <installed before>: writes Homebrew's caveats (setup
+# notes) for Brewfile packages installed since, to a file next to the
+# log, and adds a reminder that names them. brew prints them mid-run,
+# where they scroll away.
+save_caveats() {
+    local before="$1" new names file
+    have jq || return 0
+    # comm needs both lists sorted.
+    new="$(comm -13 <(sort <<<"$before") \
+        <({ brew list -1 --formula; brew list -1 --cask; } | sort))"
+    # Only what the Brewfile lists, not the dependencies it pulled in.
+    new="$(grep -Fx -f <(brew bundle list --formula --cask 2>/dev/null) \
+        <<<"$new")"
+    [ -n "$new" ] || return 0
+    file="${LOG%.log}-caveats.txt"
+    # shellcheck disable=SC2086  # one argument per package name
+    brew info --json=v2 $new 2>/dev/null | jq -r '
+        (.formulae[] | {n: .name, c: .caveats}),
+        (.casks[] | {n: .token, c: .caveats})
+        | select((.c // "") != "") | "==> \(.n)\n\(.c)"' >"$file"
+    names="$(sed -n 's/^==> //p' "$file" | tr '\n' ' ')"
+    if [ -z "$names" ]; then rm -f "$file"; return 0; fi
+    remind "Homebrew notes: read what these packages say about finishing" \
+        "their setup: ${names% }. They're saved in $(tilde "$file")."
+}
+
 step_brew_bundle() {
-    local missing
+    local missing before
     if ! have brew; then
         result brew-bundle FAILED "Homebrew isn't installed"; return 1
     fi
@@ -61,6 +87,7 @@ step_brew_bundle() {
     fi
     # Some casks (OrbStack, Wireshark...) install helpers with sudo.
     need_sudo
+    before="$(brew list -1 --formula; brew list -1 --cask)"
     install_xcode_first
     missing="$(brew_missing)"
     info "To install: formulae $(grep -c '^ *Formula ' <<<"$missing")," \
@@ -70,6 +97,7 @@ step_brew_bundle() {
     heartbeat_start "installing"
     if retry 2 brew bundle install --no-upgrade; then
         heartbeat_stop
+        save_caveats "$before"
         # chezmoi's bat-cache script ran before bat existed, so build bat's
         # theme cache now (it reads the Norde themes chezmoi downloaded).
         have bat && bat cache --build >/dev/null 2>&1
@@ -77,6 +105,7 @@ step_brew_bundle() {
         return 0
     fi
     heartbeat_stop
+    save_caveats "$before"
     missing="$(brew_missing)"
     result brew-bundle FAILED "some items didn't install:"$'\n'"$missing"
     if grep -q 'Xcode' <<<"$missing"; then
