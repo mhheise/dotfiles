@@ -13,6 +13,7 @@ step_dev_folders() {
     local ext="$HOME/Library/Application Support/Zed/extensions/installed"
     local code="$CODE_DIR" dev="$PROTON_DEV"
     local got="" missing="" skipped="" todo="" pd="" item rel copied=0
+    local loose=""
     local fdir fid
     if [ -z "$code" ] || [ -z "$dev" ] || [ -z "$dir" ]; then
         result dev-folders FAILED \
@@ -52,6 +53,14 @@ step_dev_folders() {
                 missing="${missing:+$missing, }$rel (copy failed)"
             fi
         done
+        # Files right in Developer or a group folder aren't copied, only
+        # folders. List them, so they can be moved into one.
+        for item in "$pd"/* "$pd"/*/*; do
+            [ -f "$item" ] && loose="${loose:+$loose, }${item#"$pd"/}"
+        done
+        [ -n "$loose" ] && remind "Proton Drive: only folders in" \
+            "$dev/<group> are copied, so these files weren't; move each" \
+            "into a folder: $loose"
     fi
     [ "$copied" -gt 0 ] && got="$got, $copied from Proton Drive"
 

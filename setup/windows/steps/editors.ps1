@@ -107,6 +107,19 @@ function Copy-DevFolders {
                 }
             }
         }
+        # Files right in Developer or a group folder aren't copied, only
+        # folders. List them, so they can be moved into one.
+        $loose = @(Get-ChildItem -LiteralPath $pd -File |
+            ForEach-Object { $_.Name })
+        foreach ($group in @(Get-ChildItem -LiteralPath $pd -Directory)) {
+            $loose += @(Get-ChildItem -LiteralPath $group.FullName -File |
+                ForEach-Object { "$($group.Name)\$($_.Name)" })
+        }
+        if ($loose) {
+            $script:Reminders.Add("Proton Drive: only folders in " +
+                "$dev\<group> are copied, so these files weren't; move " +
+                "each into a folder: $($loose -join ', ')")
+        }
     }
     if ($copied) { $got += "$copied from Proton Drive" }
 
