@@ -9,6 +9,9 @@
 
 # Commands installed by uv, pipx, and many install scripts.
 fish_add_path -g ~/.local/bin
+# OrbStack's command-line tools, such as orb. OrbStack added a line like
+# this itself, and won't add it again now that it's gone.
+test -f ~/.orbstack/shell/init2.fish; and source ~/.orbstack/shell/init2.fish
 
 # File-name colors for eza, fd, ls, and others. There's no automatic
 # light/dark switch for these, so they stay on the dark palette.

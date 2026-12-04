@@ -130,6 +130,9 @@
 
     // ## Files
 
+    // `zed <path>` opens the path in the Zed window already open
+    // instead of a new one.
+    "cli_default_open_behavior": "existing_window",
     // Hidden from the project panel, file finder, and search. "..." keeps
     // Zed's defaults (.git, .DS_Store, and similar).
     "file_scan_exclusions": [
