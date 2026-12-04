@@ -17,9 +17,11 @@ list_items() {
 # shellcheck disable=SC2034  # the other colors are used in lib/modes.sh
 if [ -t 1 ]; then
     C_STEP=$'\033[1;36m'; C_OK=$'\033[32m'; C_WARN=$'\033[33m'
-    C_ERR=$'\033[31m'; C_DIM=$'\033[2m'; C_OFF=$'\033[0m'
+    C_ERR=$'\033[31m'; C_DIM=$'\033[2m'; C_BOLD=$'\033[1m'
+    C_OFF=$'\033[0m'
 else
-    C_STEP=""; C_OK=""; C_WARN=""; C_ERR=""; C_DIM=""; C_OFF=""
+    C_STEP=""; C_OK=""; C_WARN=""; C_ERR=""; C_DIM=""; C_BOLD=""
+    C_OFF=""
 fi
 INTERACTIVE="no"; [ -t 0 ] && INTERACTIVE="yes"
 
@@ -29,12 +31,93 @@ warn()  { printf '    %s%s%s\n' "$C_WARN" "$*" "$C_OFF"; }
 
 ## Results
 
-R_NAME=(); R_STATUS=(); R_DETAIL=(); REMINDERS=()
+R_NAME=(); R_STATUS=(); R_DETAIL=(); REMINDERS=(); REMIND_STEP=()
+# The step running now (setup.sh sets it), so reminders can be grouped.
+CURRENT_STEP=""
 # result <step> <Done|Skipped|Already|FAILED> <detail>
 result() { R_NAME+=("$1"); R_STATUS+=("$2"); R_DETAIL+=("$3"); }
 # remind <text...>: a to-do for the summary. Words are joined with spaces,
 # so a long reminder can be split across several quoted strings.
-remind() { REMINDERS+=("$*"); }
+remind() { REMINDERS+=("$*"); REMIND_STEP+=("${CURRENT_STEP:-other}"); }
+
+## Reminders
+
+# The groups in "Still to do", each with the steps whose reminders it
+# holds. Groups and steps are in the order to work through them: the
+# 1Password sign-in unlocks commit signing and GitHub, for one. Steps
+# that aren't listed go under Other.
+REMIND_ORDER="
+Accounts and keys: ssh-1password git fish
+Apps and files: homebrew brew-bundle manual-apps mise dev-folders fonts dock
+Developer tools: xcode android flutter orbstack
+Claude Code: mcp-servers claude-plugins
+macOS settings: security time-machine
+"
+
+# term_width: the terminal's width, at most 100 (long lines are hard to
+# read), or 80 if it can't be read or seems too narrow (some report 0).
+# Output goes through tee, so ask the terminal itself.
+term_width() {
+    local w
+    w="$({ stty size </dev/tty; } 2>/dev/null | awk '{print $2}')"
+    case "$w" in ''|*[!0-9]*) w=80 ;; esac
+    [ "$w" -lt 40 ] && w=80
+    [ "$w" -gt 100 ] && w=100
+    echo "$w"
+}
+
+# print_item <number> <width> <text>: one reminder, wrapped to the width
+# with its lines indented under its text. Words are never split, so a
+# long command or URL stays copyable. The number is dimmed, and a short
+# label before the first colon ("Atuin:") is bold.
+print_item() {
+    local label="1s/^( +[0-9]+\. )([^:.]{1,30}:)/\1$C_BOLD\2$C_OFF/"
+    local number="1s/^( +[0-9]+\.)/$C_DIM\1$C_OFF/"
+    printf '%s\n' "$3" | awk -v w="$2" -v first="$(printf '    %2d. ' "$1")" '
+        { line = first; pad = ""; len = length(first); start = 1
+          while (length(pad) < len) pad = pad " "
+          for (k = 1; k <= NF; k++) {
+              if (!start && len + 1 + length($k) > w) {
+                  print line; line = pad; len = length(pad); start = 1
+              }
+              line = line (start ? "" : " ") $k
+              len += (start ? 0 : 1) + length($k); start = 0
+          }
+          print line }' | sed -E -e "$label" -e "$number"
+}
+
+# print_reminders: the "Still to do" list, grouped as REMIND_ORDER says
+# and numbered straight through.
+print_reminders() {
+    local n=${#REMINDERS[@]} i num=0 width line g st head other=""
+    [ "$n" -gt 0 ] || return 0
+    width="$(term_width)"
+    for ((i = 0; i < n; i++)); do
+        st="${REMIND_STEP[$i]}"
+        case " $(tr '\n:' '  ' <<<"$REMIND_ORDER") $other " in
+            *" $st "*) ;;
+            *) other="$other $st" ;;
+        esac
+    done
+    step "Still to do ($n)"
+    while IFS= read -r line; do
+        [ -n "$line" ] || continue
+        g="${line%%:*}"; head=""
+        for st in ${line#*:}; do
+            for ((i = 0; i < n; i++)); do
+                [ "${REMIND_STEP[$i]}" = "$st" ] || continue
+                if [ -z "$head" ]; then
+                    printf '\n  %s%s%s\n' "$C_STEP" "$g" "$C_OFF"; head=1
+                fi
+                num=$((num + 1))
+                print_item "$num" "$width" "${REMINDERS[$i]}"
+            done
+        done
+    done <<EOF
+$REMIND_ORDER
+Other:$other
+EOF
+}
 
 ## Prompts and retries
 

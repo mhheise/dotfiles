@@ -127,12 +127,7 @@ summary() {
         printf '    %-16s %s%-8s%s %s\n' "${R_NAME[$i]}" \
             "$color" "${R_STATUS[$i]}" "$C_OFF" "${R_DETAIL[$i]}"
     done
-    if [ ${#REMINDERS[@]} -gt 0 ]; then
-        step "Still to do"
-        for ((i = 0; i < ${#REMINDERS[@]}; i++)); do
-            printf '    - %s\n' "${REMINDERS[$i]}"
-        done
-    fi
+    print_reminders
     printf '\n    Log: %s\n' "$LOG"
     return $failed
 }
@@ -155,6 +150,7 @@ for s in $(list_items "$STEPS"); do
         warn "Unknown step in setup.conf: $s"; continue
     fi
     step "$s"
+    CURRENT_STEP="$s"
     if ! "$fn"; then
         # Later steps depend on these; stop rather than pile up errors.
         case "$s" in preflight|homebrew) summary; exit 1 ;; esac
