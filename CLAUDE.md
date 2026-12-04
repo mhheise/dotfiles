@@ -42,6 +42,10 @@ new machine is set up; read it first.
   paths, since `${var/#"$HOME"/"~"}` keeps the quotes in 3.2.
 - `result` takes exactly three arguments (step, status, detail); pass
   the detail as one string. `remind` joins its arguments with spaces.
+- Start a reminder with a short label and a colon ("Atuin: run ...");
+  the label prints in bold. Reminders are grouped by the step that
+  makes them, so a new step that calls `remind` needs a place in
+  `REMIND_ORDER` in `lib/common.sh`, or it lands under Other.
 - Don't pipe into `grep -q` under `set -o pipefail`: grep exits early
   and the pipeline fails.
 - Check with `bash -n` and `shellcheck -x`, and run
