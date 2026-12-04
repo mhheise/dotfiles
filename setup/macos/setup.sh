@@ -17,7 +17,11 @@
 
 set -o pipefail
 
-SETUP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Run as mac-setup, $0 is the link in ~/.local/bin, so follow it to
+# this folder. chezmoi writes the link as a full path.
+SETUP_DIR="${BASH_SOURCE[0]}"
+[ -L "$SETUP_DIR" ] && SETUP_DIR="$(readlink "$SETUP_DIR")"
+SETUP_DIR="$(cd "$(dirname "$SETUP_DIR")" && pwd)"
 BREWFILE="$SETUP_DIR/Brewfile"
 LOCAL_DIR="$HOME/.config/mac-setup"
 STATE_DIR="$HOME/.local/state/mac-setup"
@@ -87,9 +91,11 @@ done
 
 ## Environment
 
-# How reminders tell you to rerun a step. The full path, because setup.sh
-# isn't on PATH.
+# How reminders tell you to rerun a step: mac-setup if the shell that
+# started setup finds it, or else the full path. On a new Mac the first
+# run starts from zsh, which doesn't look in ~/.local/bin.
 SETUP_CMD="$(tilde "$SETUP_DIR/setup.sh")"
+have mac-setup && SETUP_CMD="mac-setup"
 load_brew
 # Homebrew 6 asks before installing; this script has already decided.
 export HOMEBREW_NO_ASK=1

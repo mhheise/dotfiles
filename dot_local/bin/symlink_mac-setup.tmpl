@@ -1,0 +1,4 @@
+{{- /* `mac-setup` runs this repo's macOS setup script from any folder,
+       since setup.sh itself isn't on PATH. fish puts ~/.local/bin on
+       PATH, so new terminal windows find it. */ -}}
+{{ joinPath .chezmoi.sourceDir "setup" "macos" "setup.sh" }}

@@ -171,8 +171,12 @@ and paid extensions, live in Proton Drive. Setup reads two folders:
 | Apply changes                | `chezmoi apply`                              |
 | Pull and apply from GitHub   | `chezmoi update`                             |
 | Go to this repo              | `chezmoi cd`                                 |
-| Update apps (Mac)            | `setup.sh --update`                          |
+| Update apps (Mac)            | `mac-setup --update`                         |
 | Update apps (Windows)        | `setup.ps1 -Update`                          |
+
+`mac-setup` is a link chezmoi puts in `~/.local/bin` to
+`setup/macos/setup.sh`, so it runs from any folder in a new terminal
+window.
 
 To add an app, add it to the Brewfile or `packages.txt` and run
 `chezmoi apply`. Both scripts take `--help` (`Get-Help` on Windows) for
