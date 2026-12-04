@@ -129,7 +129,41 @@ need_sudo() {
         2>/dev/null &
     SUDO_PID=$!
 }
-cleanup() { [ -n "$SUDO_PID" ] && kill "$SUDO_PID" 2>/dev/null; }
+cleanup() {
+    [ -n "$SUDO_PID" ] && kill "$SUDO_PID" 2>/dev/null
+    heartbeat_stop
+}
+
+## Progress
+
+HEARTBEAT_PID=""
+# heartbeat_start <what>: until heartbeat_stop, prints a line after each
+# minute in which setup printed nothing, so a long download that shows
+# no progress (the App Store's, mostly) doesn't look stuck. It watches
+# the log, which gets everything printed.
+heartbeat_start() {
+    local what="$1" start=$SECONDS
+    heartbeat_stop
+    (
+        last="$(stat -f %z "$LOG" 2>/dev/null)"
+        while sleep 60; do
+            now="$(stat -f %z "$LOG" 2>/dev/null)"
+            if [ "$now" = "$last" ]; then
+                mins=$(( (SECONDS - start) / 60 ))
+                info "${C_DIM}... still $what (${mins}m so far)${C_OFF}"
+                now="$(stat -f %z "$LOG" 2>/dev/null)"
+            fi
+            last="$now"
+        done
+    ) &
+    HEARTBEAT_PID=$!
+    # Off the job list, so stopping it prints no "Terminated" line.
+    disown "$HEARTBEAT_PID"
+}
+heartbeat_stop() {
+    [ -n "$HEARTBEAT_PID" ] && kill "$HEARTBEAT_PID" 2>/dev/null
+    HEARTBEAT_PID=""
+}
 
 ## Homebrew
 

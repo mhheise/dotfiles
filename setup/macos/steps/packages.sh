@@ -31,6 +31,25 @@ step_homebrew() {
 
 ## brew-bundle
 
+# install_xcode_first: installs Xcode from the App Store before the rest
+# of the Brewfile, if it's listed (and its group is on) but missing.
+# Some formulae (swiftlint) won't install without it, and it's the
+# biggest download.
+install_xcode_first() {
+    local id
+    [ -d /Applications/Xcode.app ] && return 0
+    have mas || return 0
+    grep -qx 'Xcode' <<<"$(brew bundle list --mas 2>/dev/null)" || return 0
+    id="$(sed -nE 's/^[[:space:]]*mas "Xcode", id: ([0-9]+).*/\1/p' \
+        "$BREWFILE")"
+    [ -n "$id" ] || return 0
+    info "Installing Xcode from the App Store first. It's a large" \
+        "download, and the App Store shows no progress here."
+    heartbeat_start "downloading Xcode"
+    mas install "$id" || warn "Xcode didn't install; brew bundle tries again."
+    heartbeat_stop
+}
+
 step_brew_bundle() {
     local missing
     if ! have brew; then
@@ -42,13 +61,22 @@ step_brew_bundle() {
     fi
     # Some casks (OrbStack, Wireshark...) install helpers with sudo.
     need_sudo
+    install_xcode_first
+    missing="$(brew_missing)"
+    info "To install: formulae $(grep -c '^ *Formula ' <<<"$missing")," \
+        "casks $(grep -c '^ *Cask ' <<<"$missing"), App Store apps" \
+        "$(grep -c '^ *App ' <<<"$missing"). On a new Mac this takes a" \
+        "while."
+    heartbeat_start "installing"
     if retry 2 brew bundle install --no-upgrade; then
+        heartbeat_stop
         # chezmoi's bat-cache script ran before bat existed, so build bat's
         # theme cache now (it reads the Norde themes chezmoi downloaded).
         have bat && bat cache --build >/dev/null 2>&1
         result brew-bundle Done "Brewfile installed"
         return 0
     fi
+    heartbeat_stop
     missing="$(brew_missing)"
     result brew-bundle FAILED "some items didn't install:"$'\n'"$missing"
     if printf '%s' "$missing" | grep -q 'Xcode'; then
