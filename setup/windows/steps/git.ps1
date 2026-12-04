@@ -43,8 +43,10 @@ function Set-Ssh1Password {
             "1Password isn't offering keys yet"
         $script:Reminders.Add('Open 1Password, sign in, then Settings > ' +
             "Developer: turn on 'Use the SSH agent' and 'Integrate with " +
-            "1Password CLI'. Then run: $script:SetupCmd (it skips what's " +
-            'done).')
+            "1Password CLI'. In the SSH agent's Advanced options, set 'Ask " +
+            "approval for each new' to 'application', so one approval " +
+            "covers all of an app's terminals. Then run: $script:SetupCmd " +
+            "(it skips what's done).")
         return
     }
 

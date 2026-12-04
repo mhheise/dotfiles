@@ -164,7 +164,10 @@ step_ssh_1password() {
         result ssh-1password Done \
             "agent configured; 1Password isn't offering keys yet"
         remind "Open 1Password, sign in, then Settings > Developer: turn on" \
-            "'Use the SSH agent' and 'Integrate with 1Password CLI'"
+            "'Use the SSH agent' and 'Integrate with 1Password CLI'. In" \
+            "the SSH agent's Advanced options, set 'Ask approval for each" \
+            "new' to 'application', so one approval covers all of an" \
+            "app's terminals."
         return 0
     fi
     # Public keys only. Handy for 'gh ssh-key add' and IdentityFile lines.
