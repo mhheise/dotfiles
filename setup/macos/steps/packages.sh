@@ -189,6 +189,19 @@ mise_config_reminder() {
     esac
 }
 
+# mise_install: runs 'mise install' from ~, so no project's mise.toml
+# joins in. When its output isn't a terminal, mise reprints its whole
+# progress display every few seconds, so the full output goes to the
+# log and the screen gets one line per tool installed, plus errors.
+mise_install() {
+    # Turns "mise ✓ go@1.27.4   14.8s   go1.27.4.darwin-arm64.tar.gz"
+    # into "✓ go@1.27.4 (14.8s)".
+    local ok='s/^mise ✓ ([^ ]+) +([0-9.]+[a-z]+).*/    ✓ \1 (\2)/p'
+    (cd "$HOME" && mise install --yes 2>&1) | tee -a "$LOG" \
+        | sed -l -nE -e "$ok" -e 's/^mise (ERROR.*)/    \1/p'
+    return "${PIPESTATUS[0]}"
+}
+
 step_mise() {
     local versions
     if ! have mise; then
@@ -196,9 +209,9 @@ step_mise() {
         return 1
     fi
     # The global tools are in ~/.config/mise/conf.d/dotfiles.toml (from
-    # chezmoi). 'mise install' installs what's missing, in parallel; it
-    # runs from ~ so no project's mise.toml joins in.
-    if ! (cd "$HOME" && retry 2 mise install --yes); then
+    # chezmoi). 'mise install' installs what's missing, in parallel.
+    info "Installing what's missing (mise's full output is in the log)"
+    if ! retry 2 mise_install; then
         result mise FAILED "mise install failed; see log"; return 1
     fi
     eval "$(mise env -s bash 2>/dev/null)"
