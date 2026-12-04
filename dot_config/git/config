@@ -15,6 +15,14 @@
 [core]
 	fsmonitor = true
 	untrackedCache = true
+[filter "lfs"]
+	# Git LFS keeps large files (art, models, datasets) outside the repo.
+	# What 'git lfs install' would add, kept here so every machine has
+	# it. git-lfs comes from Homebrew, and with Git for Windows.
+	clean = git-lfs clean -- %f
+	process = git-lfs filter-process
+	required = true
+	smudge = git-lfs smudge -- %f
 [help]
 	autocorrect = prompt
 [init]
