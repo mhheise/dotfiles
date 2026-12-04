@@ -3,3 +3,8 @@
 # Git for Windows converts to CRLF by default, and chezmoi copies files
 # as checked out. fish rejects CRLF scripts; PowerShell accepts LF.
 * text=auto eol=lf
+
+# Except batch files: cmd.exe can misread LF endings (labels, longer
+# files), so .cmd files and their templates keep Windows line endings.
+*.cmd      text eol=crlf
+*.cmd.tmpl text eol=crlf
