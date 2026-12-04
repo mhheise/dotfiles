@@ -43,7 +43,8 @@ function Set-Ssh1Password {
             "1Password isn't offering keys yet"
         $script:Reminders.Add('Open 1Password, sign in, then Settings > ' +
             "Developer: turn on 'Use the SSH agent' and 'Integrate with " +
-            "1Password CLI'. Then run: setup.ps1 (it skips what's done).")
+            "1Password CLI'. Then run: $script:SetupCmd (it skips what's " +
+            'done).')
         return
     }
 
@@ -73,10 +74,14 @@ function Set-Ssh1Password {
     if (Get-Command gh -ErrorAction SilentlyContinue) {
         gh auth status *> $null
         if ($LASTEXITCODE -ne 0) {
-            $script:Reminders.Add("GitHub: run 'gh auth login' (choose " +
-                "SSH, skip uploading a key), then: gh ssh-key add " +
-                "~/.ssh/id_1password.pub --type authentication; gh " +
-                "ssh-key add ~/.ssh/id_1password.pub --type signing")
+            # The two admin scopes let gh add the authentication and
+            # signing keys; without them, gh ssh-key add fails until gh
+            # auth refresh.
+            $script:Reminders.Add("GitHub: run 'gh auth login -p ssh " +
+                '--skip-ssh-key -s admin:public_key,admin:ssh_signing_key' +
+                "', then: gh ssh-key add ~/.ssh/id_1password.pub --type " +
+                'authentication; gh ssh-key add ~/.ssh/id_1password.pub ' +
+                '--type signing')
         }
     }
 }
@@ -214,7 +219,7 @@ function Set-GitConfig {
     } else {
         $script:Reminders.Add('Commit signing: in 1Password, add an SSH ' +
             'key and turn on Settings > Developer > Use the SSH agent, then' +
-            ' run: setup.ps1 -Only git')
+            " run: $script:SetupCmd -Only git")
     }
 
     # Claude Code needs Git Bash and may not find Scoop's copy on its own.

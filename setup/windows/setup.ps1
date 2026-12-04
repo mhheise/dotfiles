@@ -108,6 +108,12 @@ $script:Reminders     = [System.Collections.Generic.List[string]]::new()
 . (Join-Path $PSScriptRoot 'steps/editors.ps1')
 . (Join-Path $PSScriptRoot 'steps/claude.ps1')
 
+# How reminders tell you to rerun a step: this script's full path, with
+# your home folder as ~ (PowerShell expands it), since setup.ps1 isn't
+# on PATH.
+$script:SetupCmd = (Join-Path $PSScriptRoot 'setup.ps1') -replace
+    ('^' + [regex]::Escape($HOME)), '~'
+
 ## Summary
 
 function Show-Summary {
@@ -233,8 +239,8 @@ finally {
     if (@($script:SetupConfig.Steps) -notcontains 'npcap' -and
         (Test-ScoopApp 'extras/wireshark') -and -not (Test-Path $npcap)) {
         $script:Reminders.Add('Wireshark needs Npcap for live capture: ' +
-            'add "npcap" to Steps in setup.psd1, then run: setup.ps1 ' +
-            '-Only npcap')
+            'add "npcap" to Steps in setup.psd1, then run: ' +
+            "$script:SetupCmd -Only npcap")
     }
 
     Show-Summary

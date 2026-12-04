@@ -121,7 +121,12 @@ you've signed in to 1Password and Proton Drive:
        --only git,ssh-1password,manual-apps,dev-folders,fonts
    ```
 
-   On Windows: `setup.ps1 -Only ssh-1password,git,dev-folders,fonts`.
+   On Windows:
+
+   ```powershell
+   ~\.local\share\chezmoi\setup\windows\setup.ps1 `
+       -Only ssh-1password,git,dev-folders,fonts
+   ```
 
 4. **Work through the summary's to-do list,** such as signing in to
    GitHub (`gh auth login`), Atuin, and Claude Code's MCP servers

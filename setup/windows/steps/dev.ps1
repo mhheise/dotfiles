@@ -19,8 +19,8 @@ function Set-AndroidSdk {
         Add-Result 'step' 'android' 'Skipped' 'no SDK yet'
         $script:Reminders.Add('Open Android Studio once and finish its ' +
             "setup wizard (it installs the SDK). In $tools, also tick " +
-            "'Android SDK Command-line Tools'. Then run: setup.ps1 -Only " +
-            'android,flutter')
+            "'Android SDK Command-line Tools'. Then run: " +
+            "$script:SetupCmd -Only android,flutter")
         return
     }
 
@@ -33,7 +33,7 @@ function Set-AndroidSdk {
         Add-Result 'step' 'android' 'Skipped' `
             'SDK found, but no command-line tools'
         $script:Reminders.Add("${tools}: tick 'Android SDK Command-line " +
-            "Tools', then run: setup.ps1 -Only android,flutter")
+            "Tools', then run: $script:SetupCmd -Only android,flutter")
         return
     }
     $code = Invoke-Quiet ("(for /l %i in (1,1,50) do @echo y) | " +

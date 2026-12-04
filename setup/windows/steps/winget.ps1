@@ -87,8 +87,8 @@ function Invoke-WingetSection($List) {
     }
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
         Write-Warning ("winget not found. Install or update 'App " +
-            "Installer' from the Microsoft Store, then run: setup.ps1 " +
-            '-Only winget')
+            "Installer' from the Microsoft Store, then run: " +
+            "$script:SetupCmd -Only winget")
         foreach ($p in $List.Winget) {
             Add-Result 'winget' $p.Id 'FAILED' 'winget not available'
         }

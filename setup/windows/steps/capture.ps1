@@ -85,8 +85,8 @@ function Install-UsbPcap {
         $src = Join-Path $env:ProgramFiles 'USBPcap\USBPcapCMD.exe'
     }
     if (-not (Test-Path -LiteralPath $src)) {
-        Add-Result 'step' 'usbpcap' 'FAILED' `
-            'USBPcapCMD.exe not found (restart, then: setup.ps1 -Only usbpcap)'
+        Add-Result 'step' 'usbpcap' 'FAILED' ('USBPcapCMD.exe not ' +
+            "found (restart, then: $script:SetupCmd -Only usbpcap)")
         return
     }
 
