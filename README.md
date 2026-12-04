@@ -40,8 +40,7 @@ Each setup folder works the same way:
    which include git.
 
    ```sh
-   /bin/bash -c "$(curl -fsSL \
-       https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    eval "$(/opt/homebrew/bin/brew shellenv)"
    ```
 
