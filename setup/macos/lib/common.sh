@@ -66,16 +66,16 @@ term_width() {
     echo "$w"
 }
 
-# print_item <number> <width> <text>: one reminder, wrapped to the width
-# with its lines indented under its text. Words are never split, so a
-# long command or URL stays copyable. The number is dimmed, and a short
-# label before the first colon ("Atuin:") is bold.
-print_item() {
-    local label="1s/^( +[0-9]+\. )([^:.]{1,30}:)/\1$C_BOLD\2$C_OFF/"
-    local number="1s/^( +[0-9]+\.)/$C_DIM\1$C_OFF/"
-    printf '%s\n' "$3" | awk -v w="$2" -v first="$(printf '    %2d. ' "$1")" '
-        { line = first; pad = ""; len = length(first); start = 1
-          while (length(pad) < len) pad = pad " "
+# wrap <width> <first>: wraps stdin to the width. The first line starts
+# with <first>; the rest start with as many spaces, so they line up under
+# its text. Each input line starts a new line. Words are never split, so
+# a long command or URL stays copyable. Color the result afterwards:
+# escape codes would count toward the width.
+wrap() {
+    awk -v w="$1" -v first="$2" '
+        BEGIN { pad = ""; while (length(pad) < length(first)) pad = pad " "
+                prefix = first }
+        { line = prefix; len = length(prefix); start = 1
           for (k = 1; k <= NF; k++) {
               if (!start && len + 1 + length($k) > w) {
                   print line; line = pad; len = length(pad); start = 1
@@ -83,7 +83,16 @@ print_item() {
               line = line (start ? "" : " ") $k
               len += (start ? 0 : 1) + length($k); start = 0
           }
-          print line }' | sed -E -e "$label" -e "$number"
+          print line; prefix = pad }'
+}
+
+# print_item <number> <width> <text>: one reminder, wrapped. The number
+# is dimmed, and a short label before the first colon ("Atuin:") is bold.
+print_item() {
+    local label="1s/^( +[0-9]+\. )([^:.]{1,30}:)/\1$C_BOLD\2$C_OFF/"
+    local number="1s/^( +[0-9]+\.)/$C_DIM\1$C_OFF/"
+    printf '%s\n' "$3" | wrap "$2" "$(printf '    %2d. ' "$1")" \
+        | sed -E -e "$label" -e "$number"
 }
 
 # print_reminders: the "Still to do" list, grouped as REMIND_ORDER says

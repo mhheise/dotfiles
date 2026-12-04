@@ -247,6 +247,6 @@ step_mise() {
     eval "$(mise env -s bash 2>/dev/null)"
     mise_config_reminder
     versions="$(mise ls --global --current 2>/dev/null \
-        | awk '{printf "%s %s, ", $1, $2}' | sed 's/, $//')"
+        | awk '{printf "%s@%s, ", $1, $2}' | sed 's/, $//')"
     result mise Done "$versions"
 }

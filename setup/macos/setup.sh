@@ -115,8 +115,10 @@ selected() {
 }
 
 # Prints each step's result, then the reminders. Returns the failure count.
+# A long or multi-line detail wraps under the detail column.
 summary() {
-    local i n=${#R_NAME[@]} failed=0 color
+    local i n=${#R_NAME[@]} failed=0 color width
+    width="$(term_width)"
     step "Summary"
     for ((i = 0; i < n; i++)); do
         case "${R_STATUS[$i]}" in
@@ -124,8 +126,11 @@ summary() {
             Skipped) color="$C_WARN" ;;
             *)       color="$C_OK" ;;
         esac
-        printf '    %-16s %s%-8s%s %s\n' "${R_NAME[$i]}" \
-            "$color" "${R_STATUS[$i]}" "$C_OFF" "${R_DETAIL[$i]}"
+        # Wrap first, then color the status (the 8 columns after the
+        # name).
+        printf '%s\n' "${R_DETAIL[$i]}" | wrap "$width" \
+            "$(printf '    %-16s %-8s ' "${R_NAME[$i]}" "${R_STATUS[$i]}")" \
+            | sed -E "1s/^(.{21})(.{8})/\1$color\2$C_OFF/"
     done
     print_reminders
     printf '\n    Log: %s\n' "$LOG"
