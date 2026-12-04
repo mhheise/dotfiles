@@ -177,18 +177,18 @@ and paid extensions, live in Proton Drive. Setup reads two folders:
 | Pull and apply from GitHub   | `chezmoi update`                             |
 | Go to this repo              | `chezmoi cd`                                 |
 | Update apps (Mac)            | `mac-setup --update`                         |
-| Update apps (Windows)        | `setup.ps1 -Update`                          |
+| Update apps (Windows)        | `win-setup -Update`                          |
 
-`mac-setup` is a link chezmoi puts in `~/.local/bin` to
-`setup/macos/setup.sh`, so it runs from any folder in a new terminal
-window.
+`mac-setup` and `win-setup` run each machine's setup script from any
+folder in a new terminal window. chezmoi puts them in `~/.local/bin`:
+`mac-setup` is a link to `setup/macos/setup.sh`, and `win-setup.cmd`
+runs `setup/windows/setup.ps1` with Windows PowerShell
+(`powershell.exe`), since Scoop can't update PowerShell 7 while it's
+running.
 
 To add an app, add it to the Brewfile or `packages.txt` and run
 `chezmoi apply`. Both scripts take `--help` (`Get-Help` on Windows) for
 the rest of their options.
-
-On Windows, run `setup.ps1 -Update` from Windows PowerShell
-(`powershell.exe`): Scoop can't update PowerShell 7 while it's running.
 
 [chezmoi]: https://www.chezmoi.io
 [homebrew]: https://brew.sh

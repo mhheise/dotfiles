@@ -1,0 +1,12 @@
+{{- /* The path is written with backslashes, for cmd.exe. */ -}}
+{{- $ps1 := joinPath .chezmoi.sourceDir "setup" "windows" "setup.ps1" -}}
+{{- $ps1 = replace "/" "\\" $ps1 -}}
+@echo off
+rem win-setup: runs this repo's Windows setup script from any folder.
+rem
+rem setup.ps1 isn't on PATH, but this file's folder (~\.local\bin) is:
+rem setup.ps1 adds it. It runs setup with Windows PowerShell 5.1, not
+rem PowerShell 7, because Scoop can't update PowerShell 7 while it's
+rem running (setup.ps1 -Update). Arguments pass through, as in:
+rem   win-setup -Only git,fish
+powershell.exe -NoProfile -File "{{ $ps1 }}" %*

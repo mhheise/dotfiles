@@ -30,6 +30,7 @@ Library/
 {{- if ne .chezmoi.os "windows" }}
 .config/fish/conf.d/windows.fish
 .config/git/windows.gitconfig
+.local/bin/win-setup.cmd
 AppData/
 Documents/
 {{- end }}

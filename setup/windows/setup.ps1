@@ -108,11 +108,15 @@ $script:Reminders     = [System.Collections.Generic.List[string]]::new()
 . (Join-Path $PSScriptRoot 'steps/editors.ps1')
 . (Join-Path $PSScriptRoot 'steps/claude.ps1')
 
-# How reminders tell you to rerun a step: this script's full path, with
-# your home folder as ~ (PowerShell expands it), since setup.ps1 isn't
-# on PATH.
+# How reminders tell you to rerun a step: win-setup if this shell finds
+# it, or else this script's full path with your home folder as ~
+# (PowerShell expands it). The first run on a new PC comes before
+# ~\.local\bin is on PATH.
 $script:SetupCmd = (Join-Path $PSScriptRoot 'setup.ps1') -replace
     ('^' + [regex]::Escape($HOME)), '~'
+if (Get-Command win-setup -ErrorAction SilentlyContinue) {
+    $script:SetupCmd = 'win-setup'
+}
 
 ## Summary
 
@@ -206,6 +210,10 @@ if (Test-IsAdmin) {
         'it asks for admin only where needed.')
     exit 1
 }
+
+# win-setup.cmd (from chezmoi) is in ~\.local\bin; new terminals find it
+# once that folder is on the user PATH.
+Add-UserPathEntry '%USERPROFILE%\.local\bin' | Out-Null
 
 $logPath = Join-Path $env:USERPROFILE `
     ("setup-log-{0:yyyyMMdd-HHmmss}.txt" -f (Get-Date))
