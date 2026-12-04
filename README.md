@@ -104,7 +104,12 @@ The first run installs everything, but a few steps can only finish once
 you've signed in to 1Password and Proton Drive:
 
 1. **1Password:** sign in, then in Settings > Developer turn on the SSH
-   agent and the CLI integration.
+   agent and the CLI integration. In the SSH agent's advanced options,
+   set "Ask approval for each new" to "application": by default every
+   new terminal tab asks for Touch ID again, and signed commits make
+   that often. "Remember key approval" can also be longer than "until
+   1Password locks", though an approved app then uses your keys
+   without asking for that long.
 2. **Proton Drive:** sign in, and let `Developer` (and `Applications` on
    the Mac) sync.
 3. **Run `chezmoi apply` again.** Setup notices the synced folders and
