@@ -81,7 +81,7 @@ trap cleanup EXIT
 
 # A misspelled --only or --skip name would otherwise run nothing, quietly.
 for s in $(printf '%s' "$ONLY,$SKIP" | tr ',' ' '); do
-    list_items "$STEPS" | grep -qxF "$s" && continue
+    grep -qxF "$s" <<<"$(list_items "$STEPS")" && continue
     echo "Unknown step: $s (see setup.sh --list)" >&2; exit 2
 done
 
