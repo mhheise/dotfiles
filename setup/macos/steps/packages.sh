@@ -180,10 +180,11 @@ step_manual_apps() {
         open "$url" 2>/dev/null
         opened="$opened, $name"
         if [ -n "$file" ]; then
-            remind "$name didn't install from $(tilde "$file"); install it" \
-                "from the page that just opened ($url)"
+            remind "$name: it didn't install from $(tilde "$file");" \
+                "install it from the page that just opened ($url)"
         else
-            remind "Install $name from the page that just opened ($url)"
+            remind "$name: install it from the page that just opened" \
+                "($url)"
         fi
     done <<EOF
 $(list_items "$MANUAL")
@@ -212,9 +213,9 @@ mise_config_reminder() {
     case "$(cat "$f")" in
         *"[tools]"*)
             # shellcheck disable=SC2088  # message text, not a path
-            remind "~/.config/mise/config.toml has a [tools] list, which" \
-                "overrides the repo's conf.d/dotfiles.toml. Keep only the" \
-                "tools this Mac needs differently." ;;
+            remind "mise: ~/.config/mise/config.toml has a [tools] list," \
+                "which overrides the repo's conf.d/dotfiles.toml. Keep" \
+                "only the tools this Mac needs differently." ;;
     esac
 }
 

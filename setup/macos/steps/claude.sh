@@ -119,7 +119,7 @@ EOF
         remind "Chrome DevTools MCP: open chrome://inspect/#remote-debugging" \
             "in Chrome and turn on remote debugging" ;;
     esac
-    [ -n "$waiting" ] && remind "MCP servers waiting for their app or" \
+    [ -n "$waiting" ] && remind "MCP servers: these wait for their app or" \
         "tool:$waiting. Install it, then run: $SETUP_CMD --only mcp-servers"
 
     if [ -n "$failed" ]; then
@@ -189,8 +189,8 @@ $(list_items "$CLAUDE_PLUGINS")
 EOF
 
     if [ -n "$failed" ]; then
-        remind "Claude Code plugins to install by hand (run /plugin in" \
-            "Claude Code):$failed"
+        remind "Claude Code plugins: install these by hand with /plugin in" \
+            "Claude Code:$failed"
         cur="${added:+installed:$added; }${updated:+updated:$updated; }"
         result claude-plugins Skipped "${cur}not installed:$failed"
         return 0

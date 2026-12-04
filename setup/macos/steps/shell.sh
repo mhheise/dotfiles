@@ -93,7 +93,7 @@ step_git() {
             && stale="$stale $k"
     done
     # shellcheck disable=SC2088  # message text, not a path
-    [ -n "$stale" ] && remind "~/.gitconfig still sets:${stale}. The" \
+    [ -n "$stale" ] && remind "Git: ~/.gitconfig still sets:${stale}. The" \
         "files in ~/.config/git handle these now;" \
         "delete those lines from ~/.gitconfig."
 
@@ -163,11 +163,11 @@ step_ssh_1password() {
     if [ -z "$keys" ]; then
         result ssh-1password Done \
             "agent configured; 1Password isn't offering keys yet"
-        remind "Open 1Password, sign in, then Settings > Developer: turn on" \
-            "'Use the SSH agent' and 'Integrate with 1Password CLI'. In" \
-            "the SSH agent's Advanced options, set 'Ask approval for each" \
-            "new' to 'application', so one approval covers all of an" \
-            "app's terminals."
+        remind "1Password: open it, sign in, then Settings > Developer:" \
+            "turn on 'Use the SSH agent' and 'Integrate with 1Password" \
+            "CLI'. In the SSH agent's Advanced options, set 'Ask approval" \
+            "for each new' to 'application', so one approval covers all" \
+            "of an app's terminals."
         return 0
     fi
     # Public keys only. Handy for 'gh ssh-key add' and IdentityFile lines.

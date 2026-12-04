@@ -20,9 +20,9 @@ step_preflight() {
             "macOS $ver is too old; update to 15 or later first"
         return 1
     fi
-    [ "$arch" != "arm64" ] && remind "This is an Intel Mac. Homebrew" \
-        "stopped building for Intel in Sept 2026 and some packages will" \
-        "build from source."
+    [ "$arch" != "arm64" ] && remind "Intel Mac: Homebrew stopped" \
+        "building for Intel in Sept 2026, so some packages will build" \
+        "from source."
     if ! curl -fsSI --max-time 10 https://github.com >/dev/null; then
         result preflight FAILED "can't reach github.com"; return 1
     fi
@@ -99,10 +99,10 @@ step_security() {
             "if you'd rather Apple not hold it."
     fi
     grep -q 'enabled' <<<"$(csrutil status 2>/dev/null)" \
-        || remind "System Integrity Protection is off. Turn it back on" \
-            "from Recovery unless you need it off."
+        || remind "SIP: System Integrity Protection is off. Turn it back" \
+            "on from Recovery unless you need it off."
     grep -q 'enabled' <<<"$(spctl --status 2>/dev/null)" \
-        || remind "Gatekeeper is off. Turn it back on:" \
+        || remind "Gatekeeper: it's off. Turn it back on:" \
             "sudo spctl --global-enable"
 
     remind "Lock screen: System Settings > Lock Screen > 'Require password" \

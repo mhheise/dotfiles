@@ -10,7 +10,7 @@ step_xcode() {
     local xc=/Applications/Xcode.app notes failed="" out
     if [ ! -d "$xc" ]; then
         result xcode Skipped "Xcode isn't installed yet"
-        remind "Install Xcode (App Store, or turn on xcodes in the" \
+        remind "Xcode: install it (App Store, or turn on xcodes in the" \
             "Brewfile), then run: $SETUP_CMD --only xcode"
         return 0
     fi
@@ -72,15 +72,15 @@ step_android() {
     sm="$sdk/cmdline-tools/latest/bin/sdkmanager"
     if [ ! -d "$sdk" ]; then
         result android Skipped "no SDK yet"
-        remind "Open Android Studio once and finish its setup wizard (it" \
-            "installs the SDK). In $tools, also tick 'Android SDK" \
+        remind "Android Studio: open it once and finish its setup wizard" \
+            "(it installs the SDK). In $tools, also tick 'Android SDK" \
             "Command-line Tools'. Then run: $SETUP_CMD --only android,flutter"
         return 0
     fi
     if [ ! -x "$sm" ]; then
         result android Skipped "SDK found, but no command-line tools"
-        remind "$tools: tick 'Android SDK Command-line Tools', then run:" \
-            "$SETUP_CMD --only android,flutter"
+        remind "Android SDK: in $tools, tick 'Android SDK Command-line" \
+            "Tools', then run: $SETUP_CMD --only android,flutter"
         return 0
     fi
     # The pipeline's own status is useless here: yes always dies of SIGPIPE
@@ -110,8 +110,8 @@ step_flutter() {
     if grep -qE '^\[(!|✗)\]' <<<"$out"; then
         result flutter Done \
             "analytics off; flutter doctor lists issues (see above)"
-        remind "Fix what 'flutter doctor' flags. Most clear up after the" \
-            "xcode and android steps."
+        remind "Flutter: fix what 'flutter doctor' flags. Most clear up" \
+            "after the xcode and android steps."
     else
         result flutter Done "analytics off; flutter doctor is clean"
     fi
@@ -131,7 +131,7 @@ step_orbstack() {
         return 1
     fi
     result orbstack Done "opened OrbStack"
-    remind "Finish OrbStack's first-run window (choose Docker). In Settings," \
-        "turn on 'Start at login' if you want containers available right" \
-        "away."
+    remind "OrbStack: finish its first-run window (choose Docker). In" \
+        "Settings, turn on 'Start at login' if you want containers" \
+        "available right away."
 }

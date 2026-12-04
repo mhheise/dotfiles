@@ -173,7 +173,7 @@ mode_update() {
             result update-mas FAILED "see log"
         fi
         if [ "$UPDATE_SKIP_XCODE" = "yes" ] && [ -n "$xcode" ]; then
-            remind "An Xcode update is waiting. Install it when convenient:" \
+            remind "Xcode: an update is waiting. Install it when convenient:" \
                 "mas upgrade 497799835"
         fi
     fi
