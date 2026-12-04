@@ -41,8 +41,18 @@ brew_problem() {
     fi
 }
 
+# brew_tap_of <kind> <name>: prints owner/tap if the Brewfile lists the
+# entry with its tap ("owner/tap/name"). brew bundle list prints only
+# the short name.
+brew_tap_of() {
+    local word=brew
+    [ "$1" = cask ] && word=cask
+    sed -nE "s|^[[:space:]]*$word \"([^\"/]+/[^\"/]+)/([^\"/]+)\".*|\2 \1|p" \
+        "$BREWFILE" | awk -v n="$2" '$1 == n {print $2; exit}'
+}
+
 mode_dry_run() {
-    local problems=0 names json s kind n formulae casks i top
+    local problems=0 names json s kind n formulae casks i top tap
     step "Steps that would run"
     for s in $(list_items "$STEPS"); do selected "$s" && info "$s"; done
 
@@ -77,6 +87,15 @@ mode_dry_run() {
         fi
         for n in $names; do
             if ! brew info --json=v2 --$kind "$n" >"$json" 2>/dev/null; then
+                # On a new Mac, third-party taps aren't added yet;
+                # brew bundle adds them before it installs.
+                tap="$(brew_tap_of "$kind" "$n")"
+                if [ -n "$tap" ] && ! grep -qxF "$tap" <<<"$(brew tap)"
+                then
+                    info "$kind $n: in $tap, which isn't added yet" \
+                        "(brew bundle adds it), so not checked"
+                    continue
+                fi
                 warn "$kind $n: NOT FOUND (renamed or removed?)"
                 problems=$((problems + 1)); continue
             fi
