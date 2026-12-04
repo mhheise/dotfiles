@@ -18,7 +18,22 @@
 
 CHANGED=0; ERRORS=0
 
-# d <domain> <key> <type> <value>: writes the value only if it differs.
+# shown <value> <type>: a value as it reads in the list of changes:
+# booleans as true or false, your home folder as ~, and "unset" for a
+# setting that wasn't there.
+shown() {
+    # shellcheck disable=SC2088  # a literal ~ is the point
+    case "$2:$1" in
+        *:)                           echo "unset" ;;
+        -bool:1|-bool:true|-bool:yes) echo "true" ;;
+        -bool:*)                      echo "false" ;;
+        *:"$HOME"/*)                  echo "~/${1#"$HOME"/}" ;;
+        *)                            echo "$1" ;;
+    esac
+}
+
+# d <domain> <key> <type> <value>: writes the value only if it differs,
+# and prints what changed.
 # Domain "-g" means every app; "-currentHost <domain>" means this Mac only.
 d() {
     local domain="$1" key="$2" type="$3" value="$4" host="" now want
@@ -36,6 +51,10 @@ d() {
     # shellcheck disable=SC2086
     if defaults $host write "$domain" "$key" "$type" "$value"; then
         CHANGED=$((CHANGED + 1))
+        # What changed, as "domain key: old -> new". -g is every app.
+        [ "$domain" = "-g" ] && domain="global"
+        echo "    $domain${host:+ (this Mac)} $key: $(shown "$now" "$type")" \
+            "-> $(shown "$value" "$type")"
     else
         echo "    couldn't set $domain $key" >&2; ERRORS=$((ERRORS + 1))
     fi
