@@ -205,7 +205,7 @@ mode_update() {
 
     step "macOS updates"
     local su; su="$(softwareupdate --list 2>&1)"
-    if printf '%s' "$su" | grep -q '\* Label'; then
+    if grep -q '\* Label' <<<"$su"; then
         printf '%s\n' "$su" | grep -A1 '\* Label' | sed 's/^/    /'
         remind "macOS updates are waiting:" \
             "System Settings > General > Software Update"

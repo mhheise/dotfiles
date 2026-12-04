@@ -58,7 +58,7 @@ step_security() {
     local fw=/usr/libexec/ApplicationFirewall/socketfilterfw
     local notes="" changed=0 k
     # Reading these needs no sudo, so only ask for it when something differs.
-    if ! "$fw" --getglobalstate 2>/dev/null | grep -q 'enabled'; then
+    if ! grep -q 'enabled' <<<"$("$fw" --getglobalstate 2>/dev/null)"; then
         need_sudo || { result security FAILED "sudo refused"; return 1; }
         sudo "$fw" --setglobalstate on >/dev/null && changed=$((changed + 1))
     fi
@@ -70,8 +70,8 @@ step_security() {
         sudo "$fw" --setallowsignedapp on >/dev/null \
             && changed=$((changed + 1))
     fi
-    if ! "$fw" --getstealthmode 2>/dev/null \
-        | grep -q "is $FIREWALL_STEALTH"; then
+    if ! grep -q "is $FIREWALL_STEALTH" \
+        <<<"$("$fw" --getstealthmode 2>/dev/null)"; then
         need_sudo || { result security FAILED "sudo refused"; return 1; }
         sudo "$fw" --setstealthmode "$FIREWALL_STEALTH" >/dev/null \
             && changed=$((changed + 1))
@@ -90,7 +90,7 @@ step_security() {
     notes="$notes; auto security updates"
     [ "$changed" -gt 0 ] && notes="$notes; $changed setting(s) changed"
 
-    if fdesetup status 2>/dev/null | grep -q 'On'; then
+    if grep -q 'On' <<<"$(fdesetup status 2>/dev/null)"; then
         notes="$notes; FileVault on"
     else
         notes="$notes; FileVault OFF"
@@ -98,10 +98,10 @@ step_security() {
             "FileVault. Store the recovery key in 1Password, not in iCloud" \
             "if you'd rather Apple not hold it."
     fi
-    csrutil status 2>/dev/null | grep -q 'enabled' \
+    grep -q 'enabled' <<<"$(csrutil status 2>/dev/null)" \
         || remind "System Integrity Protection is off. Turn it back on" \
             "from Recovery unless you need it off."
-    spctl --status 2>/dev/null | grep -q 'enabled' \
+    grep -q 'enabled' <<<"$(spctl --status 2>/dev/null)" \
         || remind "Gatekeeper is off. Turn it back on:" \
             "sudo spctl --global-enable"
 
@@ -119,7 +119,7 @@ step_security() {
 step_time_machine() {
     local dest n=0 denied=0 p out notes app status=Done
     dest="$(tmutil destinationinfo 2>/dev/null)"
-    if printf '%s' "$dest" | grep -q '^Name'; then
+    if grep -q '^Name' <<<"$dest"; then
         notes="backing up to $(printf '%s' "$dest" \
             | awk -F' : ' '/^Name/ {print $2; exit}')"
     else
@@ -170,7 +170,7 @@ EOF
     fi
 
     if have asimov; then
-        brew services list 2>/dev/null | grep -q '^asimov .*started' \
+        grep -q '^asimov .*started' <<<"$(brew services list 2>/dev/null)" \
             || brew services start asimov >/dev/null 2>&1
         notes="$notes; asimov runs daily"
     fi

@@ -45,7 +45,7 @@ step_xcode() {
 
     notes="license accepted, first-launch done"
     out="$(xcrun simctl list runtimes 2>/dev/null)"
-    if ! printf '%s\n' "$out" | grep -q '^iOS'; then
+    if ! grep -q '^iOS' <<<"$out"; then
         if [ "$XCODE_IOS_PLATFORM" != "yes" ]; then
             remind "No iOS simulator runtime: Xcode > Settings >" \
                 "Components, or xcodebuild -downloadPlatform iOS"
@@ -107,7 +107,7 @@ step_flutter() {
     info "flutter doctor:"
     out="$(flutter doctor 2>&1)"
     printf '%s\n' "$out" | sed 's/^/      /'
-    if printf '%s' "$out" | grep -qE '^\[(!|✗)\]'; then
+    if grep -qE '^\[(!|✗)\]' <<<"$out"; then
         result flutter Done \
             "analytics off; flutter doctor lists issues (see above)"
         remind "Fix what 'flutter doctor' flags. Most clear up after the" \

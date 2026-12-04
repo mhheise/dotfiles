@@ -79,7 +79,7 @@ step_brew_bundle() {
     heartbeat_stop
     missing="$(brew_missing)"
     result brew-bundle FAILED "some items didn't install:"$'\n'"$missing"
-    if printf '%s' "$missing" | grep -q 'Xcode'; then
+    if grep -q 'Xcode' <<<"$missing"; then
         remind "Xcode didn't install: sign in to the App Store app, then" \
             "run: $SETUP_CMD --only brew-bundle,xcode"
     fi
