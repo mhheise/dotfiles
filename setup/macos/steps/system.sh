@@ -170,7 +170,9 @@ EOF
     fi
 
     if have asimov; then
-        grep -q '^asimov .*started' <<<"$(brew services list 2>/dev/null)" \
+        # asimov runs on a daily timer, so brew lists it as scheduled.
+        grep -qE '^asimov +(started|scheduled)' \
+            <<<"$(brew services list 2>/dev/null)" \
             || brew services start asimov >/dev/null 2>&1
         notes="$notes; asimov runs daily"
     fi
