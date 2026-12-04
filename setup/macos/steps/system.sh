@@ -117,7 +117,7 @@ step_security() {
 ## time-machine
 
 step_time_machine() {
-    local dest n=0 p notes
+    local dest n=0 denied=0 p out notes app status=Done
     dest="$(tmutil destinationinfo 2>/dev/null)"
     if printf '%s' "$dest" | grep -q '^Name'; then
         notes="backing up to $(printf '%s' "$dest" \
@@ -140,16 +140,39 @@ step_time_machine() {
             *"[Excluded]"*) continue ;;
         esac
         need_sudo || { result time-machine FAILED "sudo refused"; return 1; }
-        sudo tmutil addexclusion -p "$p" && n=$((n + 1))
+        if out="$(sudo tmutil addexclusion -p "$p" 2>&1)"; then
+            n=$((n + 1))
+        elif grep -q 'Full Disk Access' <<<"$out"; then
+            # Even with sudo, tmutil needs the terminal app that runs
+            # setup to have Full Disk Access.
+            denied=$((denied + 1))
+        else
+            warn "Couldn't exclude $(tilde "$p"): $out"
+        fi
     done <<EOF
 $(list_items "$TM_EXCLUDE")
 EOF
     notes="$notes; $n new exclusion(s)"
+    if [ "$denied" -gt 0 ]; then
+        # Skipped, not FAILED: rerunning setup can't grant the access.
+        status=Skipped
+        notes="$notes; $denied need Full Disk Access"
+        case "$TERM_PROGRAM" in
+            Apple_Terminal) app="Terminal" ;;
+            ghostty)        app="Ghostty" ;;
+            zed)            app="Zed" ;;
+            *)              app="your terminal app" ;;
+        esac
+        remind "Time Machine: $denied folder(s) couldn't be excluded from" \
+            "backups. In System Settings > Privacy & Security > Full Disk" \
+            "Access, turn on $app, open a new window, then run:" \
+            "$SETUP_CMD --only time-machine"
+    fi
 
     if have asimov; then
         brew services list 2>/dev/null | grep -q '^asimov .*started' \
             || brew services start asimov >/dev/null 2>&1
         notes="$notes; asimov runs daily"
     fi
-    result time-machine Done "$notes"
+    result time-machine "$status" "$notes"
 }
