@@ -224,8 +224,6 @@ if group "Core"
   cask "crest-browser"
 
   # Proton
-  # 2FA codes, synced with Proton
-  mas "Proton Authenticator", id: 6741758667
   cask "proton-drive"           # encrypted cloud storage
   cask "proton-mail"            # encrypted email
   cask "proton-mail-bridge"     # Proton Mail over IMAP/SMTP for mail apps
@@ -439,9 +437,9 @@ if group "Office"
   cask "zoom"                   # video meetings
 
   # iWork
-  mas "Keynote", id: 409183694  # presentations
-  mas "Numbers", id: 409203825  # spreadsheets
-  mas "Pages", id: 409201541    # documents
+  mas "Keynote", id: 361285480  # presentations
+  mas "Numbers", id: 361304891  # spreadsheets
+  mas "Pages", id: 361309726    # documents
 end
 
 
