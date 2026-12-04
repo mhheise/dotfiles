@@ -124,7 +124,7 @@ step_git() {
             "identity${changed:+ (${changed# })}; signing NOT set up yet"
         remind "Commit signing: in 1Password, add an SSH key and turn on" \
             "Settings > Developer > Use the SSH agent, then run:" \
-            "setup.sh --only git,ssh-1password"
+            "$SETUP_CMD --only git,ssh-1password"
         return 0
     fi
     key="$(printf '%s' "$key" | awk '{print $1" "$2}')"
@@ -182,9 +182,11 @@ step_ssh_1password() {
     n="$(printf '%s\n' "$keys" | grep -c '^ssh-')"
     result ssh-1password Done "$n key(s) available from 1Password"
     if have gh && ! gh auth status >/dev/null 2>&1; then
-        remind "GitHub: run 'gh auth login' (choose SSH, skip uploading a" \
-            "key), then: gh ssh-key add ~/.ssh/id_1password.pub --type" \
-            "authentication && gh ssh-key add ~/.ssh/id_1password.pub" \
-            "--type signing"
+        # The two admin scopes let gh add the authentication and signing
+        # keys; without them, gh ssh-key add fails until gh auth refresh.
+        remind "GitHub: run 'gh auth login -p ssh --skip-ssh-key -s" \
+            "admin:public_key,admin:ssh_signing_key', then:" \
+            "gh ssh-key add ~/.ssh/id_1password.pub --type authentication" \
+            "&& gh ssh-key add ~/.ssh/id_1password.pub --type signing"
     fi
 }

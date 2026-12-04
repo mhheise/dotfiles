@@ -113,7 +113,8 @@ you've signed in to 1Password and Proton Drive:
    apps). If nothing changed, run those steps directly:
 
    ```sh
-   setup.sh --only git,ssh-1password,manual-apps,dev-folders,fonts
+   ~/.local/share/chezmoi/setup/macos/setup.sh \
+       --only git,ssh-1password,manual-apps,dev-folders,fonts
    ```
 
    On Windows: `setup.ps1 -Only ssh-1password,git,dev-folders,fonts`.

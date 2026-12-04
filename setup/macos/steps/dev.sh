@@ -11,7 +11,7 @@ step_xcode() {
     if [ ! -d "$xc" ]; then
         result xcode Skipped "Xcode isn't installed yet"
         remind "Install Xcode (App Store, or turn on xcodes in the" \
-            "Brewfile), then run: setup.sh --only xcode"
+            "Brewfile), then run: $SETUP_CMD --only xcode"
         return 0
     fi
     # Each check runs without sudo; sudo is asked for only when one fails.
@@ -74,13 +74,13 @@ step_android() {
         result android Skipped "no SDK yet"
         remind "Open Android Studio once and finish its setup wizard (it" \
             "installs the SDK). In $tools, also tick 'Android SDK" \
-            "Command-line Tools'. Then run: setup.sh --only android,flutter"
+            "Command-line Tools'. Then run: $SETUP_CMD --only android,flutter"
         return 0
     fi
     if [ ! -x "$sm" ]; then
         result android Skipped "SDK found, but no command-line tools"
         remind "$tools: tick 'Android SDK Command-line Tools', then run:" \
-            "setup.sh --only android,flutter"
+            "$SETUP_CMD --only android,flutter"
         return 0
     fi
     # The pipeline's own status is useless here: yes always dies of SIGPIPE

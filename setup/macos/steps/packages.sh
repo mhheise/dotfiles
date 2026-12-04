@@ -53,7 +53,7 @@ step_brew_bundle() {
     result brew-bundle FAILED "some items didn't install:"$'\n'"$missing"
     if printf '%s' "$missing" | grep -q 'Xcode'; then
         remind "Xcode didn't install: sign in to the App Store app, then" \
-            "run: setup.sh --only brew-bundle,xcode"
+            "run: $SETUP_CMD --only brew-bundle,xcode"
     fi
     return 1
 }
@@ -102,7 +102,7 @@ step_manual_apps() {
             result manual-apps Skipped \
                 "Proton Drive/$PROTON_APPS hasn't synced yet"
             remind "Manual apps: once Proton Drive syncs $PROTON_APPS," \
-                "run 'chezmoi apply' (or setup.sh --only manual-apps)."
+                "run 'chezmoi apply' (or $SETUP_CMD --only manual-apps)."
             return 0
         fi
     fi

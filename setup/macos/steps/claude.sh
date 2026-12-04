@@ -120,7 +120,7 @@ EOF
             "in Chrome and turn on remote debugging" ;;
     esac
     [ -n "$waiting" ] && remind "MCP servers waiting for their app or" \
-        "tool:$waiting. Install it, then run: setup.sh --only mcp-servers"
+        "tool:$waiting. Install it, then run: $SETUP_CMD --only mcp-servers"
 
     if [ -n "$failed" ]; then
         result mcp-servers FAILED "couldn't add:$failed"; return 1

@@ -87,6 +87,9 @@ done
 
 ## Environment
 
+# How reminders tell you to rerun a step. The full path, because setup.sh
+# isn't on PATH.
+SETUP_CMD="$(tilde "$SETUP_DIR/setup.sh")"
 load_brew
 # Homebrew 6 asks before installing; this script has already decided.
 export HOMEBREW_NO_ASK=1
