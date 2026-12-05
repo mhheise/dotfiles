@@ -11,8 +11,9 @@ step_macos_defaults() {
     # defaults.sh lists what it changes, then "defaults.sh: N setting(s)
     # changed". It prints nothing when every setting is already right.
     out="$(mktemp)"
-    /bin/bash "$SETUP_DIR/defaults.sh" | tee "$out"
-    rc="${PIPESTATUS[0]}"
+    /bin/bash "$SETUP_DIR/defaults.sh" >"$out" 2>&1
+    rc=$?
+    show_output <"$out"
     n="$(sed -nE 's/.*defaults\.sh: ([0-9]+) setting.*/\1/p' "$out")"
     rm -f "$out"
     if [ "$rc" -ne 0 ]; then
@@ -46,8 +47,8 @@ step_hostname() {
     if [ -z "$COMPUTER_NAME" ]; then
         # Ask once, offering the current name, and keep the answer.
         if [ "$INTERACTIVE" = "yes" ]; then
-            COMPUTER_NAME="$(ask 'Name for this Mac:' \
-                "$(scutil --get ComputerName 2>/dev/null)")"
+            ask 'Name for this Mac:' "$(scutil --get ComputerName 2>/dev/null)"
+            COMPUTER_NAME="$ANSWER"
         fi
         if [ -z "$COMPUTER_NAME" ]; then
             result hostname Skipped "COMPUTER_NAME is empty"; return 0

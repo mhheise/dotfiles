@@ -26,8 +26,26 @@ fi
 INTERACTIVE="no"; [ -t 0 ] && INTERACTIVE="yes"
 
 step()  { printf '\n%s==> %s%s\n' "$C_STEP" "$*" "$C_OFF"; }
-info()  { printf '    %s\n' "$*"; }
-warn()  { printf '    %s%s%s\n' "$C_WARN" "$*" "$C_OFF"; }
+info()  { step_header; printf '    %s\n' "$*"; }
+warn()  { step_header; printf '    %s%s%s\n' "$C_WARN" "$*" "$C_OFF"; }
+
+# The step whose heading hasn't printed yet. setup.sh sets it as a step
+# starts, and step_header prints it just before the step's first output,
+# so a step that prints nothing shows only in the summary.
+PENDING_STEP=""
+step_header() {
+    [ -n "$PENDING_STEP" ] || return 0
+    step "$PENDING_STEP"; PENDING_STEP=""
+}
+# show_output: prints stdin, after the step's heading if there's any.
+# Read it from a file, not a pipe: a pipe would run this in a subshell,
+# where printing the heading wouldn't count.
+show_output() {
+    local l
+    while IFS= read -r l || [ -n "$l" ]; do
+        step_header; printf '%s\n' "$l"
+    done
+}
 
 ## Results
 
@@ -130,14 +148,18 @@ EOF
 
 ## Prompts and retries
 
-# ask <question> <default>: prints the answer, or the default when no one
-# is at the keyboard.
+# ask <question> <default>: sets ANSWER to the reply, or to the default
+# when no one is at the keyboard. Call it directly, not as $(ask ...): in
+# a subshell, the step's heading would end up in the answer.
+ANSWER=""
 ask() {
     local reply=""
     if [ "$INTERACTIVE" = "yes" ]; then
+        step_header
         read -r -p "    $1 ${2:+[$2] }" reply </dev/tty
     fi
-    printf '%s' "${reply:-$2}"
+    # shellcheck disable=SC2034  # the steps read it
+    ANSWER="${reply:-$2}"
 }
 
 # retry <tries> <command...>: waits 5s, then 10s... between attempts.

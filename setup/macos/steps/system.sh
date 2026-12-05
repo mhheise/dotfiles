@@ -14,7 +14,6 @@ step_preflight() {
         result preflight FAILED "don't run as root or with sudo"; return 1
     fi
     ver="$(sw_vers -productVersion)"; arch="$(uname -m)"; major="${ver%%.*}"
-    info "macOS $ver on $arch"
     if [ "$major" -lt 15 ]; then
         result preflight FAILED \
             "macOS $ver is too old; update to 15 or later first"

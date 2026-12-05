@@ -154,11 +154,12 @@ for s in $(list_items "$STEPS"); do
     if ! declare -F "$fn" >/dev/null; then
         warn "Unknown step in setup.conf: $s"; continue
     fi
-    step "$s"
-    CURRENT_STEP="$s"
+    PENDING_STEP="$s"; CURRENT_STEP="$s"
     if ! "$fn"; then
         # Later steps depend on these; stop rather than pile up errors.
         case "$s" in preflight|homebrew) summary; exit 1 ;; esac
     fi
+    # A step that printed nothing leaves no heading behind.
+    PENDING_STEP=""
 done
 summary

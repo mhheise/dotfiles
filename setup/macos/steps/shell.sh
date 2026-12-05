@@ -69,10 +69,13 @@ step_git() {
 
     name="$(git config --global user.name)"
     email="$(git config --global user.email)"
-    [ -z "$name" ] \
-        && name="$(ask 'Name for git commits:' "$(id -F 2>/dev/null)")"
-    [ -z "$email" ] \
-        && email="$(ask 'Email for git commits (GitHub noreply works):' '')"
+    if [ -z "$name" ]; then
+        ask 'Name for git commits:' "$(id -F 2>/dev/null)"; name="$ANSWER"
+    fi
+    if [ -z "$email" ]; then
+        ask 'Email for git commits (GitHub noreply works):' ''
+        email="$ANSWER"
+    fi
     [ -n "$name" ] && gset user.name "$name"
     [ -n "$email" ] && gset user.email "$email"
     [ -z "$email" ] && remind "Set your git email:" \
@@ -115,7 +118,7 @@ step_git() {
         elif [ "$n" -gt 1 ]; then
             info "1Password offers $n SSH keys:"
             printf '%s\n' "$keys" | awk '{print "      " NR ") " $NF}'
-            n="$(ask 'Which one signs commits?' 1)"
+            ask 'Which one signs commits?' 1; n="$ANSWER"
             key="$(printf '%s\n' "$keys" | sed -n "${n}p")"
         fi
     fi
@@ -146,17 +149,19 @@ step_git() {
 ## ssh-1password
 
 step_ssh_1password() {
-    local cfg="$HOME/.ssh/config" keys src url n agent
+    local cfg="$HOME/.ssh/config" keys src url n agent status=Already
+    local notes=""
     # chezmoi links ~/.1password/agent.sock to the agent's socket.
     mkdir -p "$HOME/.ssh"; chmod 700 "$HOME/.ssh"
     if grep -q '^[[:space:]]*IdentityAgent' "$cfg" 2>/dev/null; then
-        info "Your SSH config already sets IdentityAgent; left alone."
+        notes="; ~/.ssh/config already sets IdentityAgent (left alone)"
     else
         touch "$cfg"; chmod 600 "$cfg"
         # $OP_SOCK written with ~, which ssh expands itself.
         agent="\"$(tilde "$OP_SOCK")\""
         ensure_block "$cfg" "1Password SSH agent" \
             "Host *"$'\n'"  IdentityAgent $agent" top
+        status=Done; notes="; agent added to ~/.ssh/config"
     fi
 
     keys="$(op_keys)"
@@ -180,10 +185,11 @@ step_ssh_1password() {
         https://github.com/*)
             git -C "$src" remote set-url origin \
                 "git@github.com:${url#https://github.com/}" \
-                && info "dotfiles remote now uses SSH" ;;
+                && status=Done && notes="$notes; dotfiles remote now SSH" ;;
     esac
     n="$(printf '%s\n' "$keys" | grep -c '^ssh-')"
-    result ssh-1password Done "$n key(s) available from 1Password"
+    result ssh-1password "$status" \
+        "$n key(s) available from 1Password$notes"
     if have gh && ! gh auth status >/dev/null 2>&1; then
         # The two admin scopes let gh add the authentication and signing
         # keys; without them, gh ssh-key add fails until gh auth refresh.

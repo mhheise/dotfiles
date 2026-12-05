@@ -27,6 +27,8 @@ step_xcode() {
     fi
     if ! xcodebuild -checkFirstLaunchStatus 2>/dev/null; then
         need_sudo || { result xcode FAILED "sudo refused"; return 1; }
+        # It prints its progress itself.
+        step_header
         sudo xcodebuild -runFirstLaunch || failed="$failed, first launch"
     fi
     # "disabled" contains "enabled", so match the whole phrase.
@@ -128,10 +130,11 @@ step_flutter() {
     flutter config --no-analytics >/dev/null 2>&1
     dart --disable-analytics >/dev/null 2>&1
     flutter config --no-cli-animations >/dev/null 2>&1
-    info "flutter doctor:"
     out="$(flutter doctor 2>&1)"
-    printf '%s\n' "$out" | sed 's/^/      /'
+    # The report shows only when it flags something.
     if grep -qE '^\[(!|✗)\]' <<<"$out"; then
+        info "flutter doctor:"
+        printf '%s\n' "$out" | sed 's/^/      /'
         result flutter Done \
             "analytics off; flutter doctor lists issues (see above)"
         remind "Flutter: fix what 'flutter doctor' flags. Most clear up" \
