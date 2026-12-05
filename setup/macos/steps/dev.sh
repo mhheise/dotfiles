@@ -54,7 +54,8 @@ step_xcode() {
             *"Permission: disabled"*)
                 need_sudo || { result xcode FAILED "sudo refused"; return 1; }
                 status=Done
-                sudo xcrun mcp-server enable >/dev/null 2>&1 \
+                # shellcheck disable=SC2024  # the log is yours, not root's
+                sudo xcrun mcp-server enable >>"$LOG" 2>&1 \
                     || failed="$failed, MCP server"
                 ;;
         esac
@@ -63,8 +64,11 @@ step_xcode() {
             && [ "$(cat "$mcp_dir" 2>/dev/null)" != "$CODE_DIR" ]; then
             need_sudo || { result xcode FAILED "sudo refused"; return 1; }
             status=Done
-            if sudo xcrun mcp-server allow-folder "$CODE_DIR" >/dev/null 2>&1
-            then
+            # --always: for good, not just 24 hours. Its output goes to the
+            # log, in case it fails.
+            # shellcheck disable=SC2024  # the log is yours, not root's
+            if sudo xcrun mcp-server allow-folder "$CODE_DIR" --always \
+                >>"$LOG" 2>&1; then
                 mkdir -p "$STATE_DIR"; printf '%s\n' "$CODE_DIR" >"$mcp_dir"
             else
                 failed="$failed, MCP folder"
