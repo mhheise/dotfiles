@@ -18,10 +18,32 @@ step_macos_defaults() {
 
 ## hostname
 
+# save_local <comment> <name> <value>: adds a setting to this Mac's
+# setup.local.conf (not in git), creating the file if needed. %q quotes
+# the value for bash, so a name like Matt's MacBook stays one value.
+save_local() {
+    local f="$LOCAL_DIR/setup.local.conf"
+    if [ ! -f "$f" ]; then
+        printf '%s\n' "# This Mac's settings for setup.sh. It reads them" \
+            "# after setup.conf, so they win. Not in git." >"$f"
+    fi
+    printf '\n# %s\n%s=%q\n' "$1" "$2" "$3" >>"$f"
+}
+
 step_hostname() {
     local local_name
     if [ -z "$COMPUTER_NAME" ]; then
-        result hostname Skipped "COMPUTER_NAME is empty"; return 0
+        # Ask once, offering the current name, and keep the answer.
+        if [ "$INTERACTIVE" = "yes" ]; then
+            COMPUTER_NAME="$(ask 'Name for this Mac:' \
+                "$(scutil --get ComputerName 2>/dev/null)")"
+        fi
+        if [ -z "$COMPUTER_NAME" ]; then
+            result hostname Skipped "COMPUTER_NAME is empty"; return 0
+        fi
+        save_local "This Mac's name (hostname step)." \
+            COMPUTER_NAME "$COMPUTER_NAME"
+        info "Saved in $(tilde "$LOCAL_DIR/setup.local.conf")."
     fi
     # The network name: spaces become dashes, other symbols are dropped.
     local_name="$(printf '%s' "$COMPUTER_NAME" | tr ' ' '-' \
