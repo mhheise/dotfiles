@@ -73,8 +73,8 @@ cask_args "require-sha": true
 ## Android
 
 if group "Android"
-  cask "android-platform-tools" # adb and fastboot on PATH
-  cask "android-studio"         # Android IDE; installs the SDK
+  # The SDK itself (with adb) comes from the android step in setup.
+  cask "android-studio"         # Android IDE
   brew "ktlint"                 # Kotlin linter
   brew "scrcpy"                 # mirror and control an Android phone
 end

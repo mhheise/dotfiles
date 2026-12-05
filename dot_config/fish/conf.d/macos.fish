@@ -25,10 +25,12 @@ end
 
 ## App-provided tools
 
-# Android SDK, installed by Android Studio on first launch. adb itself
-# comes from Homebrew. fish_add_path skips folders that don't exist yet.
+# Android SDK, which setup installs (the android step) and Android Studio
+# shares. adb comes from its platform-tools. fish_add_path skips folders
+# that don't exist yet.
 set -gx ANDROID_HOME ~/Library/Android/sdk
-fish_add_path -g $ANDROID_HOME/emulator $ANDROID_HOME/cmdline-tools/latest/bin
+fish_add_path -g $ANDROID_HOME/platform-tools $ANDROID_HOME/emulator \
+    $ANDROID_HOME/cmdline-tools/latest/bin
 
 # OrbStack's docker and orb commands.
 fish_add_path -g ~/.orbstack/bin

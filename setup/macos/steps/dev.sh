@@ -65,33 +65,57 @@ step_xcode() {
 
 ## android
 
+# sdk_install <android> <sdk> <package...>: installs SDK packages with the
+# android command (which accepts their licenses), its progress bars going
+# to the log only. It exits 0 even when a package isn't found, so check
+# that each package's folder is there instead.
+sdk_install() {
+    local cli="$1" sdk="$2" pkg
+    shift 2
+    "$cli" --sdk="$sdk" sdk install "$@" </dev/null >>"$LOG" 2>&1
+    for pkg in "$@"; do
+        [ -d "$sdk/$pkg" ] || return 1
+    done
+}
+
+# Installs the Android SDK where Android Studio and Flutter look for it,
+# without Android Studio's setup wizard: the command-line tools (Flutter
+# wants them, and they bring the SDK's own android command) and
+# ANDROID_PACKAGES. A package's name is also its folder in the SDK.
 step_android() {
-    local sdk="$HOME/Library/Android/sdk" sm
-    local tools="Android Studio > Settings > Languages & Frameworks >"
-    tools="$tools Android SDK > SDK Tools"
-    sm="$sdk/cmdline-tools/latest/bin/sdkmanager"
-    if [ ! -d "$sdk" ]; then
-        result android Skipped "no SDK yet"
-        remind "Android Studio: open it once and finish its setup wizard" \
-            "(it installs the SDK). In $tools, also tick 'Android SDK" \
-            "Command-line Tools'. Then run: $SETUP_CMD --only android,flutter"
+    local sdk="$HOME/Library/Android/sdk" cli pkg missing="" cask="" rc
+    for pkg in cmdline-tools/latest $(list_items "$ANDROID_PACKAGES"); do
+        [ -d "$sdk/$pkg" ] || missing="$missing $pkg"
+    done
+    if [ -z "$missing" ]; then
+        result android Already "every package is in $(tilde "$sdk")"
         return 0
     fi
-    if [ ! -x "$sm" ]; then
-        result android Skipped "SDK found, but no command-line tools"
-        remind "Android SDK: in $tools, tick 'Android SDK Command-line" \
-            "Tools', then run: $SETUP_CMD --only android,flutter"
-        return 0
+    cli="$sdk/cmdline-tools/latest/bin/android"
+    if [ ! -x "$cli" ]; then
+        # A new SDK: the android-cli cask's copy installs it, then comes
+        # off again if setup added it, so the SDK's copy is the only one
+        # on PATH.
+        if ! brew list --cask android-cli >/dev/null 2>&1; then
+            if ! brew install --cask android-cli >>"$LOG" 2>&1; then
+                result android FAILED "couldn't install the android-cli cask"
+                return 1
+            fi
+            cask=android-cli
+        fi
+        cli="$(brew --prefix)/bin/android"
     fi
-    # The pipeline's own status is useless here: yes always dies of SIGPIPE
-    # once sdkmanager stops reading, so check sdkmanager's alone.
-    yes | ANDROID_HOME="$sdk" "$sm" --licenses >/dev/null 2>&1
-    local rc="${PIPESTATUS[1]}"
+    info "Installing into $(tilde "$sdk"):$missing" \
+        "(the android command's output is in the log)"
+    # shellcheck disable=SC2086  # one argument per package
+    sdk_install "$cli" "$sdk" $missing; rc=$?
+    [ -n "$cask" ] && brew uninstall --cask "$cask" >>"$LOG" 2>&1
     if [ "$rc" -ne 0 ]; then
-        result android FAILED "sdkmanager --licenses exited $rc"
+        result android FAILED "some SDK packages didn't install; see log"
         return 1
     fi
-    result android Done "SDK licenses accepted ($sdk)"
+    missing="$(sed 's/^ //; s/ /, /g' <<<"$missing")"
+    result android Done "installed $missing ($(tilde "$sdk"))"
 }
 
 ## flutter
