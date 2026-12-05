@@ -80,6 +80,7 @@ function Invoke-Steps($List) {
         } catch {
             Add-Result 'step' $name 'FAILED' "$_"
         }
+        Set-ReminderStep $name
     }
 
     if ($script:ExplorerChanged -and -not $script:ExplorerRestarted) {

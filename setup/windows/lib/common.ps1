@@ -34,6 +34,108 @@ function Add-Result(
     })
 }
 
+## Reminders
+
+# The groups in "Still to do", each with the steps (and package sections)
+# whose reminders it holds, in the order to work through them, as
+# REMIND_ORDER in the Mac's lib/common.sh. Anything else goes under Other.
+$ReminderGroups = [ordered]@{
+    'Accounts and keys'  = @('ssh-1password', 'git')
+    'Shell and terminal' = @('fish', 'mise')
+    'Apps and files'     = @('scoop', 'winget', 'manual', 'dev-folders',
+                             'fonts')
+    'Developer tools'    = @('android', 'flutter', 'wsl', 'npcap',
+                             'usbpcap')
+    'Claude Code'        = @('mcp-servers', 'claude-plugins')
+}
+
+# Set-ReminderStep <step>: marks the reminders added since the last call
+# as that step's, so Show-Reminders can group them. Called after each
+# step and package section; the 21 places that add a reminder don't need
+# to know.
+function Set-ReminderStep([string]$Step) {
+    while ($script:ReminderSteps.Count -lt $script:Reminders.Count) {
+        $script:ReminderSteps.Add($Step)
+    }
+}
+
+# The console's width, at most 100 (long lines are hard to read), or 80
+# when it can't be read or seems too narrow.
+function Get-ConsoleWidth {
+    $w = 0
+    try { $w = $Host.UI.RawUI.WindowSize.Width } catch { $w = 0 }
+    if ($w -lt 40) { $w = 80 }
+    if ($w -gt 100) { $w = 100 }
+    return $w
+}
+
+# Format-Wrapped <text> <width> <first>: the text as lines no wider than
+# the width. The first line starts with <first>, the rest with as many
+# spaces, so they line up under its text. Words are never split, so a
+# long command or URL stays copyable.
+function Format-Wrapped([string]$Text, [int]$Width, [string]$First) {
+    $pad = ' ' * $First.Length
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $line = $First
+    $start = $true
+    foreach ($word in ($Text -split ' ' | Where-Object { $_ })) {
+        if (-not $start -and $line.Length + 1 + $word.Length -gt $Width) {
+            $lines.Add($line)
+            $line = $pad
+            $start = $true
+        }
+        if ($start) { $line += $word } else { $line += " $word" }
+        $start = $false
+    }
+    $lines.Add($line)
+    return $lines
+}
+
+# Show-Reminders: the "Still to do" list, grouped as $ReminderGroups says
+# and numbered straight through. Each item's number is dimmed, and a
+# short label before its first colon ("Atuin:") is brighter.
+function Show-Reminders {
+    $n = $script:Reminders.Count
+    if ($n -eq 0) { return }
+    Set-ReminderStep 'other'
+    $width = Get-ConsoleWidth
+    $listed = @($ReminderGroups.Values | ForEach-Object { $_ })
+    $groups = [ordered]@{}
+    foreach ($g in $ReminderGroups.Keys) { $groups[$g] = $ReminderGroups[$g] }
+    $groups['Other'] = @($script:ReminderSteps |
+        Where-Object { $listed -notcontains $_ } | Select-Object -Unique)
+
+    Write-Step "Still to do ($n)"
+    $num = 0
+    foreach ($g in $groups.Keys) {
+        # A step's reminders keep the order the steps ran in.
+        $items = @(foreach ($step in $groups[$g]) {
+            for ($i = 0; $i -lt $n; $i++) {
+                if ($script:ReminderSteps[$i] -eq $step) {
+                    $script:Reminders[$i]
+                }
+            }
+        })
+        if ($items.Count -eq 0) { continue }
+        Write-Host ''
+        Write-Host "  $g" -ForegroundColor Cyan
+        foreach ($text in $items) {
+            $num++
+            $first = '    {0,2}. ' -f $num
+            $lines = @(Format-Wrapped $text $width $first)
+            Write-Host $first.TrimEnd() -ForegroundColor DarkGray -NoNewline
+            $rest = $lines[0].Substring($first.Length)
+            if ($rest -match '^([^:.]{1,30}:)(.*)$') {
+                Write-Host " $($Matches[1])" -ForegroundColor White -NoNewline
+                Write-Host $Matches[2]
+            } else {
+                Write-Host " $rest"
+            }
+            for ($k = 1; $k -lt $lines.Count; $k++) { Write-Host $lines[$k] }
+        }
+    }
+}
+
 function Test-Interactive {
     [Environment]::UserInteractive -and -not [Console]::IsInputRedirected
 }

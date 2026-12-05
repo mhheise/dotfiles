@@ -90,6 +90,8 @@ $Results = [System.Collections.Generic.List[object]]::new()
 $script:GsudoCached   = $false
 $script:RebootReasons = [System.Collections.Generic.List[string]]::new()
 $script:Reminders     = [System.Collections.Generic.List[string]]::new()
+# The step each reminder came from (Set-ReminderStep), for grouping.
+$script:ReminderSteps = [System.Collections.Generic.List[string]]::new()
 
 ## Libraries and steps
 
@@ -161,7 +163,7 @@ function Show-Summary {
         Write-Host ("`nRestart Windows to finish: " +
             "$($script:RebootReasons -join ', ').") -ForegroundColor Magenta
     }
-    foreach ($r in $script:Reminders) { Write-Host "Reminder: $r" }
+    Show-Reminders
 }
 
 ## Main
@@ -228,8 +230,11 @@ try {
         } elseif ($plan.Steps -contains 'defender-exclusion') {
             Add-DefenderExclusion
         }
+        Set-ReminderStep 'scoop'
         if ($selected -contains 'winget') { Invoke-WingetSection $plan }
+        Set-ReminderStep 'winget'
         if ($selected -contains 'manual') { Invoke-ManualSection $plan }
+        Set-ReminderStep 'manual'
         Invoke-Steps $plan
         if ($plan.Steps -contains 'cleanup') { Invoke-ScoopCleanup }
     }
@@ -246,9 +251,11 @@ finally {
     $npcap = 'HKLM:\SYSTEM\CurrentControlSet\Services\npcap'
     if (@($script:SetupConfig.Steps) -notcontains 'npcap' -and
         (Test-ScoopApp 'extras/wireshark') -and -not (Test-Path $npcap)) {
+        Set-ReminderStep 'other'
         $script:Reminders.Add('Wireshark needs Npcap for live capture: ' +
             'add "npcap" to Steps in setup.psd1, then run: ' +
             "$script:SetupCmd -Only npcap")
+        Set-ReminderStep 'npcap'
     }
 
     Show-Summary
