@@ -143,6 +143,9 @@ step_flutter() {
 
 ## orbstack
 
+# Opens OrbStack once, so its first-run window (where you choose Docker)
+# is waiting. It opens in the background, behind the terminal, and never
+# again once OrbStack has run (it then has ~/.orbstack).
 step_orbstack() {
     if [ ! -d /Applications/OrbStack.app ]; then
         result orbstack Skipped "OrbStack isn't installed"; return 0
@@ -150,12 +153,16 @@ step_orbstack() {
     if have docker && docker info >/dev/null 2>&1; then
         result orbstack Already "Docker engine is running"; return 0
     fi
-    if ! open -a OrbStack 2>/dev/null; then
+    if [ -d "$HOME/.orbstack" ]; then
+        result orbstack Already "set up; open it when you need Docker"
+        return 0
+    fi
+    if ! open -g -a OrbStack 2>/dev/null; then
         result orbstack FAILED "couldn't open OrbStack; open it yourself"
         return 1
     fi
-    result orbstack Done "opened OrbStack"
-    remind "OrbStack: finish its first-run window (choose Docker). In" \
-        "Settings, turn on 'Start at login' if you want containers" \
-        "available right away."
+    result orbstack Done "opened OrbStack in the background"
+    remind "OrbStack: finish its first-run window, behind this one (choose" \
+        "Docker). In Settings, turn on 'Start at login' if you want" \
+        "containers available right away."
 }
