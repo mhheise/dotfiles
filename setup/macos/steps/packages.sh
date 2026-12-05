@@ -63,6 +63,13 @@ save_caveats() {
     # Only what the Brewfile lists, not the dependencies it pulled in.
     new="$(grep -Fx -f <(brew bundle list --formula --cask 2>/dev/null) \
         <<<"$new")"
+    # Leave out notes about what this repo already does or chose not to:
+    # the GNU tools explain their g-prefixed names and gnubin folders
+    # (macOS's own commands stay first on purpose), git-lfs asks for git
+    # lfs install (the shared git config has its settings), and mise
+    # notes that fish activates it (config.fish does).
+    new="$(grep -vxE 'coreutils|gawk|git-lfs|gnu-sed|gnu-tar|make|mise' \
+        <<<"$new")"
     [ -n "$new" ] || return 0
     file="${LOG%.log}-caveats.txt"
     # shellcheck disable=SC2086  # one argument per package name
