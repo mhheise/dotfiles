@@ -55,12 +55,14 @@ op_keys() {
 
 step_git() {
     local inc="$HOME/.config/git/local.gitconfig" signers
-    local name email key keys n changed="" k stale=""
+    local name email key keys n changed="" k stale="" before status
     signers="$HOME/.config/git/allowed_signers"
     mkdir -p "$HOME/.config/git"
     # With no ~/.gitconfig, git config --global writes to the shared
     # ~/.config/git/config instead, which the next chezmoi apply would undo.
     touch "$HOME/.gitconfig"
+    # Already, unless a file this step writes ends up different.
+    before="$(files_sum "$HOME/.gitconfig" "$inc" "$signers")"
     # Only sets keys that aren't set yet, so your own choices win.
     gset() {
         git config --global --get "$1" >/dev/null 2>&1 && return 0
@@ -122,8 +124,11 @@ step_git() {
             key="$(printf '%s\n' "$keys" | sed -n "${n}p")"
         fi
     fi
+    status=Done
+    [ "$(files_sum "$HOME/.gitconfig" "$inc" "$signers")" = "$before" ] \
+        && status=Already
     if [ -z "$key" ] || [ ! -x "$OP_SIGN" ]; then
-        result git Done \
+        result git "$status" \
             "identity${changed:+ (${changed# })}; signing NOT set up yet"
         remind "Commit signing: in 1Password, add an SSH key and turn on" \
             "Settings > Developer > Use the SSH agent, then run:" \
@@ -142,7 +147,10 @@ step_git() {
         git config --file "$inc" gpg.ssh.allowedSignersFile \
             "~/.config/git/allowed_signers"
     fi
-    result git Done \
+    status=Done
+    [ "$(files_sum "$HOME/.gitconfig" "$inc" "$signers")" = "$before" ] \
+        && status=Already
+    result git "$status" \
         "identity${changed:+ (${changed# })}; commits signed via 1Password"
 }
 

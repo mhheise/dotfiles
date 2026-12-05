@@ -7,7 +7,7 @@
 ## xcode
 
 step_xcode() {
-    local xc=/Applications/Xcode.app notes failed="" out
+    local xc=/Applications/Xcode.app notes failed="" out status=Already
     if [ ! -d "$xc" ]; then
         result xcode Skipped "Xcode isn't installed yet"
         remind "Xcode: install it (App Store, or turn on xcodes in the" \
@@ -17,16 +17,19 @@ step_xcode() {
     # Each check runs without sudo; sudo is asked for only when one fails.
     if [ "$(xcode-select -p 2>/dev/null)" != "$xc/Contents/Developer" ]; then
         need_sudo || { result xcode FAILED "sudo refused"; return 1; }
+        status=Done
         sudo xcode-select -s "$xc/Contents/Developer" \
             || failed="$failed, xcode-select"
     fi
     if ! xcodebuild -license check >/dev/null 2>&1; then
         need_sudo || { result xcode FAILED "sudo refused"; return 1; }
+        status=Done
         sudo xcodebuild -license accept 2>/dev/null \
             || failed="$failed, license"
     fi
     if ! xcodebuild -checkFirstLaunchStatus 2>/dev/null; then
         need_sudo || { result xcode FAILED "sudo refused"; return 1; }
+        status=Done
         # It prints its progress itself.
         step_header
         sudo xcodebuild -runFirstLaunch || failed="$failed, first launch"
@@ -36,6 +39,7 @@ step_xcode() {
         *"currently enabled"*) ;;
         *)
             need_sudo || { result xcode FAILED "sudo refused"; return 1; }
+            status=Done
             sudo DevToolsSecurity -enable >/dev/null \
                 || failed="$failed, DevToolsSecurity"
             ;;
@@ -56,13 +60,15 @@ step_xcode() {
                 "minutes)..."
             if xcodebuild -downloadPlatform iOS; then
                 notes="$notes, iOS simulator installed"
+                status=Done
             else
                 notes="$notes, iOS simulator download FAILED"
                 remind "Retry: xcodebuild -downloadPlatform iOS"
             fi
         fi
     fi
-    result xcode Done "$notes ($(xcodebuild -version 2>/dev/null | head -1))"
+    result xcode "$status" \
+        "$notes ($(xcodebuild -version 2>/dev/null | head -1))"
 }
 
 ## android
@@ -123,24 +129,31 @@ step_android() {
 ## flutter
 
 step_flutter() {
-    local out
+    local out files before status=Done
     if ! have flutter; then
         result flutter Skipped "flutter isn't in mise's tools"; return 0
     fi
+    # Already, unless these change Flutter's or Dart's settings.
+    files="$HOME/.config/flutter/settings"
+    files="$files $HOME/.dart-tool/dart-flutter-telemetry.config"
+    # shellcheck disable=SC2086  # two paths without spaces
+    before="$(files_sum $files)"
     flutter config --no-analytics >/dev/null 2>&1
     dart --disable-analytics >/dev/null 2>&1
     flutter config --no-cli-animations >/dev/null 2>&1
+    # shellcheck disable=SC2086
+    [ "$(files_sum $files)" = "$before" ] && status=Already
     out="$(flutter doctor 2>&1)"
     # The report shows only when it flags something.
     if grep -qE '^\[(!|✗)\]' <<<"$out"; then
         info "flutter doctor:"
         printf '%s\n' "$out" | sed 's/^/      /'
-        result flutter Done \
+        result flutter "$status" \
             "analytics off; flutter doctor lists issues (see above)"
         remind "Flutter: fix what 'flutter doctor' flags. Most clear up" \
             "after the xcode and android steps."
     else
-        result flutter Done "analytics off; flutter doctor is clean"
+        result flutter "$status" "analytics off; flutter doctor is clean"
     fi
 }
 

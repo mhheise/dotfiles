@@ -115,7 +115,11 @@ step_security() {
         "Developer Tools, turn on Ghostty. Builds run faster because macOS" \
         "skips its malware scan for programs started from that terminal;" \
         "only do it for terminals you trust."
-    result security Done "$notes"
+    if [ "$changed" -gt 0 ]; then
+        result security Done "$notes"
+    else
+        result security Already "$notes"
+    fi
 }
 
 ## time-machine

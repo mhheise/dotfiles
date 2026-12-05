@@ -191,6 +191,10 @@ app_installed() {
 
 ## Files
 
+# files_sum <file...>: a checksum of the files' contents, so a step can
+# tell whether it changed them. Missing files count as empty.
+files_sum() { cat "$@" 2>/dev/null | shasum | cut -d' ' -f1; }
+
 # proton_dir <folder>: prints the path of <folder> in Proton Drive. Fails
 # if Proton Drive isn't signed in or hasn't synced the folder yet.
 proton_dir() {
