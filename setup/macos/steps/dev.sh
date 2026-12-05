@@ -8,6 +8,7 @@
 
 step_xcode() {
     local xc=/Applications/Xcode.app notes failed="" out status=Already
+    local mcp_dir
     if [ ! -d "$xc" ]; then
         result xcode Skipped "Xcode isn't installed yet"
         remind "Xcode: install it (App Store, or turn on xcodes in the" \
@@ -44,12 +45,40 @@ step_xcode() {
                 || failed="$failed, DevToolsSecurity"
             ;;
     esac
+    # Xcode's MCP server (xcode in MCP_SERVERS) needs headless mode, which
+    # is off until enabled, and serves only folders you allow. CODE_DIR is
+    # allowed once (a marker records it), so agents can build any project
+    # there. Older Xcodes have no mcp-server, and skip this.
+    if xcrun --find mcp-server >/dev/null 2>&1; then
+        case "$(xcrun mcp-server status 2>/dev/null)" in
+            *"Permission: disabled"*)
+                need_sudo || { result xcode FAILED "sudo refused"; return 1; }
+                status=Done
+                sudo xcrun mcp-server enable >/dev/null 2>&1 \
+                    || failed="$failed, MCP server"
+                ;;
+        esac
+        mcp_dir="$STATE_DIR/xcode-mcp-folder"
+        if [ -d "$CODE_DIR" ] \
+            && [ "$(cat "$mcp_dir" 2>/dev/null)" != "$CODE_DIR" ]; then
+            need_sudo || { result xcode FAILED "sudo refused"; return 1; }
+            status=Done
+            if sudo xcrun mcp-server allow-folder "$CODE_DIR" >/dev/null 2>&1
+            then
+                mkdir -p "$STATE_DIR"; printf '%s\n' "$CODE_DIR" >"$mcp_dir"
+            else
+                failed="$failed, MCP folder"
+            fi
+        fi
+    fi
     if [ -n "$failed" ]; then
         result xcode FAILED "couldn't finish: ${failed#, }"
         return 1
     fi
 
     notes="license accepted, first-launch done"
+    [ -f "$STATE_DIR/xcode-mcp-folder" ] \
+        && notes="$notes, MCP server on for $(tilde "$CODE_DIR")"
     out="$(xcrun simctl list runtimes 2>/dev/null)"
     if ! grep -q '^iOS' <<<"$out"; then
         if [ "$XCODE_IOS_PLATFORM" != "yes" ]; then
