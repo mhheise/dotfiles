@@ -29,7 +29,7 @@
         'telemetry-optout'   # opt-out variables, plus DO_NOT_TRACK
         'editor'             # EDITOR and VISUAL (git uses them too)
         'config-dirs'        # bat and eza read ~/.config, as on the Mac
-        'android'            # ANDROID_HOME, SDK licenses (after its wizard)
+        'android'            # Android SDK: command-line tools, adb, platform
         'flutter'            # analytics off, then flutter doctor
         'dev-folders'        # Proton Drive copies, Norde clone, reminders
         'fonts'              # installs the fonts in FontsDir (Proton Drive)
@@ -46,6 +46,16 @@
     )
 
     ## Values for the steps above
+
+    # Android SDK packages (android step), in %LOCALAPPDATA%\Android\Sdk.
+    # Gradle fetches what else a project needs. The same list as
+    # ANDROID_PACKAGES in setup/macos/setup.conf; change both. Keep the
+    # platform at the API level Flutter compiles against.
+    AndroidPackages = @(
+        'build-tools/36.1.0'     # newest stable 36.x
+        'platform-tools'         # adb and fastboot
+        'platforms/android-36'   # Flutter 3.50's compileSdk
+    )
 
     # Scoop apps whose right-click entries to add (per-user, no admin).
     ContextMenus = @(

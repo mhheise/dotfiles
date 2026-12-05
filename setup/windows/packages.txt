@@ -53,7 +53,7 @@ nonportable
 
 [Android]
 # The JDK (Temurin 21) comes from mise; see Mise in setup.psd1.
-extras/android-studio         # Android IDE (installs the SDK)
+extras/android-studio         # Android IDE (setup installs the SDK)
 
 [Apps]
 # Browsers and communication
@@ -340,7 +340,7 @@ extras/openlogi               # Logitech mouse buttons, local-first
 extras/openrgb                # RGB lighting without vendor apps
 extras/rtss                   # RivaTuner: Afterburner's FPS overlay
 # adb and fastboot on PATH: sideload APKs, grant app permissions, backups,
-# flashing. Android Studio's copy isn't on PATH.
+# flashing. With the Android group on, the SDK's copy replaces this one.
 main/adb
 main/scrcpy                   # mirror and control an Android phone
 

@@ -178,6 +178,9 @@ function Invoke-ScoopSection($List, $Groups) {
         foreach ($app in $g.Apps) {
             # Skip an app an earlier group already listed.
             if (-not $done.Add((Get-AppName $app))) { continue }
+            # Once the Android SDK has its own adb, the android step
+            # removes Scoop's, so don't put it back.
+            if ($app -eq 'main/adb' -and (Test-SdkAdb)) { continue }
             Install-ScoopApp $app
         }
     }

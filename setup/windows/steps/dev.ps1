@@ -5,47 +5,84 @@
 
 ## android
 
+# The SDK folder Android Studio and Flutter look in.
+function Get-AndroidSdk { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
+
+# Whether the SDK has its own adb. The Scoop step then skips main/adb,
+# so there's one adb (flutter doctor warns about two).
+function Test-SdkAdb {
+    $adb = Join-Path (Get-AndroidSdk) 'platform-tools\adb.exe'
+    Test-Path -LiteralPath $adb
+}
+
+# Installs the Android SDK without Android Studio's setup wizard, the
+# same as the Mac's android step: the command-line tools (Flutter wants
+# them, and they bring the SDK's own android command) and AndroidPackages
+# from setup.psd1. A package's name is also its folder in the SDK.
 function Set-AndroidSdk {
-    $sdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
-    $sm = Join-Path $sdk 'cmdline-tools\latest\bin\sdkmanager.bat'
-    $tools = 'Android Studio > Settings > Languages & Frameworks > ' +
-        'Android SDK > SDK Tools'
+    $sdk = Get-AndroidSdk
     if (-not (Test-ScoopApp 'extras/android-studio')) {
         Add-Result 'step' 'android' 'Skipped' `
             "Android Studio isn't installed (Android group)"
         return
     }
-    if (-not (Test-Path -LiteralPath $sdk)) {
-        Add-Result 'step' 'android' 'Skipped' 'no SDK yet'
-        $script:Reminders.Add('Open Android Studio once and finish its ' +
-            "setup wizard (it installs the SDK). In $tools, also tick " +
-            "'Android SDK Command-line Tools'. Then run: " +
-            "$script:SetupCmd -Only android,flutter")
-        return
+    $done = @()
+    $packages = @('cmdline-tools/latest') +
+        @($script:SetupConfig.AndroidPackages | Where-Object { $_ })
+    $missing = @($packages | Where-Object {
+        -not (Test-Path -LiteralPath (Join-Path $sdk $_)) })
+
+    if ($missing) {
+        $cli = Join-Path $sdk 'cmdline-tools\latest\bin\android.exe'
+        $added = $false
+        if (-not (Test-Path -LiteralPath $cli)) {
+            # A new SDK: Scoop's android-cli installs it, then comes off
+            # again if setup added it. While installed, it points
+            # ANDROID_HOME and PATH at an SDK of its own.
+            if (-not (Test-ScoopApp 'main/android-cli')) {
+                scoop install main/android-cli *> $null
+                $added = $true
+            }
+            $cli = Join-Path (Get-AppDir 'main/android-cli') 'android-cli.exe'
+        }
+        Write-Host "    Installing into ${sdk}: $($missing -join ' ')"
+        # Its progress bars only show if something goes wrong. It exits 0
+        # even when a package isn't found, so check the folders instead.
+        $out = @(& $cli "--sdk=$sdk" sdk install @missing 2>&1)
+        if ($added) { scoop uninstall android-cli --purge *> $null }
+        $failed = @($missing | Where-Object {
+            -not (Test-Path -LiteralPath (Join-Path $sdk $_)) })
+        if ($failed) {
+            $out | Select-Object -Last 10 |
+                ForEach-Object { Write-Host "      $_" }
+            Add-Result 'step' 'android' 'FAILED' `
+                "didn't install: $($failed -join ', ')"
+            return
+        }
+        $done += "installed $($missing -join ', ')"
     }
 
     # Android tools and Gradle find the SDK through ANDROID_HOME, as the
-    # Mac sets it in macos.fish.
-    $done = @()
+    # Mac sets it in macos.fish. Set after android-cli comes off, since
+    # removing it clears the ANDROID_HOME it set.
     if (Set-UserEnv 'ANDROID_HOME' $sdk) { $done += 'ANDROID_HOME' }
 
-    if (-not (Test-Path -LiteralPath $sm)) {
-        Add-Result 'step' 'android' 'Skipped' `
-            'SDK found, but no command-line tools'
-        $script:Reminders.Add("${tools}: tick 'Android SDK Command-line " +
-            "Tools', then run: $script:SetupCmd -Only android,flutter")
-        return
+    # adb from the SDK's platform-tools replaces Scoop's main/adb.
+    if (Test-SdkAdb) {
+        if (Add-UserPathEntry '%LOCALAPPDATA%\Android\Sdk\platform-tools') {
+            $done += 'platform-tools on user PATH'
+        }
+        if (Test-ScoopApp 'main/adb') {
+            scoop uninstall adb *> $null
+            $done += "Scoop's adb removed"
+        }
     }
-    $code = Invoke-Quiet ("(for /l %i in (1,1,50) do @echo y) | " +
-        "`"$sm`" --licenses")
-    if ($code -ne 0) {
-        Add-Result 'step' 'android' 'FAILED' `
-            "sdkmanager --licenses exited $code"
-        return
+
+    if ($done) {
+        Add-Result 'step' 'android' 'Installed' "$($done -join '; ') ($sdk)"
+    } else {
+        Add-Result 'step' 'android' 'Already' "every package is in $sdk"
     }
-    $done += 'SDK licenses accepted'
-    Add-Result 'step' 'android' 'Installed' `
-        "$($done -join ', ') ($sdk)"
 }
 
 ## flutter
