@@ -103,8 +103,8 @@ function Set-FlutterConfig {
     if ($out -match '^\[(!|x|X|\u2717)\]') {
         Add-Result 'step' 'flutter' 'Installed' `
             'analytics off; flutter doctor lists issues (see log)'
-        $script:Reminders.Add("Fix what 'flutter doctor' flags. Most " +
-            'clear up after the android step.')
+        $script:Reminders.Add("Flutter: fix what 'flutter doctor' " +
+            'flags. Most clear up after the android step.')
     } else {
         Add-Result 'step' 'flutter' 'Installed' `
             'analytics off; flutter doctor is clean'

@@ -252,8 +252,8 @@ finally {
     if (@($script:SetupConfig.Steps) -notcontains 'npcap' -and
         (Test-ScoopApp 'extras/wireshark') -and -not (Test-Path $npcap)) {
         Set-ReminderStep 'other'
-        $script:Reminders.Add('Wireshark needs Npcap for live capture: ' +
-            'add "npcap" to Steps in setup.psd1, then run: ' +
+        $script:Reminders.Add('Npcap: Wireshark needs it for live ' +
+            'capture. Add "npcap" to Steps in setup.psd1, then run: ' +
             "$script:SetupCmd -Only npcap")
         Set-ReminderStep 'npcap'
     }

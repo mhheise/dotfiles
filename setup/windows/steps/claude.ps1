@@ -154,8 +154,8 @@ function Register-McpServers {
             'remote debugging.')
     }
     if ($waiting) {
-        $script:Reminders.Add('MCP servers waiting for their app or tool: ' +
-            "$($waiting -join ' '). Install it, then run: " +
+        $script:Reminders.Add('MCP servers: these wait for their app or ' +
+            "tool: $($waiting -join ' '). Install it, then run: " +
             "$script:SetupCmd -Only mcp-servers")
     }
 
@@ -227,8 +227,8 @@ function Install-ClaudePlugins {
     }
 
     if ($failed) {
-        $script:Reminders.Add('Claude Code plugins to install by hand (run ' +
-            "/plugin in Claude Code): $($failed -join ' ')")
+        $script:Reminders.Add('Claude Code plugins: install these by ' +
+            "hand with /plugin in Claude Code: $($failed -join ' ')")
         $parts = @()
         if ($added) { $parts += "installed: $($added -join ' ')" }
         if ($updated) { $parts += "updated: $($updated -join ' ')" }

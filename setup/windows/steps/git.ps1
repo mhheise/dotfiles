@@ -41,12 +41,12 @@ function Set-Ssh1Password {
         if ($done) { $status = 'Installed' }
         Add-Result 'step' 'ssh-1password' $status `
             "1Password isn't offering keys yet"
-        $script:Reminders.Add('Open 1Password, sign in, then Settings > ' +
-            "Developer: turn on 'Use the SSH agent' and 'Integrate with " +
-            "1Password CLI'. In the SSH agent's Advanced options, set 'Ask " +
-            "approval for each new' to 'application', so one approval " +
-            "covers all of an app's terminals. Then run: $script:SetupCmd " +
-            "(it skips what's done).")
+        $script:Reminders.Add('1Password: open it, sign in, then ' +
+            "Settings > Developer: turn on 'Use the SSH agent' and " +
+            "'Integrate with 1Password CLI'. In the SSH agent's Advanced " +
+            "options, set 'Ask approval for each new' to 'application', so " +
+            "one approval covers all of an app's terminals. Then run: " +
+            "$script:SetupCmd (it skips what's done).")
         return
     }
 
@@ -163,7 +163,7 @@ function Set-GitConfig {
         if ($LASTEXITCODE -eq 0) { $stale += $k }
     }
     if ($stale) {
-        $script:Reminders.Add('~/.gitconfig still sets: ' +
+        $script:Reminders.Add('Git: ~/.gitconfig still sets: ' +
             "$($stale -join ', ')." +
             ' The files in ~/.config/git handle these now; delete those' +
             ' lines from ~/.gitconfig.')

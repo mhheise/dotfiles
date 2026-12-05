@@ -11,8 +11,8 @@ function Invoke-UpdateSection($List) {
     if ($PSVersionTable.PSEdition -eq 'Core') {
         Write-Warning ('Running in PowerShell 7, which Scoop cannot ' +
             'update while it is in use.')
-        $script:Reminders.Add('To update PowerShell 7 too, run -Update ' +
-            'from Windows PowerShell (powershell.exe).')
+        $script:Reminders.Add('PowerShell 7: to update it too, run ' +
+            '-Update from Windows PowerShell (powershell.exe).')
     }
 
     if (Get-Command scoop -ErrorAction SilentlyContinue) {

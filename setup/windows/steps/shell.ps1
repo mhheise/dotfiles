@@ -63,9 +63,9 @@ function Install-MiseTools {
     $old = Join-Path $env:USERPROFILE '.config\mise\config.toml'
     if ((Test-Path -LiteralPath $old) -and
         (Select-String -LiteralPath $old -Pattern '^\[tools\]' -Quiet)) {
-        $script:Reminders.Add('~\.config\mise\config.toml has a [tools] ' +
-            "list, which overrides the repo's conf.d\dotfiles.toml. Keep " +
-            'only the tools this PC needs differently.')
+        $script:Reminders.Add('mise: ~\.config\mise\config.toml has a ' +
+            "[tools] list, which overrides the repo's conf.d\dotfiles.toml. " +
+            'Keep only the tools this PC needs differently.')
     }
 
     if ($done) {
@@ -225,9 +225,9 @@ function Install-Fish {
     $json = [ordered]@{ profiles = @($wtProfile) } | ConvertTo-Json -Depth 5
     if (Set-FileText $fragment $json) {
         $done += 'Windows Terminal profile'
-        $script:Reminders.Add('Make fish the default: Windows Terminal > ' +
+        $script:Reminders.Add('Default shell: Windows Terminal > ' +
             'Settings > Startup > Default profile > fish.')
-        $script:Reminders.Add('Set the font of your other Windows ' +
+        $script:Reminders.Add('Terminal font: set your other Windows ' +
             'Terminal profiles to "Lilex Nerd Font Mono", so starship ' +
             'and Terminal-Icons show their icons.')
     }
