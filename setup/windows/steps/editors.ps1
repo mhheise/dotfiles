@@ -56,6 +56,8 @@ function Copy-DevFolders {
     }
     $ext = Join-Path $env:LOCALAPPDATA 'Zed\extensions\installed'
     $got = @(); $missing = @(); $skipped = ''; $todo = @()
+    # Installed only if this run cloned or copied something.
+    $changed = $false
 
     # Norde: the theme repo (the other Norde themes come from
     # .chezmoiexternal).
@@ -65,6 +67,7 @@ function Copy-DevFolders {
     } elseif ($repo -and (Invoke-Quiet "git clone -q `"$repo`" `"$norde`"") `
             -eq 0) {
         $got += 'Norde (cloned)'
+        $changed = $true
     } else {
         $missing += "Norde (couldn't clone)"
     }
@@ -121,7 +124,10 @@ function Copy-DevFolders {
                 "each into a folder: $($loose -join ', ')")
         }
     }
-    if ($copied) { $got += "$copied from Proton Drive" }
+    if ($copied) {
+        $got += "$copied from Proton Drive"
+        $changed = $true
+    }
 
     # Flow Icons: comes from Proton Drive, copied above.
     $flow = Join-Path $code 'themes\flow-icons'
@@ -156,8 +162,10 @@ function Copy-DevFolders {
     } elseif ($skipped) {
         Add-Result 'step' 'dev-folders' 'Skipped' `
             (($detail, $skipped | Where-Object { $_ }) -join '; ')
-    } else {
+    } elseif ($changed) {
         Add-Result 'step' 'dev-folders' 'Installed' "$detail ready"
+    } else {
+        Add-Result 'step' 'dev-folders' 'Already' "$detail ready"
     }
 }
 

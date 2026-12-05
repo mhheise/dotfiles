@@ -92,21 +92,32 @@ function Set-FlutterConfig {
         Add-Result 'step' 'flutter' 'Skipped' "flutter isn't in mise's tools"
         return
     }
+    # Turning analytics off is cheap and harmless to repeat, so it runs
+    # every time; a marker records the first run, which is the one that
+    # reports Installed.
     Invoke-Quiet 'flutter config --no-analytics' | Out-Null
     Invoke-Quiet 'dart --disable-analytics' | Out-Null
     Invoke-Quiet 'flutter config --no-cli-animations' | Out-Null
+    $marker = Join-Path $StateDir 'flutter-analytics-off'
+    $status = 'Already'
+    if (-not (Test-Path -LiteralPath $marker)) {
+        New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
+        Set-Content -LiteralPath $marker -Value 'done'
+        $status = 'Installed'
+    }
 
-    Write-Host '    flutter doctor:'
     $out = @(& cmd.exe /d /c 'flutter doctor 2>&1')
-    $out | ForEach-Object { Write-Host "      $_" }
-    # [!] and [X] (or a cross mark) flag problems.
+    # [!] and [X] (or a cross mark) flag problems. The report shows only
+    # then, as on the Mac.
     if ($out -match '^\[(!|x|X|\u2717)\]') {
-        Add-Result 'step' 'flutter' 'Installed' `
-            'analytics off; flutter doctor lists issues (see log)'
+        Write-Host '    flutter doctor:'
+        $out | ForEach-Object { Write-Host "      $_" }
+        Add-Result 'step' 'flutter' $status `
+            'analytics off; flutter doctor lists issues (see above)'
         $script:Reminders.Add("Flutter: fix what 'flutter doctor' " +
             'flags. Most clear up after the android step.')
     } else {
-        Add-Result 'step' 'flutter' 'Installed' `
+        Add-Result 'step' 'flutter' $status `
             'analytics off; flutter doctor is clean'
     }
 }
