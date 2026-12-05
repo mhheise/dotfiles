@@ -233,20 +233,24 @@ mise_install() {
 }
 
 step_mise() {
-    local versions
+    local versions status=Already
     if ! have mise; then
         result mise FAILED "mise isn't installed (brew-bundle step)"
         return 1
     fi
     # The global tools are in ~/.config/mise/conf.d/dotfiles.toml (from
-    # chezmoi). 'mise install' installs what's missing, in parallel.
-    info "Installing what's missing (mise's full output is in the log)"
-    if ! retry 2 mise_install; then
-        result mise FAILED "mise install failed; see log"; return 1
+    # chezmoi). 'mise install' installs what's missing, in parallel; with
+    # nothing missing, it's skipped.
+    if [ -n "$(cd "$HOME" && mise ls --missing 2>/dev/null)" ]; then
+        info "Installing what's missing (mise's full output is in the log)"
+        if ! retry 2 mise_install; then
+            result mise FAILED "mise install failed; see log"; return 1
+        fi
+        status=Done
     fi
     eval "$(mise env -s bash 2>/dev/null)"
     mise_config_reminder
     versions="$(mise ls --global --current 2>/dev/null \
         | awk '{printf "%s@%s, ", $1, $2}' | sed 's/, $//')"
-    result mise Done "$versions"
+    result mise "$status" "$versions"
 }

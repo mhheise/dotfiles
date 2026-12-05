@@ -189,7 +189,10 @@ if [ "$CHANGED" -gt 0 ]; then
         killall "$app" >/dev/null 2>&1
     done
 fi
-msg="    defaults.sh: $CHANGED setting(s) changed"
-[ "$ERRORS" -gt 0 ] && msg="$msg, $ERRORS error(s)"
-echo "$msg"
+# Quiet when there was nothing to do.
+if [ "$CHANGED" -gt 0 ] || [ "$ERRORS" -gt 0 ]; then
+    msg="    defaults.sh: $CHANGED setting(s) changed"
+    [ "$ERRORS" -gt 0 ] && msg="$msg, $ERRORS error(s)"
+    echo "$msg"
+fi
 [ "$ERRORS" -eq 0 ]

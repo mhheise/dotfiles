@@ -7,12 +7,23 @@
 ## macos-defaults
 
 step_macos_defaults() {
-    if /bin/bash "$SETUP_DIR/defaults.sh"; then
-        result macos-defaults Done \
-            "see defaults.sh; some need a logout to apply"
-    else
+    local out rc n
+    # defaults.sh lists what it changes, then "defaults.sh: N setting(s)
+    # changed". It prints nothing when every setting is already right.
+    out="$(mktemp)"
+    /bin/bash "$SETUP_DIR/defaults.sh" | tee "$out"
+    rc="${PIPESTATUS[0]}"
+    n="$(sed -nE 's/.*defaults\.sh: ([0-9]+) setting.*/\1/p' "$out")"
+    rm -f "$out"
+    if [ "$rc" -ne 0 ]; then
         result macos-defaults FAILED "defaults.sh reported errors; see log"
         return 1
+    fi
+    if [ "${n:-0}" -eq 0 ]; then
+        result macos-defaults Already "every setting in defaults.sh is set"
+    else
+        result macos-defaults Done \
+            "$n setting(s) changed (listed above); some need a logout"
     fi
 }
 
