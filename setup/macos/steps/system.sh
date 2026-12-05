@@ -122,7 +122,7 @@ step_security() {
 ## time-machine
 
 step_time_machine() {
-    local dest n=0 denied=0 p out notes app status=Done
+    local dest n=0 denied=0 p out notes app fda status=Done
     dest="$(tmutil destinationinfo 2>/dev/null)"
     if grep -q '^Name' <<<"$dest"; then
         notes="backing up to $(printf '%s' "$dest" \
@@ -168,10 +168,14 @@ EOF
             zed)            app="Zed" ;;
             *)              app="your terminal app" ;;
         esac
+        # The link opens that page in System Settings directly.
+        fda="x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
         remind "Time Machine: $denied folder(s) couldn't be excluded from" \
-            "backups. In System Settings > Privacy & Security > Full Disk" \
-            "Access, turn on $app, open a new window, then run:" \
-            "$SETUP_CMD --only time-machine"
+            "backups until $app has Full Disk Access. Open System" \
+            "Settings > Privacy & Security > Full Disk Access (or run:" \
+            "open '$fda'), click +, add $app, and turn it on. macOS" \
+            "applies it once $app restarts, so quit and reopen it, then" \
+            "run: $SETUP_CMD --only time-machine"
     fi
 
     if have asimov; then
