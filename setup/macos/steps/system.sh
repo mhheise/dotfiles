@@ -105,8 +105,13 @@ step_security() {
         || remind "Gatekeeper: it's off. Turn it back on:" \
             "sudo spctl --global-enable"
 
-    remind "Lock screen: System Settings > Lock Screen > 'Require password" \
-        "after screen saver begins or display is turned off' = Immediately"
+    # sysadminctl reads the delay (it needs your password to change it).
+    case "$(sysadminctl -screenLock status 2>&1)" in
+        *"immediate"*|*" 0 seconds"*) notes="$notes; screen locks at once" ;;
+        *) remind "Lock screen: System Settings > Lock Screen >" \
+               "'Require password after screen saver begins or display" \
+               "is turned off' = Immediately" ;;
+    esac
     remind "Developer Tools: System Settings > Privacy & Security >" \
         "Developer Tools, turn on Ghostty. Builds run faster because macOS" \
         "skips its malware scan for programs started from that terminal;" \
