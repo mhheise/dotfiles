@@ -13,6 +13,7 @@ is skipped.
 | Path                      | What it is                                     |
 | ------------------------- | ---------------------------------------------- |
 | `dot_config/`             | `~/.config`: fish, git, Zed, Helix, and more   |
+| `dot_claude/`             | `~/.claude`: Claude Code settings and rules    |
 | `Documents/PowerShell/`   | The PowerShell 7 profile (Windows only)        |
 | `AppData/Roaming/Zed/`    | Copies Zed's settings to Windows' location     |
 | `.chezmoiexternal.toml.*` | Color themes downloaded from another repo      |

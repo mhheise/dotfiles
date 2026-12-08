@@ -72,6 +72,11 @@ new machine is set up; read it first.
   each file). Setup exits 1 on any failure so it runs again.
 - Render a template with `chezmoi execute-template < <file>`; add
   `--override-data '{"chezmoi":{"os":"windows"}}'` to see another OS.
+- `~/.claude/settings.json` is merged, not replaced: Claude Code writes
+  to it too. Managed keys go in `.chezmoitemplates/claude-settings.jsonc`;
+  `dot_claude/modify_settings.json` replaces those top-level keys in the
+  file and keeps the rest. Don't add `autoMode` or other per-project keys
+  there.
 - Zed reads one settings file on both machines; Windows-only settings go
   in its `"windows"` block.
 

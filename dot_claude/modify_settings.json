@@ -1,0 +1,19 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Merges this repo's Claude Code settings into ~/.claude/settings.json.
+
+  Claude Code writes to that file itself, so chezmoi can't own all of
+  it. This takes the file as it is now, replaces each top-level key
+  that .chezmoitemplates/claude-settings.jsonc sets, and writes the
+  result with its keys sorted. Top-level keys that aren't set there are
+  kept.
+*/ -}}
+{{- $current := dict }}
+{{- if .chezmoi.stdin | trim }}
+{{-   $current = fromJson .chezmoi.stdin }}
+{{- end }}
+{{- $managed := includeTemplate "claude-settings.jsonc" . | fromJsonc }}
+{{- range $key, $value := $managed }}
+{{-   $current = set $current $key $value }}
+{{- end }}
+{{- $current | toPrettyJson }}

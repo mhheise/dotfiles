@@ -1,0 +1,322 @@
+// Claude Code settings shared by every machine.
+//
+// dot_claude/modify_settings.json merges these into
+// ~/.claude/settings.json. Claude Code writes to that file too (plugins
+// it turns on, marketplaces, and what it learns about a project), so
+// only the top-level keys here are managed, each one as a whole; the
+// rest of the file is left as it is.
+{{- /* Where apps keep their data, for the rules that name files in it. */}}
+{{- $apps := "~/Library/Application Support" }}
+{{- if eq .chezmoi.os "windows" }}
+{{-   $apps = "~/AppData" }}
+{{- end }}
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+
+  // No "Co-Authored-By" or session links in commits and pull requests.
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+
+  "permissions": {
+    // Allowed without asking: reading, the web, and library docs.
+    "allow": [
+      "Read",
+      "WebFetch",
+      "WebSearch",
+      "mcp__context7",
+
+      // Chrome DevTools: looking at your running Chrome (pages, console,
+      // network, styles, performance). Anything that acts in it still
+      // asks: clicking, typing, navigating, running scripts, uploads,
+      // and extensions. It's your own signed-in browser.
+      "mcp__chrome-devtools__get_console_message",
+      "mcp__chrome-devtools__get_css_styles",
+      "mcp__chrome-devtools__get_network_request",
+      "mcp__chrome-devtools__lighthouse_audit",
+      "mcp__chrome-devtools__list_console_messages",
+      "mcp__chrome-devtools__list_network_requests",
+      "mcp__chrome-devtools__list_pages",
+      "mcp__chrome-devtools__performance_analyze_insight",
+      "mcp__chrome-devtools__performance_start_trace",
+      "mcp__chrome-devtools__performance_stop_trace",
+      "mcp__chrome-devtools__select_page",
+      "mcp__chrome-devtools__take_screenshot",
+      "mcp__chrome-devtools__take_snapshot",
+      "mcp__chrome-devtools__wait_for",
+
+      // Playwright: everything. It drives a browser of its own, with a
+      // separate profile, so it can't act on the sites you're signed in
+      // to in Chrome.
+      "mcp__playwright"
+    ],
+    // Asks every time, even though the rule above allows the server:
+    // an upload can send any file on this machine to a website, and
+    // the server isn't held to the Read rules below.
+    "ask": [
+      "mcp__playwright__browser_file_upload"
+    ],
+    // Never allowed: files that hold secrets, files that run later
+    // outside the sandbox, and commands that send data elsewhere or
+    // hand out credentials. A Read rule covers Claude's own file tools
+    // (editing included) and, on the Mac, hides the path from sandboxed
+    // commands too.
+    "deny": [
+      // Env files, anywhere on disk. A pattern with no prefix only
+      // covers the folder Claude was started in; // starts at the root.
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+
+      // In the project: keys, signing files, and secrets files. *.pem
+      // stays here because CA bundles elsewhere are .pem files too.
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/*.p12)",
+      "Read(**/*.p8)",
+      "Read(**/*.pem)",
+      "Read(**/*.tfvars)",
+      "Read(**/.dev.vars)",
+      "Read(**/.mise.local.toml)",
+      "Read(**/.npmrc)",
+      "Read(**/.pypirc)",
+      "Read(**/id_ecdsa*)",
+      "Read(**/id_ed25519*)",
+      "Read(**/id_rsa*)",
+      "Read(**/mise.local.toml)",
+      "Read(**/terraform.tfstate*)",
+
+      // Home folder: cloud, cluster, and SSH credentials
+      "Read(~/.aws/**)",
+      "Read(~/.azure/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.kube/**)",
+      "Read(~/.ssh/**)",
+
+      // Home folder: saved logins. First by file name, which also
+      // covers tools installed later (cargo, gem, and pub all use this
+      // name).
+      "Read(~/.*/credentials*)",
+      "Read(~/.config/**/credentials*)",
+
+      // Then the ones named differently. Git and package registries:
+      "Read(~/.docker/config.json)",
+      "Read(~/.git-credentials)",
+      "Read(~/.gradle/gradle.properties)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Read(~/.pypirc)",
+      "Read(~/_netrc)",
+      "Read({{ $apps }}/**/pub-credentials.json)",
+
+      // Hosting and deploy tools (configstore is Firebase's):
+      "Read(~/.config/configstore/**)",
+      "Read(~/.fastlane/**)",
+      "Read(~/.fly/**)",
+      "Read(~/.railway/**)",
+      "Read(~/.sentryclirc)",
+      "Read(~/.wrangler/**)",
+      "Read(~/Library/Preferences/.wrangler/**)",
+
+      // Secrets tools and other assistants:
+      "Read(~/.config/github-copilot/**)",
+      "Read(~/.config/op/**)",
+      "Read(~/.config/sops/**)",
+      "Read({{ $apps }}/**/sops/**)",
+
+      // Home folder: Claude's own logins and MCP server settings
+      "Read(~/.claude.json)",
+      "Read(~/.claude.json.backup*)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.claude/backups/**)",
+      "Read({{ $apps }}/**/claude_desktop_config.json)",
+
+      // Home folder: shell history (pasted tokens end up in it)
+      "Read(~/.bash_history)",
+      "Read(~/.local/share/atuin/**)",
+      "Read(~/.local/share/fish/fish_history)",
+      "Read(~/.zsh_history)",
+
+      // Home folder: cookies, saved passwords, and site data, by the
+      // file names browsers use. That covers any browser, and the many
+      // apps built on one (Slack, Discord, Notion, ...), with no list
+      // of names to keep up. The keychain files aren't here: they're
+      // encrypted, and gh and git read them.
+      "Read({{ $apps }}/**/Cookies*)",
+      "Read({{ $apps }}/**/Local Storage/**)",
+      "Read({{ $apps }}/**/Login Data*)",
+      "Read({{ $apps }}/**/cookies.sqlite*)",
+      "Read({{ $apps }}/**/key4.db)",
+      "Read({{ $apps }}/**/logins.json)",
+      "Read(~/Library/Cookies/**)",
+      "Read(~/Library/Safari/**)",
+
+      // Home folder: personal data, not code: mail, messages, iCloud
+      // Drive, and the data of App Store apps (notes, tasks, ...).
+      "Read(~/Library/Containers/**)",
+      "Read(~/Library/Mail/**)",
+      "Read(~/Library/Messages/**)",
+      "Read(~/Library/Mobile Documents/**)",
+
+      // Files that run on their own later: shell startup and login
+      // items. Change the copies in the dotfiles repo instead.
+      "Edit(~/.bash_profile)",
+      "Edit(~/.bashrc)",
+      "Edit(~/.config/fish/**)",
+      "Edit(~/.profile)",
+      "Edit(~/.zprofile)",
+      "Edit(~/.zshenv)",
+      "Edit(~/.zshrc)",
+      "Edit(~/Documents/PowerShell/**)",
+      "Edit(~/Library/LaunchAgents/**)",
+
+      // Commands that send data elsewhere, or use or print credentials.
+      // gh itself is fine; only printing its token is blocked.
+      "Bash(aws *)",
+      "Bash(az *)",
+      "Bash(curl *)",
+      "Bash(gcloud *)",
+      "Bash(gh auth token*)",
+      "Bash(gpg *)",
+      "Bash(op *)",
+      "Bash(scp *)",
+      "Bash(security *)",
+      "Bash(ssh *)",
+      "Bash(wget *)"
+    ]
+  },
+{{- if eq .chezmoi.os "darwin" }}
+
+  // The sandbox below hides /etc, so git is given the system CA bundle
+  // by its real path, which the sandbox's allowRead opens.
+  "env": {
+    "GIT_SSL_CAINFO": "/private/etc/ssl/cert.pem",
+    // Gradle run by Claude gets a home of its own, the one folder it
+    // may write to (allowWrite below). Your ~/.gradle, with its
+    // gradle.properties and init scripts, is never touched. The cost
+    // is a second copy of Gradle's downloads. Not tested yet.
+    "GRADLE_USER_HOME": "{{ .chezmoi.homeDir }}/Library/Caches/gradle-claude"
+  },
+
+  // Bash commands run in the macOS sandbox, and so don't ask first.
+  // Native Windows has no sandbox, and failIfUnavailable would stop
+  // Claude Code from starting there, so this block is for the Mac only.
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      // GitHub and the package registries. Any other host asks first.
+      // A *. entry covers subdomains only, so the bare name is listed
+      // too where it's used.
+      "allowedDomains": [
+        "github.com",
+        "*.github.com",
+        "*.githubusercontent.com",
+
+        "cdn.cocoapods.org",        // CocoaPods
+        "dl.google.com",            // Android (Google's Maven and SDK)
+        "*.gradle.org",             // Gradle and its plugins
+        "repo.maven.apache.org",    // Maven Central
+        "crates.io",                // Rust
+        "*.crates.io",
+        "deno.land",                // Deno and JSR
+        "jsr.io",
+        "*.jsr.io",
+        "files.pythonhosted.org",   // Python
+        "pypi.org",
+        "nodejs.org",               // Node and npm
+        "*.npmjs.org",
+        "proxy.golang.org",         // Go
+        "sum.golang.org",
+        "pub.dev"                   // Dart and Flutter
+      ],
+      // Dev servers can listen on localhost.
+      "allowLocalBinding": true
+    },
+    "filesystem": {
+      // Writing is off outside the project, apart from temp folders
+      // and the package managers' download caches, so installs work.
+      // Caches only: folders of programs that run later (~/.cargo/bin,
+      // ~/.bun/bin, ~/.npm/_npx, mise's installs) stay read-only.
+      "allowWrite": [
+        "/tmp",
+        "/private/tmp",
+        "/var/folders",
+
+        "~/.bun/install/cache",
+        "~/.cache/uv",
+        "~/.cargo/git",
+        "~/.cargo/registry",
+        "~/.npm/_cacache",
+        "~/.pub-cache/_temp",
+        "~/.pub-cache/git",
+        "~/.pub-cache/hosted",
+        "~/.pub-cache/hosted-hashes",
+        "~/Library/Caches/CocoaPods",
+        "~/Library/Caches/deno",
+        "~/Library/Caches/go-build",
+        "~/Library/Caches/pip",
+        "~/Library/pnpm/store",
+        "~/go/pkg/mod",
+
+        // Android builds (not tested yet): Gradle's own home (see env
+        // above), the build tools' settings and debug key, and the
+        // Kotlin compiler daemon's files.
+        "~/.android",
+        "~/Library/Application Support/kotlin",
+        "~/Library/Caches/gradle-claude"
+      ],
+      // Reading is on everywhere, apart from /etc and the paths in the
+      // Read rules above.
+      "denyRead": [
+        "/etc"
+      ],
+      // The few files under /etc that networking and TLS need.
+      "allowRead": [
+        "/etc/hosts",
+        "/etc/resolv.conf",
+        "/etc/ssl",
+        "/private/etc/hosts",
+        "/private/etc/resolv.conf",
+        "/private/etc/ssl"
+      ]
+    },
+    // Lets sandboxed programs reach macOS's certificate service, which
+    // Go tools such as gh use to verify TLS. It loosens the sandbox a
+    // little: that service is one more way data could get out.
+    "enableWeakerNetworkIsolation": true,
+    // Run outside the sandbox (and so ask first): Docker, and commands
+    // that look at or signal other processes. "name *" matches with or
+    // without arguments. A project's own tools go in its settings.
+    // adb and the emulator are a guess, not tested yet: they need USB
+    // and virtualization, which the sandbox most likely blocks.
+    "excludedCommands": [
+      "adb *",
+      "docker *",
+      "emulator *",
+      "kill *",
+      "lsof *",
+      "pkill *"
+    ]
+  },
+{{- end }}
+
+  // The script is ~/.claude/statusline-command.sh, also from this repo.
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/.claude/statusline-command.sh"
+  },
+
+  // Preferences otherwise set with /config.
+  "agentPushNotifEnabled": true,
+  "effortLevel": "high",
+  "inputNeededNotifEnabled": true,
+  "remoteControlAtStartup": true,
+  "skipWorkflowUsageWarning": true,
+  "theme": "auto",
+  "tui": "fullscreen"
+}
