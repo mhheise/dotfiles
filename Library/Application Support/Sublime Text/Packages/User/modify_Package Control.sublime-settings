@@ -1,0 +1,4 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* The list, and how it's merged, are in
+       .chezmoitemplates/sublime-package-control. */ -}}
+{{- includeTemplate "sublime-package-control" . -}}

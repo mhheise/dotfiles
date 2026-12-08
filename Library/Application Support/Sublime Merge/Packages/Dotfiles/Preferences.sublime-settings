@@ -1,0 +1,25 @@
+// Sublime Merge preferences shared by every machine.
+//
+// Sublime Merge merges every package's Preferences file, with
+// Packages/User last. This one sits in a package of its own (Dotfiles),
+// so chezmoi owns it outright, and the User file stays Sublime Merge's:
+// what you change in the app is saved there and wins over a value here.
+{
+    "theme": "Merge Dark.sublime-theme",
+    "font_face": "Lilex",
+    "font_size": 16,
+    // Everything a fifth larger.
+    "ui_scale": 1.2,
+
+    "side_bar_layout": "tabs",
+    "expand_untracked_files_by_default": true,
+
+    // Diffs: old and new next to each other, whitespace changes hidden.
+    "diff_style": "side-by-side",
+    "ignore_diff_white_space": true,
+
+    // The built-in editor (commit messages, merge results)
+    "tab_size": 4,
+    "translate_tabs_to_spaces": true,
+    "trim_trailing_white_space_on_save": true,
+}

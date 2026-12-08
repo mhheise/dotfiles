@@ -1,0 +1,7 @@
+// How Sublime Merge draws diffs.
+//
+// Like Preferences here, this is merged under the User copy.
+{
+    // Show spaces and tabs only in selected text.
+    "draw_white_space": "selection",
+}

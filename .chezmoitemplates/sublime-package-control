@@ -1,0 +1,39 @@
+{{- /*
+  Adds this repo's Sublime Text packages to Package Control's list.
+
+  Package Control installs anything on the list that's missing when
+  Sublime starts, and rewrites the file itself, so chezmoi only adds to
+  it: packages you install by hand stay, and removing one here doesn't
+  uninstall it. With nothing to add, the file is left exactly as it is.
+  Package Control always fetches the latest versions; they can't be
+  pinned. Install Package Control once from Sublime's Tools menu.
+*/ -}}
+{{- $want := list
+    "A File Icon"
+    "AdvancedNewFile"
+    "ColorHelper"
+    "DotENV"
+    "EditorConfig"
+    "Markdown Table Formatter"
+    "MarkdownEditing"
+    "Package Control"
+    "PackageDev"
+    "Pretty JSON"
+    "SideBarEnhancements"
+    "Terminus" }}
+{{- $current := dict }}
+{{- if .chezmoi.stdin | trim }}
+{{-   $current = fromJsonc .chezmoi.stdin }}
+{{- end }}
+{{- $have := get $current "installed_packages" | default list }}
+{{- $all := $have }}
+{{- range $want }}
+{{-   if not (has . $have) }}
+{{-     $all = append $all . }}
+{{-   end }}
+{{- end }}
+{{- if eq (len $all) (len $have) }}
+{{-   .chezmoi.stdin }}
+{{- else }}
+{{-   set $current "installed_packages" $all | toPrettyJson "\t" }}
+{{- end -}}

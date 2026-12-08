@@ -16,6 +16,8 @@ is skipped.
 | `dot_claude/`             | `~/.claude`: Claude Code settings and rules    |
 | `Documents/PowerShell/`   | The PowerShell 7 profile (Windows only)        |
 | `AppData/Roaming/Zed/`    | Copies Zed's settings to Windows' location     |
+| `Library/`                | Sublime Text and Sublime Merge settings (Mac)  |
+| `scoop/persist/`          | Copies them to Scoop's location on Windows     |
 | `.chezmoiexternal.toml.*` | Color themes downloaded from another repo      |
 | `.chezmoiignore`          | Files left out on each operating system        |
 | `setup/macos/`            | `setup.sh`, the Brewfile, and `setup.conf`     |

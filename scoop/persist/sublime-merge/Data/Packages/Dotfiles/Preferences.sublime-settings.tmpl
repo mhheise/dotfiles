@@ -1,0 +1,7 @@
+{{- /* Scoop keeps Sublime's settings under scoop\persist on Windows.
+       This copies the shared file there, with
+       the font name Windows installs; edit the one under
+       Library/Application Support instead. */ -}}
+{{- $dir := "Library/Application Support/Sublime Merge/Packages/Dotfiles" }}
+{{ include (print $dir "/Preferences.sublime-settings")
+   | replace "\"Lilex\"" "\"Lilex Nerd Font\"" -}}

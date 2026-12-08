@@ -1,0 +1,5 @@
+{{- /* Scoop keeps Sublime's settings under scoop\persist on Windows.
+       This copies the shared file there; edit the one under
+       Library/Application Support instead. */ -}}
+{{- $dir := "Library/Application Support/Sublime Merge/Packages/Dotfiles" }}
+{{ include (print $dir "/Diff.sublime-settings") -}}

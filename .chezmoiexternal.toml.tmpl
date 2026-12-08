@@ -66,17 +66,17 @@
 [".config/ghostty/themes/Norde Light"]
     type = "file"
     url = "{{ $norde }}/ghostty/Norde%20Light"
+{{- end }}
 
-## Sublime Text (macOS only; pick them in Preferences, see below)
+## Sublime Text (chosen in its Dotfiles package; Windows' path is Scoop's)
+{{- $sublime := "Library/Application Support/Sublime Text" }}
+{{- if eq .chezmoi.os "windows" }}
+{{- $sublime = "scoop/persist/sublime-text/Data" }}
+{{- end }}
 
-# Set in Preferences.sublime-settings by hand:
-#   "color_scheme": "auto",
-#   "dark_color_scheme": "Norde.sublime-color-scheme",
-#   "light_color_scheme": "Norde Light.sublime-color-scheme",
-["Library/Application Support/Sublime Text/Packages/User/Norde.sublime-color-scheme"]
+["{{ $sublime }}/Packages/User/Norde.sublime-color-scheme"]
     type = "file"
     url = "{{ $norde }}/sublime/Norde.sublime-color-scheme"
-["Library/Application Support/Sublime Text/Packages/User/Norde Light.sublime-color-scheme"]
+["{{ $sublime }}/Packages/User/Norde Light.sublime-color-scheme"]
     type = "file"
     url = "{{ $norde }}/sublime/Norde%20Light.sublime-color-scheme"
-{{- end }}

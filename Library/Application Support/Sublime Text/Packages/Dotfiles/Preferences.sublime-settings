@@ -1,0 +1,34 @@
+// Sublime Text preferences shared by every machine.
+//
+// Sublime merges every package's Preferences file, with Packages/User
+// last. This one sits in a package of its own (Dotfiles), so chezmoi
+// owns it outright, and the User file stays Sublime's: what you change
+// in the app is saved there and wins over a value here.
+{
+    // The same font and size as Zed. Lilex comes from the Brewfile.
+    "font_face": "Lilex",
+    "font_size": 16,
+
+    // Follow the system's light or dark appearance. The Norde schemes
+    // are downloaded by chezmoi (.chezmoiexternal.toml.tmpl).
+    "theme": "auto",
+    "color_scheme": "auto",
+    "dark_color_scheme": "Norde.sublime-color-scheme",
+    "light_color_scheme": "Norde Light.sublime-color-scheme",
+    // From the A File Icon package.
+    "file_icon_theme": "A File Icon.sublime-file-icons",
+
+    "spell_check": false,
+
+    // Editing, to match what Zed does by default: indent with spaces
+    // (4 wide, Sublime's default), wrap long lines at the window's edge,
+    // and on save, strip trailing spaces and end the file with a
+    // newline. A project's .editorconfig still wins (EditorConfig
+    // package).
+    "translate_tabs_to_spaces": true,
+    "word_wrap": true,
+    "trim_trailing_white_space_on_save": "all",
+    "ensure_newline_at_eof_on_save": true,
+    // Shade the line the cursor is on, as Helix does.
+    "highlight_line": true,
+}

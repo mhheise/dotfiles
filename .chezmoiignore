@@ -33,4 +33,5 @@ Library/
 .local/bin/win-setup.cmd
 AppData/
 Documents/
+scoop/
 {{- end }}
