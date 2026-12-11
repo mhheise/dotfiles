@@ -41,7 +41,9 @@ set -gx CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE 1
 
 ## Editors
 
-set -gx EDITOR hx
+# hx-auto (~/.local/bin) starts Helix with the light or dark Norde theme,
+# whichever matches the system's appearance.
+set -gx EDITOR hx-auto
 set -gx VISUAL "zed --wait"
 
 ## Limits

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Starts Helix with the Norde theme that matches macOS's appearance.
+#
+# Released Helix (25.07) takes one theme name and can't follow the
+# system's light/dark mode, so config.toml names the dark theme. In light
+# mode this writes a copy of that config with the light theme and starts
+# Helix with it. The theme is chosen at launch: a Helix that's already
+# open keeps its theme (switch it with `:theme norde_light`). EDITOR
+# points here, so programs that open an editor, such as yazi, get the
+# matching theme too. Drop this once config.toml can name both themes.
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}/helix/config.toml"
+
+# AppleInterfaceStyle is "Dark" in dark mode and missing in light mode,
+# including when Appearance is set to Auto.
+if defaults read -g AppleInterfaceStyle >/dev/null 2>&1 ||
+    [ ! -f "$config" ]; then
+    exec hx "$@"
+fi
+
+# Rewritten on every launch, so edits to config.toml always carry over.
+light="${XDG_CACHE_HOME:-$HOME/.cache}/helix/config-light.toml"
+mkdir -p "$(dirname "$light")"
+sed 's/^theme = "norde"$/theme = "norde_light"/' "$config" >"$light"
+exec hx -c "$light" "$@"
