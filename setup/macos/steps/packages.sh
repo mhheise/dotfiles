@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Steps: homebrew, brew-bundle, manual-apps, mise.
+# Steps: homebrew, brew-bundle, manual-apps, mise, vite-plus.
 #
 # Installs everything listed in the Brewfile and setup.conf.
 
@@ -260,4 +260,64 @@ step_mise() {
     versions="$(mise ls --global --current 2>/dev/null \
         | awk '{printf "%s@%s, ", $1, $2}' | sed 's/, $//')"
     result mise "$status" "$versions"
+}
+
+## vite-plus
+
+# Vite+'s global vp command (viteplus.dev), which runs each Vite+
+# project's own vite-plus package. It isn't in mise's list: mise's vp
+# entry is that npm package, whose vp has no 'vp env' and can't run a
+# project's tests. The installer comes from the release's own tag, so
+# what runs here is what was reviewed.
+# renovate: datasource=github-releases depName=voidzero-dev/vite-plus
+VITE_PLUS_VERSION="v1.9.0"
+
+# vite_plus_install <home>: runs Vite+'s installer for the pinned
+# version. VP_HOME keeps everything in one folder, and VP_NODE_MANAGER=no
+# leaves node, npm, and the package managers to mise.
+vite_plus_install() {
+    local home="$1" script status=0
+    local url="https://raw.githubusercontent.com/voidzero-dev/vite-plus"
+    url="$url/$VITE_PLUS_VERSION/packages/cli/install.sh"
+    script="$(mktemp)" || return 1
+    if curl -fsSL "$url" -o "$script"; then
+        VP_VERSION="${VITE_PLUS_VERSION#v}" VP_HOME="$home" \
+            VP_NODE_MANAGER=no bash "$script" >>"$LOG" 2>&1 || status=1
+    else
+        status=1
+    fi
+    rm -f "$script"
+    return $status
+}
+
+step_vite_plus() {
+    local home="$HOME/.vite-plus" want="${VITE_PLUS_VERSION#v}"
+    local vp node status=Already
+    vp="$home/bin/vp"
+    case "$("$vp" --version 2>/dev/null)" in
+        *"$want"*) ;;
+        *)
+            info "Installing vp $want (the installer's output is in the log)"
+            if ! retry 2 vite_plus_install "$home"; then
+                result vite-plus FAILED "vp $want didn't install; see log"
+                return 1
+            fi
+            status=Done ;;
+    esac
+    # An earlier 'npm install -g vite-plus' leaves the package's own vp
+    # in a node's bin folder, which mise puts ahead of this one on PATH.
+    # Each node mise installed has its own global packages, so look in
+    # them all (the short names beside them, like 24, are links).
+    for node in "${MISE_DATA_DIR:-$HOME/.local/share/mise}"/installs/node/*
+    do
+        [ -L "$node" ] && continue
+        [ -d "$node/lib/node_modules/vite-plus" ] || continue
+        if ! PATH="$node/bin:$PATH" npm uninstall -g vite-plus \
+            >>"$LOG" 2>&1; then
+            result vite-plus FAILED "npm's global vite-plus is still there"
+            return 1
+        fi
+        status=Done
+    done
+    result vite-plus "$status" "vp $want in $(tilde "$home/bin")"
 }

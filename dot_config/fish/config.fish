@@ -9,6 +9,9 @@
 
 # Commands installed by uv, pipx, and many install scripts.
 fish_add_path -g ~/.local/bin
+# Vite+'s vp command, which setup installs (the vite-plus step). Only vp
+# lives here; node and the package managers still come from mise.
+fish_add_path -g ~/.vite-plus/bin
 # OrbStack's command-line tools, such as orb. OrbStack added a line like
 # this itself, and won't add it again now that it's gone.
 test -f ~/.orbstack/shell/init2.fish; and source ~/.orbstack/shell/init2.fish
