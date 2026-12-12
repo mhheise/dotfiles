@@ -17,6 +17,7 @@ $StepFunctions = @{
     'show-hidden'       = 'Show-HiddenFiles'
     'developer-mode'    = 'Enable-DeveloperMode'
     'clipboard-history' = 'Enable-ClipboardHistory'
+    'key-repeat'        = 'Set-KeyRepeat'
     'python-stubs'      = 'Remove-PythonStubs'
     'telemetry-optout'  = 'Set-TelemetryOptOut'
     'editor'            = 'Set-DefaultEditor'

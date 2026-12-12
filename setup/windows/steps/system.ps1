@@ -1,6 +1,7 @@
 # Steps: context-menus, long-paths, show-extensions, show-hidden,
-# developer-mode, clipboard-history, python-stubs, telemetry-optout,
-# editor, config-dirs, package-caches, wsl, win11debloat.
+# developer-mode, clipboard-history, key-repeat, python-stubs,
+# telemetry-optout, editor, config-dirs, package-caches, wsl,
+# win11debloat.
 #
 # Explorer, registry, and environment settings, plus WSL and Win11Debloat.
 
@@ -79,6 +80,32 @@ function Enable-ClipboardHistory {
         Add-Result 'step' 'clipboard-history' 'Installed' 'Win+V'
     } else {
         Add-Result 'step' 'clipboard-history' 'Already' 'already on'
+    }
+}
+
+# The shortest delay before a held key repeats, and the fastest repeat:
+# both sliders at the right in Control Panel > Keyboard, as on the Mac.
+# Windows stores them as text, not numbers, and reads them at sign-in.
+function Set-KeyRepeat {
+    $key = 'HKCU:\Control Panel\Keyboard'
+    $want = [ordered]@{
+        KeyboardDelay = '0'    # 0 (shortest) to 3
+        KeyboardSpeed = '31'   # 0 to 31 (fastest)
+    }
+    $changed = @()
+    foreach ($name in $want.Keys) {
+        $current = (Get-ItemProperty -Path $key -Name $name `
+            -ErrorAction SilentlyContinue).$name
+        if ("$current" -eq $want[$name]) { continue }
+        New-ItemProperty -Path $key -Name $name -Value $want[$name] `
+            -PropertyType String -Force | Out-Null
+        $changed += $name
+    }
+    if ($changed) {
+        Add-Result 'step' 'key-repeat' 'Installed' `
+            'shortest delay, fastest repeat; applies when you sign in'
+    } else {
+        Add-Result 'step' 'key-repeat' 'Already' 'already set'
     }
 }
 

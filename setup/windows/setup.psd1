@@ -26,6 +26,7 @@
         'show-hidden'        # show hidden files in Explorer
         'developer-mode'     # (admin) symlinks without admin, sideloading
         'clipboard-history'  # Win+V clipboard history
+        'key-repeat'         # shortest key repeat delay, fastest repeat
         'python-stubs'       # remove the Store's python.exe aliases
         'telemetry-optout'   # opt-out variables, plus DO_NOT_TRACK
         'editor'             # EDITOR and VISUAL (git uses them too)
