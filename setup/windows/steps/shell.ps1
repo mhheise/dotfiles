@@ -298,11 +298,13 @@ function Install-Fish {
             'and Terminal-Icons show their icons.')
     }
 
-    # Atuin syncs history only once you're logged in (its session file).
+    # Atuin syncs history only once you're logged in. 'atuin status'
+    # fails until then; it asks the sync server, so it also fails
+    # offline. It runs in MSYS2, where fish runs it, so both look in the
+    # same home folder.
     $atuin = Join-Path $root 'ucrt64\bin\atuin.exe'
-    $session = Join-Path $env:USERPROFILE '.local\share\atuin\session'
     if ((Test-Path -LiteralPath $atuin) -and
-        -not (Test-Path -LiteralPath $session)) {
+        -not (Invoke-Msys2 'atuin status >/dev/null 2>&1')) {
         $script:Reminders.Add("Atuin: in fish, run 'atuin login -u " +
             "<username>' with the key saved in your password manager, " +
             "then 'atuin sync'.")

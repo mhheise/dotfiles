@@ -6,7 +6,7 @@
 # to the current git repo) already fit. Reference:
 # https://docs.atuin.sh/latest/configuration/config
 #
-# The sync encryption key lives in ~/.local/share/atuin/key, never here.
+# The sync encryption key lives in ~/.atuin/data/key, never here.
 # Keep a copy in a password manager: a new machine needs it to log in with
 # `atuin login -u <username>`.
 

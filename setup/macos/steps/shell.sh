@@ -28,8 +28,9 @@ step_fish() {
             plugins="; $(grep -cv '^#' "$plugin_file") fish plugins updated"
         fi
     fi
-    # Atuin syncs history only once you're logged in (its session file).
-    if have atuin && [ ! -f "$HOME/.local/share/atuin/session" ]; then
+    # Atuin syncs history only once you're logged in. 'atuin status'
+    # fails until then; it asks the sync server, so it also fails offline.
+    if have atuin && ! atuin status >/dev/null 2>&1; then
         remind "Atuin: run 'atuin login -u <username>' with the key saved" \
             "in your password manager, then 'atuin sync'"
     fi

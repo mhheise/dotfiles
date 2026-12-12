@@ -134,6 +134,9 @@
       "Read({{ $apps }}/**/claude_desktop_config.json)",
 
       // Home folder: shell history (pasted tokens end up in it)
+      // Atuin 18.26 keeps its history and key in ~/.atuin; older versions
+      // used ~/.local/share/atuin.
+      "Read(~/.atuin/**)",
       "Read(~/.bash_history)",
       "Read(~/.local/share/atuin/**)",
       "Read(~/.local/share/fish/fish_history)",
