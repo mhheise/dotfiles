@@ -9,6 +9,7 @@ $StepFunctions = @{
     'ssh-1password'     = 'Set-Ssh1Password'
     'git'               = 'Set-GitConfig'
     'mise'              = 'Install-MiseTools'
+    'vite-plus'         = 'Install-VitePlus'
     'fish'              = 'Install-Fish'
     'context-menus'     = 'Register-ContextMenus'
     'long-paths'        = 'Enable-LongPaths'

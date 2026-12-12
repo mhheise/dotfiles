@@ -18,6 +18,7 @@
         'ssh-1password'      # SSH via 1Password; Windows' ssh-agent off
         'git'                # Windows git settings, signing via 1Password
         'mise'               # tools in ~\.config\mise\conf.d; shims on PATH
+        'vite-plus'          # Vite+'s global vp command (node stays with mise)
         'fish'               # fish on MSYS2, plus a Windows Terminal profile
         'context-menus'      # right-click entries for ContextMenus below
         'long-paths'         # (admin) lift the 260-character path limit

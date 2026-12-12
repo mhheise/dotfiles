@@ -1,8 +1,8 @@
-# Steps: mise, fish.
+# Steps: mise, vite-plus, fish.
 #
-# Runtimes and CLIs through mise, and fish on MSYS2. The shell config
-# files themselves (config.fish, the PowerShell profiles) come from
-# chezmoi.
+# Runtimes and CLIs through mise, Vite+'s vp, and fish on MSYS2. The
+# shell config files themselves (config.fish, the PowerShell profiles)
+# come from chezmoi.
 
 ## MSYS2
 
@@ -72,6 +72,72 @@ function Install-MiseTools {
         Add-Result 'step' 'mise' 'Installed' ($done -join '; ')
     } else {
         Add-Result 'step' 'mise' 'Already' 'tools already installed'
+    }
+}
+
+## vite-plus
+
+# The vite-plus step: Vite+'s global vp command (viteplus.dev), which
+# runs each Vite+ project's own vite-plus package. It isn't in mise's
+# list: mise's vp entry is that npm package, whose vp has no 'vp env' and
+# can't run a project's tests. The installer comes from the release's own
+# tag, so what runs here is what was reviewed. Keep the version the same
+# as VITE_PLUS_VERSION in the Mac's steps/packages.sh.
+function Install-VitePlus {
+    # renovate: datasource=github-releases depName=voidzero-dev/vite-plus
+    $version = 'v1.9.0'
+    $want = $version.TrimStart('v')
+    $vpHome = Join-Path $env:USERPROFILE '.vite-plus'
+    $vp = Join-Path $vpHome 'bin\vp.exe'
+    $done = @()
+
+    $have = ''
+    if (Test-Path -LiteralPath $vp) {
+        $have = (& $vp --version 2>$null | Out-String)
+    }
+    if ($have -notlike "*$want*") {
+        $url = 'https://raw.githubusercontent.com/voidzero-dev/vite-plus/' +
+            "$version/packages/cli/install.ps1"
+        $script = Join-Path $env:TEMP "vite-plus-install-$PID.ps1"
+        # VP_HOME keeps everything in one folder, and VP_NODE_MANAGER=no
+        # leaves node, npm, and the package managers to mise.
+        $saved = $env:VP_VERSION, $env:VP_HOME, $env:VP_NODE_MANAGER
+        $env:VP_VERSION = $want
+        $env:VP_HOME = $vpHome
+        $env:VP_NODE_MANAGER = 'no'
+        try {
+            Write-Host "    installing vp $want"
+            Invoke-WebRequest -Uri $url -OutFile $script -UseBasicParsing
+            # Its own process, because the installer ends with 'exit'.
+            # -NonInteractive makes a question fail instead of waiting
+            # for an answer no one is there to give.
+            & powershell.exe -NoProfile -NonInteractive `
+                -ExecutionPolicy Bypass -File $script | Out-Host
+            $ok = ($LASTEXITCODE -eq 0)
+        } finally {
+            $env:VP_VERSION, $env:VP_HOME, $env:VP_NODE_MANAGER = $saved
+            Remove-Item -LiteralPath $script -Force `
+                -ErrorAction SilentlyContinue
+        }
+        if (-not $ok -or -not (Test-Path -LiteralPath $vp)) {
+            Add-Result 'step' 'vite-plus' 'FAILED' `
+                "vp $want didn't install; see log"
+            return
+        }
+        $done += "vp $want"
+    }
+
+    # On the user PATH, so PowerShell, cmd, and GUI apps find vp. fish
+    # adds the same folder in config.fish.
+    if (Add-UserPathEntry '%USERPROFILE%\.vite-plus\bin') {
+        $done += 'on user PATH'
+    }
+
+    if ($done) {
+        Add-Result 'step' 'vite-plus' 'Installed' ($done -join '; ')
+    } else {
+        Add-Result 'step' 'vite-plus' 'Already' `
+            "vp $want in ~\.vite-plus\bin"
     }
 }
 
