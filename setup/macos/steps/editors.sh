@@ -8,6 +8,21 @@
 
 ## dev-folders
 
+# copy_tree <from> <to>: cp -R that prints only cp's first three errors
+# and a count of the rest. When Proton Drive hasn't downloaded a folder,
+# cp fails on every file in it, which once put 16,000 lines in the log.
+copy_tree() {
+    local errs count status=0
+    errs="$(cp -R "$1" "$2" 2>&1 >/dev/null)" || status=1
+    if [ -n "$errs" ]; then
+        count="$(printf '%s\n' "$errs" | wc -l | tr -d ' ')"
+        printf '%s\n' "$errs" | sed -n '1,3p' >&2
+        [ "$count" -gt 3 ] \
+            && echo "cp: ... and $((count - 3)) more errors like these" >&2
+    fi
+    return $status
+}
+
 step_dev_folders() {
     local dir="$NORDE_DIR" repo="$NORDE_REPO"
     local ext="$HOME/Library/Application Support/Zed/extensions/installed"
@@ -45,7 +60,7 @@ step_dev_folders() {
             [ -e "$code/$rel" ] && continue
             rm -rf "$code/$rel.partial"
             if mkdir -p "$code/$rel.partial" \
-                && cp -R "$item." "$code/$rel.partial/" \
+                && copy_tree "$item." "$code/$rel.partial/" \
                 && mv "$code/$rel.partial" "$code/$rel"; then
                 copied=$((copied + 1))
             else
