@@ -22,7 +22,6 @@ setup/
 .config/ghostty/
 .config/helix/
 .config/zed/
-.local/bin/hx-auto
 .local/bin/mac-setup
 Library/
 {{- end }}
@@ -31,6 +30,7 @@ Library/
 {{- if ne .chezmoi.os "windows" }}
 .config/fish/conf.d/windows.fish
 .config/git/windows.gitconfig
+.local/bin/hx-auto.cmd
 .local/bin/win-setup.cmd
 AppData/
 Documents/

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts Helix with the Norde theme that matches macOS's appearance.
+# Starts Helix with the Norde theme that matches the system's appearance.
 #
 # Released Helix (25.07) takes one theme name and can't follow the
 # system's light/dark mode, so config.toml names the dark theme. In light
@@ -8,18 +8,38 @@
 # open keeps its theme (switch it with `:theme norde_light`). EDITOR
 # points here, so programs that open an editor, such as yazi, get the
 # matching theme too. Drop this once config.toml can name both themes.
+#
+# On Windows this runs in fish and in git's own sh; hx-auto.cmd beside it
+# does the same for PowerShell and cmd.
 
-config="${XDG_CONFIG_HOME:-$HOME/.config}/helix/config.toml"
-
-# AppleInterfaceStyle is "Dark" in dark mode and missing in light mode,
-# including when Appearance is set to Auto.
-if defaults read -g AppleInterfaceStyle >/dev/null 2>&1 ||
-    [ ! -f "$config" ]; then
+dark=""
+case "$(uname -s)" in
+    Darwin)
+        config="${XDG_CONFIG_HOME:-$HOME/.config}/helix/config.toml"
+        cache="${XDG_CACHE_HOME:-$HOME/.cache}/helix"
+        # AppleInterfaceStyle is "Dark" in dark mode and missing in light
+        # mode, including when Appearance is set to Auto.
+        defaults read -g AppleInterfaceStyle >/dev/null 2>&1 && dark=yes
+        ;;
+    MINGW*|MSYS*)
+        config="$APPDATA/helix/config.toml"
+        cache="$LOCALAPPDATA/helix"
+        # AppsUseLightTheme is 0x1 in light mode. The doubled slash keeps
+        # MSYS2 from turning /v into a path.
+        key='HKCU\Software\Microsoft\Windows\CurrentVersion\Themes'
+        reg query "$key\\Personalize" //v AppsUseLightTheme 2>/dev/null \
+            | grep 0x1 >/dev/null || dark=yes
+        ;;
+    *)
+        dark=yes
+        ;;
+esac
+if [ -n "$dark" ] || [ ! -f "$config" ]; then
     exec hx "$@"
 fi
 
 # Rewritten on every launch, so edits to config.toml always carry over.
-light="${XDG_CACHE_HOME:-$HOME/.cache}/helix/config-light.toml"
-mkdir -p "$(dirname "$light")"
-sed 's/^theme = "norde"$/theme = "norde_light"/' "$config" >"$light"
-exec hx -c "$light" "$@"
+mkdir -p "$cache"
+sed 's/^theme = "norde"/theme = "norde_light"/' "$config" \
+    >"$cache/config-light.toml"
+exec hx -c "$cache/config-light.toml" "$@"

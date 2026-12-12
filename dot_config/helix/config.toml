@@ -4,7 +4,7 @@
 # Run `hx --health` to check language servers and the runtime.
 
 # Dark theme; switch for one session with `:theme norde_light`. Released
-# Helix (25.07) takes a single theme name, so on macOS the hx-auto script
+# Helix (25.07) takes a single theme name, so the hx-auto script
 # (~/.local/bin) swaps this exact line for the light theme when the system
 # is in light mode. Once a release supports following the terminal's
 # light/dark mode, drop hx-auto and replace this line with:

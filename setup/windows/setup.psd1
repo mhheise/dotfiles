@@ -67,7 +67,9 @@
         'sublime-text'
     )
 
-    Editor = 'hx'
+    # hx-auto (~\.local\bin, from chezmoi) starts Helix (hx) with the
+    # light or dark Norde theme, whichever matches Windows' app mode.
+    Editor = 'hx-auto'
 
     # A folder for npm, pip, uv, Go, NuGet, and Scoop caches, ideally on a
     # Dev Drive. Create the drive first: Settings > System > Storage >
