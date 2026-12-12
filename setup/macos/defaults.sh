@@ -81,7 +81,7 @@ d -g WebAutomaticSpellingCorrectionEnabled -bool false  # ...in web views too
 d -g ApplePressAndHoldEnabled -bool false
 d -g AppleKeyboardUIMode -int 2  # Tab reaches every control in dialogs
 # Key repeat changes apply after you log out.
-d -g InitialKeyRepeat -int 25    # delay before repeating (15 is shortest)
+d -g InitialKeyRepeat -int 15    # delay before repeating (the shortest)
 d -g KeyRepeat -int 2            # repeat speed (2 is the fastest)
 # Globe/fn key does nothing (default: emoji picker).
 # d com.apple.HIToolbox AppleFnUsageType -int 0
