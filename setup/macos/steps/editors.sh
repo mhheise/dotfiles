@@ -92,8 +92,8 @@ step_dev_folders() {
         # Mac, and a failure would rerun all of setup on every apply.
         skipped="Flow Icons isn't in Proton Drive yet"
         remind "Flow Icons: put it in Proton Drive at" \
-            "$dev/themes/flow-icons and let it sync. The next" \
-            "'chezmoi apply' finishes this step."
+            "$dev/extensions/flow-icons-zed and let it sync. The" \
+            "next 'chezmoi apply' finishes this step."
     fi
 
     [ -n "$todo" ] \

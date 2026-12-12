@@ -130,7 +130,7 @@ function Copy-DevFolders {
     }
 
     # Flow Icons: comes from Proton Drive, copied above.
-    $flow = Join-Path $code 'themes\flow-icons'
+    $flow = Join-Path $code 'extensions\flow-icons-zed'
     $toml = Join-Path $flow 'extension.toml'
     if (Test-Path -LiteralPath $toml) {
         $got += 'Flow Icons'
@@ -146,8 +146,8 @@ function Copy-DevFolders {
         # PC, and a failure would rerun all of setup on every apply.
         $skipped = "Flow Icons isn't in Proton Drive yet"
         $script:Reminders.Add("Flow Icons: put it in Proton Drive at " +
-            "$dev\themes\flow-icons and let it sync. The next 'chezmoi " +
-            "apply' finishes this step.")
+            "$dev\extensions\flow-icons-zed and let it sync. The next " +
+            "'chezmoi apply' finishes this step.")
     }
 
     if ($todo) {

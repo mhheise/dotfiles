@@ -99,8 +99,8 @@
     #  installs dev extensions from these folders. Private things that
     #  can't go in git (paid extensions, licensed fonts...) live in Proton
     #  Drive under ProtonDev, laid out like CodeDir:
-    #    Proton Drive\Developer\themes\flow-icons
-    #      ->  ~\Developer\themes\flow-icons
+    #    Proton Drive\Developer\extensions\flow-icons-zed
+    #      ->  ~\Developer\extensions\flow-icons-zed
     #  The setup copies each folder that's missing locally; it never
     #  overwrites. It finds Proton Drive itself; set ProtonDrive to the
     #  folder that holds ProtonDev if it can't.
