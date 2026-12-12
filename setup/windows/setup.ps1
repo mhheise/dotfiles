@@ -21,6 +21,7 @@
         .\setup.ps1 -List       # list the steps
         .\setup.ps1 -Only git,fish   # run just these steps
         .\setup.ps1 -Skip win11debloat  # everything except these
+        .\setup.ps1 -AllReminders   # also list first-time to-dos again
 
     Safe to rerun: anything already installed or configured is skipped.
     Failures are retried, logged, and listed at the end instead of
@@ -50,6 +51,11 @@
 .PARAMETER List
     List the step names -Only and -Skip take, then exit.
 
+.PARAMETER AllReminders
+    Also list the to-dos that steps list only when they first set
+    something up, such as choosing fish as Windows Terminal's default
+    profile. Like the Mac's --all-reminders.
+
 .PARAMETER DryRun
     Show what would be installed, and flag apps and IDs that no longer
     exist. Nothing changes.
@@ -73,6 +79,7 @@ param(
     [string[]]$Only,
     [string[]]$Skip,
     [switch]$List,
+    [switch]$AllReminders,
     [switch]$DryRun,
     [switch]$Diff,
     [switch]$Update,

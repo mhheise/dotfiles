@@ -59,7 +59,8 @@ result() { R_NAME+=("$1"); R_STATUS+=("$2"); R_DETAIL+=("$3"); }
 remind() { REMINDERS+=("$*"); REMIND_STEP+=("${CURRENT_STEP:-other}"); }
 # remind_once <id> <text...>: a to-do that setup can't check for itself,
 # so it's listed on one run only (a marker file in STATE_DIR records
-# that). --all-reminders lists it again.
+# that). --all-reminders lists it again, along with the to-dos steps
+# list only when they first set something up.
 remind_once() {
     local marker="$STATE_DIR/reminded-$1"
     shift

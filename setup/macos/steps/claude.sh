@@ -70,7 +70,7 @@ mcp_registered() {
 
 step_mcp_servers() {
     local line name kind target helper rc pin args detail
-    local added="" updated="" failed="" waiting="" signin=""
+    local added="" updated="" failed="" waiting="" signin="" again=""
     if ! have claude; then
         result mcp-servers Skipped "Claude Code isn't installed"; return 0
     fi
@@ -84,6 +84,12 @@ step_mcp_servers() {
         # unless it runs an older pin of the same package; then it's
         # registered again with the version setup.conf pins now.
         if mcp_registered "$name"; then
+            # --all-reminders: its first-time to-dos are listed again.
+            if [ "$ALL_REMINDERS" = yes ]; then
+                again="$again $name"
+                [ "$kind" = http ] && [ -z "$helper" ] \
+                    && signin="$signin $name"
+            fi
             pin="$(npm_pin "$target")" || continue
             args="$(mcp_args "$name")"
             grep -qxF -- "$pin" <<<"$args" && continue
@@ -112,10 +118,10 @@ EOF
 
     [ -n "$signin" ] && remind "MCP sign-in: in Claude Code, run /mcp and" \
         "sign in to:$signin"
-    case " $added " in *" proxyman "*)
+    case " $added$again " in *" proxyman "*)
         remind "Proxyman: turn on Settings > MCP > Enable MCP Server" ;;
     esac
-    case " $added " in *" chrome-devtools "*)
+    case " $added$again " in *" chrome-devtools "*)
         remind "Chrome DevTools MCP: open chrome://inspect/#remote-debugging" \
             "in Chrome and turn on remote debugging" ;;
     esac

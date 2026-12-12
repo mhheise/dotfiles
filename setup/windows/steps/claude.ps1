@@ -87,7 +87,7 @@ function Register-McpServers {
         return
     }
     $added = @(); $updated = @(); $failed = @(); $waiting = @()
-    $signin = @()
+    $signin = @(); $again = @()
     # What's registered, read from ~\.claude.json as the Mac does, so
     # checking a server doesn't start Claude Code. If the file can't be
     # read, 'claude mcp get' answers instead.
@@ -113,7 +113,12 @@ function Register-McpServers {
             (Invoke-Claude @('mcp', 'get', $name)) -eq 0
         }
         if ($isRegistered) {
-            $pin = @(Split-CommandLine $target |
+            # -AllReminders: its first-time to-dos are listed again.
+            if ($AllReminders) {
+                $again += $name
+                if ($kind -eq 'http' -and -not $helper) { $signin += $name }
+            }
+            $pin =@(Split-CommandLine $target |
                 Where-Object { $_ -match '^.+@\d' }) | Select-Object -First 1
             if (-not $pin -or -not $registered) { continue }
             $regArgs = @($registered.$name.args)
@@ -148,7 +153,7 @@ function Register-McpServers {
         $script:Reminders.Add('MCP sign-in: in Claude Code, run /mcp and ' +
             "sign in to: $($signin -join ' ')")
     }
-    if ($added -contains 'chrome-devtools') {
+    if (($added + $again) -contains 'chrome-devtools') {
         $script:Reminders.Add('Chrome DevTools MCP: open ' +
             'chrome://inspect/#remote-debugging in Chrome and turn on ' +
             'remote debugging.')

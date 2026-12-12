@@ -11,7 +11,7 @@
 #    setup.sh --update           update everything: Homebrew, App Store,
 #                                mise, gh extensions; lists macOS updates
 #    setup.sh --list             list the steps
-#    setup.sh --all-reminders    also list the to-dos shown only once
+#    setup.sh --all-reminders    also list the first-time to-dos again
 #
 #  Written for the bash 3.2 that ships with macOS (no associative arrays,
 #  no mapfile, no ${var,,}). Steps live in steps/, helpers in lib/.

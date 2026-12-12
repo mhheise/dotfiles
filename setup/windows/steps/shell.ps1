@@ -289,8 +289,10 @@ function Install-Fish {
         font              = [ordered]@{ face = 'Lilex Nerd Font Mono' }
     }
     $json = [ordered]@{ profiles = @($wtProfile) } | ConvertTo-Json -Depth 5
-    if (Set-FileText $fragment $json) {
-        $done += 'Windows Terminal profile'
+    $wrote = Set-FileText $fragment $json
+    if ($wrote) { $done += 'Windows Terminal profile' }
+    # To-dos for a new profile; -AllReminders lists them again.
+    if ($wrote -or $AllReminders) {
         $script:Reminders.Add('Default shell: Windows Terminal > ' +
             'Settings > Startup > Default profile > fish.')
         $script:Reminders.Add('Terminal font: set your other Windows ' +
