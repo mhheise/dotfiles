@@ -46,6 +46,9 @@ new machine is set up; read it first.
   the label prints in bold. Reminders are grouped by the step that
   makes them, so a new step that calls `remind` needs a place in
   `REMIND_ORDER` in `lib/common.sh`, or it lands under Other.
+- A reminder should go away once it's done, so check for that where
+  setup can. Where it can't, use `remind_once <id> <text...>`: it shows
+  on one run, and again with `--all-reminders`.
 - Don't pipe into `grep -q` under `set -o pipefail`: grep exits early
   and the pipeline fails.
 - Check with `bash -n` and `shellcheck -x`, and run

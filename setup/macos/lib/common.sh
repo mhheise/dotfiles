@@ -57,6 +57,16 @@ result() { R_NAME+=("$1"); R_STATUS+=("$2"); R_DETAIL+=("$3"); }
 # remind <text...>: a to-do for the summary. Words are joined with spaces,
 # so a long reminder can be split across several quoted strings.
 remind() { REMINDERS+=("$*"); REMIND_STEP+=("${CURRENT_STEP:-other}"); }
+# remind_once <id> <text...>: a to-do that setup can't check for itself,
+# so it's listed on one run only (a marker file in STATE_DIR records
+# that). --all-reminders lists it again.
+remind_once() {
+    local marker="$STATE_DIR/reminded-$1"
+    shift
+    [ -f "$marker" ] && [ "$ALL_REMINDERS" != "yes" ] && return 0
+    remind "$@"
+    mkdir -p "$STATE_DIR" && : >"$marker"
+}
 
 ## Reminders
 

@@ -111,10 +111,13 @@ step_security() {
                "'Require password after screen saver begins or display" \
                "is turned off' = Immediately" ;;
     esac
-    remind "Developer Tools: System Settings > Privacy & Security >" \
-        "Developer Tools, turn on Ghostty. Builds run faster because macOS" \
-        "skips its malware scan for programs started from that terminal;" \
-        "only do it for terminals you trust."
+    # macOS keeps this list where setup can't read it, so say it once.
+    remind_once developer-tools \
+        "Developer Tools: System Settings > Privacy & Security >" \
+        "Developer Tools, turn on each terminal you build from, such as" \
+        "Ghostty. Builds run faster because macOS skips its malware scan" \
+        "for programs started from that terminal; only do it for" \
+        "terminals you trust."
     if [ "$changed" -gt 0 ]; then
         result security Done "$notes"
     else

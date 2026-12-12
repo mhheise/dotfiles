@@ -11,6 +11,7 @@
 #    setup.sh --update           update everything: Homebrew, App Store,
 #                                mise, gh extensions; lists macOS updates
 #    setup.sh --list             list the steps
+#    setup.sh --all-reminders    also list the to-dos shown only once
 #
 #  Written for the bash 3.2 that ships with macOS (no associative arrays,
 #  no mapfile, no ${var,,}). Steps live in steps/, helpers in lib/.
@@ -31,13 +32,14 @@ OP_SIGN="/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
 
 ## Arguments
 
-MODE="install"; ONLY=""; SKIP=""
+MODE="install"; ONLY=""; SKIP=""; ALL_REMINDERS="no"
 while [ $# -gt 0 ]; do
     case "$1" in
         --dry-run) MODE="dry-run" ;;
         --diff)    MODE="diff" ;;
         --update)  MODE="update" ;;
         --list)    MODE="list" ;;
+        --all-reminders) ALL_REMINDERS="yes" ;;
         --only|--skip)
             if [ $# -lt 2 ] || [ -z "$2" ] || [ "${2#-}" != "$2" ]; then
                 echo "$1 needs a step list, like $1 git,fish" >&2; exit 2
