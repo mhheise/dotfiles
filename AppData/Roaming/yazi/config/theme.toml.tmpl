@@ -1,0 +1,4 @@
+{{- /* Yazi reads its config from %APPDATA%\yazi\config on Windows. This
+       copies the shared file there; edit dot_config/yazi/theme.toml
+       instead. */ -}}
+{{ include "dot_config/yazi/theme.toml" -}}

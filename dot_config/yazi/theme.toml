@@ -1,0 +1,9 @@
+# Yazi's colors: the Norde flavor that matches the terminal's appearance.
+#
+# Yazi picks one when it starts, so a yazi that's already open keeps its
+# colors. The flavors are generated in the Norde repo and downloaded by
+# .chezmoiexternal.toml.tmpl. A style set below [flavor] overrides them.
+
+[flavor]
+dark = "norde"
+light = "norde_light"

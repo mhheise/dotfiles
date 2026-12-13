@@ -21,6 +21,7 @@ setup/
 .config/git/macos.gitconfig
 .config/ghostty/
 .config/helix/
+.config/yazi/
 .config/zed/
 .local/bin/mac-setup
 Library/

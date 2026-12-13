@@ -8,7 +8,7 @@
 # next chezmoi apply after merging fetches it.
 
 # renovate: datasource=git-refs depName=https://github.com/mhheise/norde branch=main
-{{- $ref := "6998287f5c6215e7c504c02e9d90a5525d5f609d" }}
+{{- $ref := "1bbd6b1378637ec3f12473f148b91f183522630e" }}
 {{- $norde := printf "https://raw.githubusercontent.com/mhheise/norde/%s/extras" $ref }}
 
 ## bat (cache rebuilt by run_after_bat-cache.sh)
@@ -80,3 +80,22 @@
 ["{{ $sublime }}/Packages/User/Norde Light.sublime-color-scheme"]
     type = "file"
     url = "{{ $norde }}/sublime/Norde%20Light.sublime-color-scheme"
+
+## yazi (chosen in theme.toml; Windows' yazi reads %APPDATA%\yazi\config)
+{{- $yazi := ".config/yazi" }}
+{{- if eq .chezmoi.os "windows" }}
+{{- $yazi = "AppData/Roaming/yazi/config" }}
+{{- end }}
+
+["{{ $yazi }}/flavors/norde.yazi/flavor.toml"]
+    type = "file"
+    url = "{{ $norde }}/yazi/norde.yazi/flavor.toml"
+["{{ $yazi }}/flavors/norde.yazi/tmtheme.xml"]
+    type = "file"
+    url = "{{ $norde }}/yazi/norde.yazi/tmtheme.xml"
+["{{ $yazi }}/flavors/norde_light.yazi/flavor.toml"]
+    type = "file"
+    url = "{{ $norde }}/yazi/norde_light.yazi/flavor.toml"
+["{{ $yazi }}/flavors/norde_light.yazi/tmtheme.xml"]
+    type = "file"
+    url = "{{ $norde }}/yazi/norde_light.yazi/tmtheme.xml"
