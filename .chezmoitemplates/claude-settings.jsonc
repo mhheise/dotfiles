@@ -52,10 +52,23 @@
       // to in Chrome.
       "mcp__playwright"
     ],
-    // Asks every time, even though the rule above allows the server:
-    // an upload can send any file on this machine to a website, and
-    // the server isn't held to the Read rules below.
+    // Asks every time.
     "ask": [
+      // Commands that run outside the sandbox (excludedCommands below)
+      // and change something: that alone doesn't make them ask. A push
+      // is where a change leaves this machine, so it waits for a yes.
+      // lsof only looks, and git commit and git rebase only change the
+      // local repo, so those three don't ask.
+      "Bash(adb *)",
+      "Bash(docker *)",
+      "Bash(emulator *)",
+      "Bash(git push *)",
+      "Bash(kill *)",
+      "Bash(pkill *)",
+
+      // Asks even though the rule above allows the server: an upload
+      // can send any file on this machine to a website, and the server
+      // isn't held to the Read rules below.
       "mcp__playwright__browser_file_upload"
     ],
     // Never allowed: files that hold secrets, files that run later
@@ -292,13 +305,15 @@
     // Go tools such as gh use to verify TLS. It loosens the sandbox a
     // little: that service is one more way data could get out.
     "enableWeakerNetworkIsolation": true,
-    // Run outside the sandbox (and so ask first): Docker, and commands
-    // that look at or signal other processes. "name *" matches with or
-    // without arguments. A project's own tools go in its settings.
-    // git commit and git push are here because commits are signed and
-    // pushes are authenticated by 1Password's SSH agent, whose socket
-    // the sandbox blocks. They leave the sandbox only as a plain
-    // command: with cd, git -C, a redirect, or $(...) they stay in it.
+    // Run outside the sandbox: Docker, and commands that look at or
+    // signal other processes. They only ask first if a rule in
+    // permissions.ask names them. "name *" matches with or without
+    // arguments. A project's own tools go in its settings.
+    // The git commands are here because commits are signed (a rebase
+    // signs again) and pushes are authenticated by 1Password's SSH
+    // agent, whose socket the sandbox blocks. They leave the sandbox
+    // only as a plain command: with cd, git -C, a redirect, or $(...)
+    // they stay in it.
     // adb and the emulator are a guess, not tested yet: they need USB
     // and virtualization, which the sandbox most likely blocks.
     "excludedCommands": [
@@ -307,6 +322,7 @@
       "emulator *",
       "git commit *",
       "git push *",
+      "git rebase *",
       "kill *",
       "lsof *",
       "pkill *"

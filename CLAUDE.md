@@ -6,13 +6,13 @@ new machine is set up; read it first.
 
 ## Workflow
 
-- Work in small increments, and show each one for review before
-  committing. Never push unless asked.
+- Work in small increments and commit each one. Show what was
+  committed for review, and push to `main` only once it's approved.
 - Commit subjects follow Conventional Commits (`feat(windows): ...`,
   `fix: ...`, `docs: ...`). Commits are signed.
 - Keep history clean: a fix to an unpushed commit is folded into that
   commit (`git commit --fixup <hash>`, then
-  `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <hash>~1`).
+  `git rebase --autosquash <hash>~1`).
   Check the result with `git range-diff`.
 - The setup scripts are a public repo's code: no personal details
   (devices, home network, accounts) in comments or config.
