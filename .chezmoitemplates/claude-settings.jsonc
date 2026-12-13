@@ -295,12 +295,18 @@
     // Run outside the sandbox (and so ask first): Docker, and commands
     // that look at or signal other processes. "name *" matches with or
     // without arguments. A project's own tools go in its settings.
+    // git commit and git push are here because commits are signed and
+    // pushes are authenticated by 1Password's SSH agent, whose socket
+    // the sandbox blocks. They leave the sandbox only as a plain
+    // command: with cd, git -C, a redirect, or $(...) they stay in it.
     // adb and the emulator are a guess, not tested yet: they need USB
     // and virtualization, which the sandbox most likely blocks.
     "excludedCommands": [
       "adb *",
       "docker *",
       "emulator *",
+      "git commit *",
+      "git push *",
       "kill *",
       "lsof *",
       "pkill *"
