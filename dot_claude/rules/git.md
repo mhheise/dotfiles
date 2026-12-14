@@ -8,10 +8,13 @@ run outside the sandbox (`excludedCommands` in settings.json):
 - **They talk to a remote:** `push`, `fetch`, `pull`, `ls-remote`,
   `clone`.
 - **It writes worktree metadata:** `worktree`.
+- **It writes `.git/config`:** `branch`, when it deletes or renames a
+  branch, or sets its upstream.
 
 That only happens when the command is plain; in any other form it
 stays sandboxed and fails with "1Password: Could not connect to
-socket", "Host key verification failed", or a half-finished worktree.
+socket", "Host key verification failed", a half-finished worktree, or
+"could not lock config file".
 
 ## Steps
 

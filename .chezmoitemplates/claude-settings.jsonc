@@ -309,20 +309,29 @@
     // signal other processes. They only ask first if a rule in
     // permissions.ask names them. "name *" matches with or without
     // arguments. A project's own tools go in its settings.
-    // The git commands are here for one of three reasons. Commits and
+    // The git commands are here for one of four reasons. Commits and
     // tags are signed (a rebase, cherry-pick, revert or merge signs
     // again) by 1Password's SSH agent, whose socket the sandbox
     // blocks. The commands that talk to a remote (push, fetch, pull,
-    // ls-remote, clone) authenticate with the same agent. And git
+    // ls-remote, clone) authenticate with the same agent. git
     // worktree writes to .git/worktrees, which the sandbox keeps
-    // read-only. They leave the sandbox only as a plain command: with
+    // read-only. And git branch writes to .git/config when it deletes
+    // or renames a branch, or sets its upstream; the sandbox keeps
+    // that file read-only, because it can name programs git runs.
+    // They leave the sandbox only as a plain command: with
     // cd, git -C, a redirect, or $(...) they stay in it.
     // adb and the emulator are a guess, not tested yet: they need USB
     // and virtualization, which the sandbox most likely blocks.
+    // rex talks to the Rex server over a Unix socket, which the
+    // sandbox blocks. The command is excluded, not the socket allowed:
+    // Rex can run commands in other panes and on other machines, so
+    // an open socket would let any sandboxed program leave the sandbox
+    // without asking.
     "excludedCommands": [
       "adb *",
       "docker *",
       "emulator *",
+      "git branch *",
       "git cherry-pick *",
       "git clone *",
       "git commit *",
@@ -337,7 +346,8 @@
       "git worktree *",
       "kill *",
       "lsof *",
-      "pkill *"
+      "pkill *",
+      "rex *"
     ]
   },
 {{- end }}
