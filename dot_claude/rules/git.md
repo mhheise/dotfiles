@@ -1,13 +1,21 @@
-Commits are signed, and pushes are authenticated, by 1Password's SSH
-agent. On the Mac the Bash sandbox blocks that agent, so `git commit`,
-`git push`, and `git rebase` are set to run outside the sandbox
-(`excludedCommands` in settings.json). That only happens when the
-command is plain; in any other form it stays sandboxed and fails with
-"1Password: Could not connect to socket".
+Commits and tags are signed, and remotes are authenticated, by
+1Password's SSH agent. On the Mac the Bash sandbox blocks that agent
+and keeps `.git/worktrees` read-only, so these git commands are set to
+run outside the sandbox (`excludedCommands` in settings.json):
+
+- **They sign:** `commit`, `rebase`, `cherry-pick`, `revert`, `merge`,
+  `tag`.
+- **They talk to a remote:** `push`, `fetch`, `pull`, `ls-remote`,
+  `clone`.
+- **It writes worktree metadata:** `worktree`.
+
+That only happens when the command is plain; in any other form it
+stays sandboxed and fails with "1Password: Could not connect to
+socket", "Host key verification failed", or a half-finished worktree.
 
 ## Steps
 
-1. Run each of the three on its own, from the repo's root. No `cd`, no
+1. Run each of them on its own, from the repo's root. No `cd`, no
    `git -C <path>`, no `&&`, no redirect, no `$(...)`, and no variable
    in front (`GIT_SEQUENCE_EDITOR=true git rebase ...`).
 2. Give a commit message with `-m`, once per paragraph, or write it to
@@ -18,10 +26,11 @@ command is plain; in any other form it stays sandboxed and fails with
    suggest a session started in that repo.
 4. To fold fixups in, use `git rebase --autosquash <hash>~1`; it needs
    no editor, so it stays a plain command.
-5. A commit or a rebase doesn't ask first; a push does, every time.
-6. A command that signs in some other way (`git tag -s`, or
-   `git commit` inside a script) still fails in the sandbox. Give the
-   user the command to run with `!`.
+5. Only a push asks first, every time. The others change the local
+   repo or bring changes in, and don't ask.
+6. A command that signs in some other way (`git am`, or `git commit`
+   inside a script) still fails in the sandbox. Give the user the
+   command to run with `!`.
 
 ## Review
 

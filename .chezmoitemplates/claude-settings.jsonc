@@ -57,8 +57,8 @@
       // Commands that run outside the sandbox (excludedCommands below)
       // and change something: that alone doesn't make them ask. A push
       // is where a change leaves this machine, so it waits for a yes.
-      // lsof only looks, and git commit and git rebase only change the
-      // local repo, so those three don't ask.
+      // lsof only looks, and the other git commands only change the
+      // local repo or bring changes in, so those don't ask.
       "Bash(adb *)",
       "Bash(docker *)",
       "Bash(emulator *)",
@@ -309,20 +309,32 @@
     // signal other processes. They only ask first if a rule in
     // permissions.ask names them. "name *" matches with or without
     // arguments. A project's own tools go in its settings.
-    // The git commands are here because commits are signed (a rebase
-    // signs again) and pushes are authenticated by 1Password's SSH
-    // agent, whose socket the sandbox blocks. They leave the sandbox
-    // only as a plain command: with cd, git -C, a redirect, or $(...)
-    // they stay in it.
+    // The git commands are here for one of three reasons. Commits and
+    // tags are signed (a rebase, cherry-pick, revert or merge signs
+    // again) by 1Password's SSH agent, whose socket the sandbox
+    // blocks. The commands that talk to a remote (push, fetch, pull,
+    // ls-remote, clone) authenticate with the same agent. And git
+    // worktree writes to .git/worktrees, which the sandbox keeps
+    // read-only. They leave the sandbox only as a plain command: with
+    // cd, git -C, a redirect, or $(...) they stay in it.
     // adb and the emulator are a guess, not tested yet: they need USB
     // and virtualization, which the sandbox most likely blocks.
     "excludedCommands": [
       "adb *",
       "docker *",
       "emulator *",
+      "git cherry-pick *",
+      "git clone *",
       "git commit *",
+      "git fetch *",
+      "git ls-remote *",
+      "git merge *",
+      "git pull *",
       "git push *",
       "git rebase *",
+      "git revert *",
+      "git tag *",
+      "git worktree *",
       "kill *",
       "lsof *",
       "pkill *"
