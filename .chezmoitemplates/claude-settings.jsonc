@@ -327,6 +327,11 @@
     // Rex can run commands in other panes and on other machines, so
     // an open socket would let any sandboxed program leave the sandbox
     // without asking.
+    // vp test is Vite+'s test runner. Its browser lane starts a local
+    // server and a real browser, and the sandbox blocks the lookup of
+    // localhost, so the run fails before any test starts. It is here
+    // and not in a project's settings because an exclusion in a
+    // project's settings.local.json was tried and did not apply.
     "excludedCommands": [
       "adb *",
       "docker *",
@@ -347,7 +352,8 @@
       "kill *",
       "lsof *",
       "pkill *",
-      "rex *"
+      "rex *",
+      "vp test *"
     ]
   },
 {{- end }}
