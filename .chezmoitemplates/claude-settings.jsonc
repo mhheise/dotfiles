@@ -332,6 +332,12 @@
     // localhost, so the run fails before any test starts. It is here
     // and not in a project's settings because an exclusion in a
     // project's settings.local.json was tried and did not apply.
+    // vp install is Vite+'s package install. Its last step wires the
+    // repo's git hooks by writing .git/config, which the sandbox keeps
+    // read-only, so the install reports a failure after it has done
+    // its work. Outside the sandbox the build scripts of installed
+    // packages run unconfined too; pnpm only runs those a project
+    // allows by name.
     "excludedCommands": [
       "adb *",
       "docker *",
@@ -353,6 +359,7 @@
       "lsof *",
       "pkill *",
       "rex *",
+      "vp install *",
       "vp test *"
     ]
   },
