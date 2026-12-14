@@ -12,7 +12,10 @@ command is plain; in any other form it stays sandboxed and fails with
    in front (`GIT_SEQUENCE_EDITOR=true git rebase ...`).
 2. Give a commit message with `-m`, once per paragraph, or write it to
    a file and use `git commit -F <file>`. Don't use a heredoc.
-3. To work in another repo, change to it in a call of its own first.
+3. This only works in the repo the session was started in: after a `cd`
+   to another repo the shell is put back. For a commit or push there,
+   give the user the commands to run with `!` (`git -C <path> ...`), or
+   suggest a session started in that repo.
 4. To fold fixups in, use `git rebase --autosquash <hash>~1`; it needs
    no editor, so it stays a plain command.
 5. A commit or a rebase doesn't ask first; a push does, every time.
